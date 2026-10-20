@@ -6,6 +6,8 @@ Signed: gotop1711 — 2026-10-20
 Shipped: 2026-10-20 — REA_UI@54343f8, REA_UI@e228426, REA_UI@851cea9
 Amended: 2026-10-20 — owner's review: every 示意 label, section hint and explanatory note removed
 Shipped: 2026-10-20 — REA_UI@a1cdd09
+Amended: 2026-10-20 — owner's review: month filter = 申報年月 APPL_DATE; the 統計依… line goes
+Shipped: 2026-10-20 — REA_UI@c19b107
 
 ## Goal
 The owner's updated mock-up of the 檢核結果 tab and its drawer
