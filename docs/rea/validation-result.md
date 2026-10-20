@@ -2,7 +2,7 @@
 
 The 檢核結果 tab of `REA_UI`: a screen that shows, per 醫令, what the kernel's validation job decided,
 and — as a demo mapping — which 二代核減代碼 a failed module would raise. It runs on four built-in
-demo rows today, because no kernel endpoint returns a result yet. Cited at `REA_UI@c19b107`
+demo rows today, because no kernel endpoint returns a result yet. Cited at `REA_UI@8bd3b9f`
 (`develop`, paths under `src/`) and `REA_kernel@2704043` (paths under `src/Model/`).
 
 ## Provenance
@@ -15,8 +15,8 @@ demo rows today, because no kernel endpoint returns a result yet. Cited at `REA_
   `rea-ui/sources/2026-10-20-validation-result-design.html.md`, shipped as plan
   ui-validation-result-deduction (`54343f8`, `e228426`, `851cea9`): the four-key scope, the overview,
   the 核減 columns and the drawer's two new sections below; the owner's review then removed every
-  示意 label, hint and note from the page and the drawer (`a1cdd09`) and made the month filter
-  申報年月 `APPL_DATE` (`c19b107`).
+  示意 label, hint and note from the page and the drawer (`9266a4b`) and made the month filter
+  申報年月 `APPL_DATE` (`8bd3b9f`).
 
 ## What the screen is
 - The fifth `el-tab-pane` of the frame, label 檢核結果, name `validationResult`, rendering
@@ -74,7 +74,7 @@ demo rows today, because no kernel endpoint returns a result yet. Cited at `REA_
 - Tests: `tests/unit/views/validationResult/{ValidationResult,ResultDetailPanel}.test.js`,
   `tests/unit/utils/validationResult/claimResult.test.js`, `tests/unit/helpers/file.test.js` — mode
   order and default, the four-key defaults and refusal, exact match, formatters, statistics, paging,
-  drawer rules, the 核減 mapping, first-card expansion, export (55 files / 1174 pass at `c19b107`).
+  drawer rules, the 核減 mapping, first-card expansion, export (55 files / 1174 pass at `8bd3b9f`).
 
 ## The shape it assumes, against the kernel
 - The demo rows are the kernel's `ClaimResult` field for field, PascalCase kept on purpose
@@ -106,7 +106,7 @@ demo rows today, because no kernel endpoint returns a result yet. Cited at `REA_
 ## Not wired
 - No controller returns `ClaimResult` rows (validation-job-api › Read); the tab reads
   `demoClaimResults` only. 核減代碼／中文名稱 and 申報欄位比對 are a requirement sketch awaiting a result
-  contract; `ClaimResult` gives 醫令 / Code / Group verdicts only. Since `a1cdd09` the screen no longer
+  contract; `ClaimResult` gives 醫令 / Code / Group verdicts only. Since `9266a4b` the screen no longer
   says so itself: this document and the demo data's comments are where that is recorded.
 - 醫事類別 options are a constant; a real screen loads `PBA/011|012|013` through the rule editor's
   `fetchOptionsByApi` (`stores/ruleEditor.js:167`). 申報類別 has no option endpoint at all.
