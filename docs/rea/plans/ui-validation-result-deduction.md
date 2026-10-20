@@ -1,13 +1,14 @@
 # rea — ui-validation-result-deduction: 檢核結果 takes the four-key scope, 核減原因, 欄位比對
 
-Status: shipped
+Status: verified
 Writes: REA_UI (develop)
 Signed: gotop1711 — 2026-10-20
 Shipped: 2026-10-20 — REA_UI@54343f8, REA_UI@e228426, REA_UI@851cea9
-Amended: 2026-10-20 — owner's review: every 示意 label, section hint and explanatory note removed
+Amended: 2026-10-20 — owner's review: every 示意 label, hint and note removed
 Shipped: 2026-10-20 — REA_UI@9266a4b
-Amended: 2026-10-20 — owner's review: month filter = 申報年月 APPL_DATE; the 統計依… line goes
+Amended: 2026-10-20 — owner's review: month filter = APPL_DATE; 統計依… line goes
 Shipped: 2026-10-20 — REA_UI@8bd3b9f
+Verified: gotop1711 — 2026-10-20
 
 ## Goal
 The owner's updated mock-up of the 檢核結果 tab and its drawer
@@ -74,5 +75,5 @@ and the ruling that the drawer is the page's own. Code names are the kernel's la
 ## Done when
 `npm run dev` with `VITE_USE_MOCK=true`: the tab renders the mock-up's form, overview, columns and
 drawer sections on the four demo rows; 查詢 with an empty required field shows the error; the
-檢核結果 buttons still read 全部 / 失敗 / 正確 with 全部 selected; row 4 shows `CD9` with its name in
-the list and the three new drawer sections. Every test passes and lint is clean.
+檢核結果 buttons still read 全部 / 失敗 / 正確, 全部 selected; row 4 shows `CD9` with its name
+in the list and the three new drawer sections. Every test passes and lint is clean.
