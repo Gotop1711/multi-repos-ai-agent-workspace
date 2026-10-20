@@ -2,7 +2,7 @@
 
 The 檢核結果 tab of `REA_UI`: a screen that shows, per 醫令, what the kernel's validation job decided,
 and — as a demo mapping — which 二代核減代碼 a failed module would raise. It runs on four built-in
-demo rows today, because no kernel endpoint returns a result yet. Cited at `REA_UI@851cea9`
+demo rows today, because no kernel endpoint returns a result yet. Cited at `REA_UI@a1cdd09`
 (`develop`, paths under `src/`) and `REA_kernel@2704043` (paths under `src/Model/`).
 
 ## Provenance
@@ -14,18 +14,19 @@ demo rows today, because no kernel endpoint returns a result yet. Cited at `REA_
   (`views/validationResult/validationResultDemoData.js:2`); the owner's 2026-10-20 update of it is
   `rea-ui/sources/2026-10-20-validation-result-design.html.md`, shipped as plan
   ui-validation-result-deduction (`54343f8`, `e228426`, `851cea9`): the four-key scope, the overview,
-  the 核減 columns and the drawer's two new sections below.
+  the 核減 columns and the drawer's two new sections below; the owner's review then removed every
+  示意 label, hint and note from the page and the drawer (`a1cdd09`).
 
 ## What the screen is
 - The fifth `el-tab-pane` of the frame, label 檢核結果, name `validationResult`, rendering
-  `views/ValidationResult.vue` (`layouts/DefaultLayout.vue:43-49,81`). Every heading carries a
-  示意資料 label.
+  `views/ValidationResult.vue` (`layouts/DefaultLayout.vue:43-49,81`). Ruling (owner, 2026-10-20):
+  no 示意 label, section hint or explanatory note on the screen; the demo nature is in the data only.
 - Scope form — the kernel's `ClaimBatchKey` (validation-job-api): 院所代號 `HOSP_ID`, 申報年月／費用年月
   `FEE_YM` (a month picker), 醫事類別 `HOSP_DATA_TYPE` (an `el-option-group` select, 門診 / 住診 / 其他,
   disabled until an 院所代號 is typed and emptied when it is cleared), 申報類別 `APPL_TYPE` — all four
-  required, matched exactly — and 醫令代號 `ORDER_CODE`, optional (`ValidationResult.vue:28-159`,
-  `:558-563`, `:578-580`; `claimResult.js:73-87`). 查詢 refuses with 請填寫必要條件：… listing the empty
-  ones (`:170-176`, `:706-716`), 清除條件 empties all five and resets the mode (`:718-726`). Defaults
+  required, matched exactly — and 醫令代號 `ORDER_CODE`, optional (`ValidationResult.vue:19-165`,
+  `:533-538`, `:553-555`; `claimResult.js:73-87`). 查詢 refuses with 請填寫必要條件：… listing the empty
+  ones (`:160-166`, `:681-691`), 清除條件 empties all five and resets the mode (`:693-700`). Defaults
   `2025-12`, `0401180014`, `11`, `1`, all 醫令 (`validationResultDemoData.js:95-101`). Rulings (owner,
   2026-10-20, at signing by default): `HOSP_ID` is exact, `ORDER_CODE` defaults to 全部.
 - Options: `demoHospDataTypes` are the thirteen values and labels of `mock/rulesData.js:1660-1680`,
@@ -36,41 +37,41 @@ demo rows today, because no kernel endpoint returns a result yet. Cited at `REA_
 - Result mode: a radio group 全部 → 失敗 → 正確 over `OrderCodeResult` (`All`/`Fail`/`Pass`,
   `claimResult.js:7-18`). Default 全部 — ruling (owner, 2026-10-19, confirmed 2026-10-20): the buttons
   stay as they are although the mock-up orders 失敗 first and selects it.
-- Statistics, computed on the applied scope regardless of mode (`ValidationResult.vue:596-611`):
+- Statistics, computed on the applied scope regardless of mode (`ValidationResult.vue:571-586`):
   批次進度 shows 檢核中 = `Pending + Processing` and 已完成 = `Done` only (inferred from the mock-up's
-  demo counts; 工作失敗 / 已放棄 are the worker's retry states, `:197-217`); `JOB_STATUS_ITEMS` keeps all
+  demo counts; 工作失敗 / 已放棄 are the worker's retry states, `:187-206`); `JOB_STATUS_ITEMS` keeps all
   five in `ValidationJobStatusEnum` order (`claimResult.js:22-34`). 醫令檢核結果: 通過 Pass, 不通過 Fail,
-  核減率分母 Pass + Fail, 通過率 | 核減率 (`claimResult.js:98-108`), and an exception line
-  例外狀況另列、不計入核減率：NoRule n · 醫令 Skipped n (`ValidationResult.vue:246-252`). The job counts
+  通過率 | 核減率 over Pass + Fail (`claimResult.js:98-108`), and an exception line
+  例外狀況另列、不計入核減率：NoRule n · 醫令 Skipped n (`ValidationResult.vue:231-237`). The job counts
   are demo constants, zeroed when the scope holds no rows (`validationResultDemoData.js:67-73`); a
-  banner 統計暫列 says the figures may move while jobs run, hidden at zero jobs (`:256-263`).
+  banner 統計暫列 says the figures may move while jobs run, hidden at zero jobs (`:241-248`).
 - List: an `el-table` of the scoped rows filtered by mode and sorted by `SeqNo` (toggle), page sizes
   2 and 10; columns 檢核結果, `ORDER_CODE`, 不通過模組／RuleCode (`201 限制申報科別` per failed code),
-  核減代碼／中文名稱 (`CD9 支付標準限制申報科別` + a 示意 mapping tag per failed code; 待補模組對照 when the
-  code has no entry; — otherwise), then the identity columns with `HOSP_DATA_TYPE` and `APPL_TYPE` as
-  `代碼 · 名稱` (`ValidationResult.vue:316-391`); clicking a row opens the detail, the same row again
-  closes it, a mode that excludes the selected row closes it. 匯出核減案件 JSON downloads the scoped
-  `Fail` rows whatever the mode as `DeductionClaims_filtered_demo.json` (`:728-733`).
+  核減代碼／中文名稱 (`CD9 支付標準限制申報科別` per failed code; 待補模組對照 when the code has no entry;
+  — otherwise), then the identity columns with `HOSP_DATA_TYPE` and `APPL_TYPE` as `代碼 · 名稱`
+  (`ValidationResult.vue:300-386`); clicking a row opens the detail, the same row again closes it, a
+  mode that excludes the selected row closes it. 匯出核減案件 JSON downloads the scoped `Fail` rows
+  whatever the mode as `DeductionClaims_filtered_demo.json` (`:703-707`).
 - Detail: a page-local `<el-drawer>` (44%, `result-drawer`) titled 醫令判定明細 with 複製 ClaimResult and
-  下載單筆 (`ClaimResult_<SeqNo>_<OrderSeqNo>.json`) in its header (`:478-514`), body
+  下載單筆 (`ClaimResult_<SeqNo>_<OrderSeqNo>.json`) in its header (`:454-489`), body
   `views/validationResult/ResultDetailPanel.vue`, props `item`, `ruleCodeNames`, `deduction` (the
-  first failed code's mapping or null), `optionLabels` (`ResultDetailPanel.vue:202-222`): 申報識別
+  first failed code's mapping or null), `optionLabels` (`ResultDetailPanel.vue:180-200`): 申報識別
   (nine fields, `FEE_YM / 申報年月`, `claimResult.js:130-140`); 核減原因 — a card `CD9 · 201 限制申報科別`
-  with the name and a 二代核減對照示意 label, or 無適用規則 / 待補模組對照 / 此筆醫令未核減 with one sentence
-  each (`:35-65`, `:235-254`); 申報欄位比對 — 比對欄位 / 院所申報值 / 規則要求 with 示意值 and 示意條件
-  tags, one empty row otherwise (`:67-99`); 規則判定路徑 — one card per `Code`, failed codes first,
-  only the first expanded, groups as 群組名稱 / 結果 / 略過 / 主設定 (`:101-151`, `:259-266`); 判定依據
+  with the name and a 二代核減對照示意 label (the one 示意 word kept), or 無適用規則 / 待補模組對照 /
+  此筆醫令未核減 with one sentence each (`:35-61`, `:213-232`); 申報欄位比對 — 比對欄位 / 院所申報值 /
+  規則要求, one empty row otherwise (`:63-91`); 規則判定路徑 — one card per `Code`, failed codes first,
+  only the first expanded, groups as 群組名稱 / 結果 / 略過 / 主設定 (`:93-142`, `:237-244`); 判定依據
   (`LogicExpression`, 規則生效日, `Schema`, `Translator`, 未記錄 when null, `claimResult.js:142-147`);
-  the raw JSON with the note that `ClaimResult` holds no `ErrorCode` (`:171-189`). The drawer is
-  deliberately not the frame's: the comment at `ValidationResult.vue:476-477` keeps page-only state in
-  the page (rea-ui › Layout has the owner's matching ruling).
+  the raw JSON (`:162-167`). The drawer is deliberately not the frame's: the comment at
+  `ValidationResult.vue:452-453` keeps page-only state in the page (rea-ui › Layout has the owner's
+  matching ruling).
 - Helpers: `helpers/file.js` — `downloadJson` and `copyText`, domain-free;
   `views/validationResult/ResultOutcomeTag.vue` renders a result as a coloured tag (`bi` icons);
   colours are a scoped `@mixin result-tokens` in `views/validationResult/resultTheme.scss`.
 - Tests: `tests/unit/views/validationResult/{ValidationResult,ResultDetailPanel}.test.js`,
   `tests/unit/utils/validationResult/claimResult.test.js`, `tests/unit/helpers/file.test.js` — mode
   order and default, the four-key defaults and refusal, exact match, formatters, statistics, paging,
-  drawer rules, the 核減 mapping, first-card expansion, export (55 files / 1174 pass at `851cea9`).
+  drawer rules, the 核減 mapping, first-card expansion, export (55 files / 1174 pass at `a1cdd09`).
 
 ## The shape it assumes, against the kernel
 - The demo rows are the kernel's `ClaimResult` field for field, PascalCase kept on purpose
@@ -101,8 +102,8 @@ demo rows today, because no kernel endpoint returns a result yet. Cited at `REA_
 
 ## Not wired
 - No controller returns `ClaimResult` rows (validation-job-api › Read); the tab reads
-  `demoClaimResults` only. The page's own note: 核減代碼／中文名稱 and 申報欄位比對 are a requirement
-  sketch awaiting a result contract; `ClaimResult` gives 醫令 / Code / Group verdicts only
-  (`ValidationResult.vue:472-474`).
+  `demoClaimResults` only. 核減代碼／中文名稱 and 申報欄位比對 are a requirement sketch awaiting a result
+  contract; `ClaimResult` gives 醫令 / Code / Group verdicts only. Since `a1cdd09` the screen no longer
+  says so itself: this document and the demo data's comments are where that is recorded.
 - 醫事類別 options are a constant; a real screen loads `PBA/011|012|013` through the rule editor's
   `fetchOptionsByApi` (`stores/ruleEditor.js:167`). 申報類別 has no option endpoint at all.
