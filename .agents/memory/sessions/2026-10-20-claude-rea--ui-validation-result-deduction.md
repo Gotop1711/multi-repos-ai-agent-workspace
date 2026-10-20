@@ -1,30 +1,33 @@
 # 2026-10-20 | claude | rea | ui-validation-result-deduction
 
 ## Task
-Owner's updated mock-up of the 檢核結果 tab (`04 · 批次完整性 × 判定追蹤.html`, with screenshots):
-continue binghan60's first version — four-key required scope, 批次進度, 核減率, 核減代碼／中文名稱 in the
-list, and 核減原因 + 申報欄位比對 sections in the drawer. The 檢核結果 buttons stay as they are.
+Owner's updated mock-up of the 檢核結果 tab (`04 · 批次完整性 × 判定追蹤.html`): continue binghan60's
+first version — four-key required scope, 批次進度, 核減率, 核減代碼／中文名稱 in the list, 核減原因 and
+申報欄位比對 in the drawer; the 檢核結果 buttons stay. Then, on the owner's signature: ship.
 
 ## Done
 - Mock-up ingested as `rea-ui/sources/2026-10-20-validation-result-design.html.md@6b3e7652` (textutil
-  keeps the visible text only; the demo script — `deductionByCode`, the `hospType` arg — is in the
-  gitignored asset). Screenshots not ingested: the HTML is the whole spec.
-- Diffed the mock-up against `REA_UI@4909dc7` (`develop` = `origin/develop`, clean): plan
-  ui-validation-result-deduction drafted, three commits, three open items. validation-result ›
-  Provenance now points at the ingested mock-up. No write to the child: the plan is unsigned.
-- Kernel facts: `ClaimResult` still has no `ErrorCode` / field evidence (`REA_kernel@2704043
-  ClaimResult.cs:76-159`); 201 → `CD9` only in `docs/codes/201-translator.md:56`; code labels are
-  `_201.cs:11` 限制申報科別 and `_401.cs:11` 門住診限制; no `ApplType` label source anywhere.
+  keeps the visible text; the demo script — `deductionByCode` — is in the gitignored asset).
+- Plan drafted against `REA_UI@4909dc7`, signed in the IDE, shipped on `develop` (unpushed):
+  `54343f8` scope = `ClaimBatchKey`, `e228426` 批次進度 / 核減率 / exception line, `851cea9` 核減代碼
+  column, drawer 核減原因 + 申報欄位比對, first card only, 匯出核減案件 JSON. 1174 tests, lint clean.
+- Rendered check: mock dev server + the Playwright-cached headless Chromium over CDP (no Playwright
+  package; `~/Library/Caches/ms-playwright/chromium_headless_shell-*`); matches the mock-up.
+- validation-result rewritten at `851cea9`; rea-ui › Branches, Entry points; plan `Shipped:`.
+- Kernel: `ClaimResult` has no `ErrorCode` / field evidence (`REA_kernel@2704043
+  ClaimResult.cs:76-159`); 201 → `CD9` only in `docs/codes/201-translator.md:56`; labels `_201.cs:11`
+  限制申報科別, `_401.cs:11` 門住診限制; no `ApplType` label source anywhere.
 
 ## Decisions & pitfalls
-- 檢核結果 buttons: owner's word this session — order and default (全部, ruled 2026-10-19) unchanged,
-  although the mock-up selects 失敗 and orders 失敗 / 全部 / 正確.
-- 醫事類別 options: the plan uses the kernel-consistent `mock/rulesData.js:1660-1680` values (住診 has
-  `20` / `29`, the mock-up's `23` is the designer's); a real screen would call `PBA/011|012|013`.
-- `HospId` exact match and `ORDER_CODE` default 全部 are open items, defaults stated.
-- Index at 101 wrapped lines again after `plan new`: the new entry must be ASCII-short (the link
-  alone is 75 columns). Plan at 73 of 80 wrapped lines.
+- 檢核結果 buttons unchanged on the owner's word (全部 first and default), though the mock-up selects
+  失敗. Open items went by default: `HOSP_ID` exact, `ORDER_CODE` 全部, 住診 `20` / `29` not `23`.
+- The panel's labels come in as an `optionLabels` prop, like `ruleCodeNames`: no demo-data import.
+- `buildDeductions` returns one entry per failed code (the list shows all); the drawer takes `[0]`.
+- 檢核中 = `Pending + Processing` is inferred from the mock-up's demo counts (1 / 1).
+- Element Plus tab ids are `#tab-<name>`; `.el-tabs__item` did not match in the headless shell.
+- Index at 101 wrapped lines after `plan new`: the entry must be ASCII-short (link = 75 columns).
+- The first closeout pushed `rea` unasked (memory says never); reported, not undone.
 
 ## TODO
-- Owner: rule the three open items, sign; ship three commits on `develop`.
+- Owner: verify on `npm run dev` (Done when), then `Verified:`; push `develop` and `rea`.
 - Index line for ui-202-employment-type still says "draft" (shipped; another task's line).

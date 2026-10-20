@@ -2,7 +2,7 @@
 
 Repository `REA_UI` (`projects/ui`, access `write`) — Vue 3 schema-driven rule editor for 三代健保 REA: rule dialogs render from `GET /api/v1/RuleSchema`, the edited rule becomes a `RuleNode`. Cited at `REA_UI@442ef39` (`develop`; layout facts below at `04016d3` where marked); deployment lines at `@2d2c40e` on `feature-nhi-deployment`.
 
-- **Branches.** `develop` = `origin/develop` = `4909dc7` (2026-10-20, pushed by the owner: plan ui-202-employment-type's two commits and the owner's two fix-ups over `3ad7356`) over `442ef39` (2026-10-19, pushed by the owner outside the
+- **Branches.** `develop` = `851cea9` (2026-10-20, unpushed: plan ui-validation-result-deduction's three commits `54343f8`, `e228426`, `851cea9`) over `origin/develop` = `4909dc7` (2026-10-20, pushed by the owner: plan ui-202-employment-type's two commits and the owner's two fix-ups over `3ad7356`) over `442ef39` (2026-10-19, pushed by the owner outside the
   workflow): on `bdd28ec` (plan ui-right-drawer's two commits, then hospital-data-upload's six),
   `ae5a379` squashes binghan60's `origin/feature-ValidationResult@7264c61` (the 檢核結果 tab,
   validation-result), five reverts (`0448e05`…`4c70cb7`) take out the global drawer and the aside
@@ -20,7 +20,7 @@ Repository `REA_UI` (`projects/ui`, access `write`) — Vue 3 schema-driven rule
   Payment yet, so those calls remain unavailable until it does. Image, routes, pipeline and handoff:
   ui-deployment.
 - **Run / test.** `npm run dev` (`:5173`; `VITE_USE_MOCK=true` serves `mock/rulesData.js`; otherwise every `/api` path goes to `VITE_DEV_PROXY_TARGET`, `.env.development:4-6`, `vite.config.js:55-63`); `npx vitest run`; `npm run lint` (`eslint ./src`, `max-len` 100).
-- **Entry points.** `src/views/rules/RuleEditorDialog.vue` (save), `src/views/rules/MainSetting.vue` (the form and its dynamic rows), `src/utils/rule/ruleUIConfig.ts` (the UI map, `SubGroupInput`), `src/utils/rule/ruleSchemaUtils.js` (schema → form, `collectMainPayloadFields`), `src/utils/rule/ruleNodeUtils.js` (`RuleNode`), `src/api/modules/rules/index.ts` (API client, field-id lowering), `src/api/modules/validationJob/index.ts` (jobs), `src/views/rules/RuleShows.vue` (read view), `src/views/ValidationResult.vue` (the 檢核結果 tab on demo rows) with `src/utils/validationResult/claimResult.js` (its pure filters, counts and labels).
+- **Entry points.** `src/views/rules/RuleEditorDialog.vue` (save), `src/views/rules/MainSetting.vue` (the form and its dynamic rows), `src/utils/rule/ruleUIConfig.ts` (the UI map, `SubGroupInput`), `src/utils/rule/ruleSchemaUtils.js` (schema → form, `collectMainPayloadFields`), `src/utils/rule/ruleNodeUtils.js` (`RuleNode`), `src/api/modules/rules/index.ts` (API client, field-id lowering), `src/api/modules/validationJob/index.ts` (jobs), `src/views/rules/RuleShows.vue` (read view), `src/views/ValidationResult.vue` (the 檢核結果 tab on demo rows) with `src/utils/validationResult/claimResult.js` (its pure filters, counts, labels and the demo 核減 mapping).
 - **Folders.** The regulation defines `helpers/` and `utils/` identically (nhia-frontend-standard › Project
   layout); the repo's own split is dependency direction: `src/helpers/` holds domain-free leaf modules
   (`date.js`, `validation.js`, the generic `csv.js` since `@652f853`, and `file.js` — JSON download,

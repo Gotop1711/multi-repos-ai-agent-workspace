@@ -1,6 +1,9 @@
 # rea — ui-validation-result-deduction: 檢核結果 takes the four-key scope, 核減原因, 欄位比對
 
-Status: draft
+Status: shipped
+Writes: REA_UI (develop)
+Signed: gotop1711 — 2026-10-20
+Shipped: 2026-10-20 — REA_UI@54343f8, REA_UI@e228426, REA_UI@851cea9
 
 ## Goal
 The owner's updated mock-up of the 檢核結果 tab and its drawer
