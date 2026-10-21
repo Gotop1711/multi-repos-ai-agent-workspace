@@ -1,6 +1,9 @@
 # rea — ui-scope-same-op-chain: a saved 檢核範圍 chain of one operator reopens on one level
 
-Status: draft
+Writes: REA_UI (develop)
+Status: shipped
+Signed: gotop1711 - 2026-10-21
+Shipped: 2026-10-21 — REA_UI@9540926 (develop, unpushed)
 
 ## Goal
 A 檢核範圍 typed as three conditions joined by 或 on one level is saved as `Or(Or(A,B),C)` — the
