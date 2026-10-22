@@ -31,8 +31,8 @@ proto body's fields as the Swagger host shows them).
 ## The rules
 
 Fifteen 採集規則, one module each, from the owner's documents: 101–104, 106, 201–206, 301, 302, 307,
-401 — which rows each selects and which fields it fills: the table in `README.md:206-222` and each
-module's own `description` (`rules/r<code>.js:9`), its columns numbered against `schemas/<TABLE>.csv`.
+401 — which rows each selects and which fields it fills: `README.md:206-222` and each module's own
+`description` (`rules/r<code>.js:9`), its columns numbered against `schemas/<TABLE>.csv`.
 Common to every proto body (`src/collect.js:10-12`): `ruleStartDate` `2026-01-01`, `ruleEndDate`
 `9999-12-31`, `referenceDate` `["executionDate"]`, other `specificConfig` fields `null`. A group code
 matches with leading zeros stripped (`:30`); a rejected row is an error, never a guess. 303–306: none yet.
@@ -48,14 +48,17 @@ matches with leading zeros stripped (`:30`); a rejected row is an error, never a
 
 ## Integration
 
-- **The kernel target** (`src/kernel.js`; README › The kernel target). A `RuleSetParameter` per 醫令:
-  leaf `{Code, Name, GroupName, Main, Reference, UpdatedAt}`, `Main` keyed by the served schema
-  (`schemas/RuleSchema_1.0.json`, the host's GET of 2026-10-08), every served `Reference` key at its
-  `Default` except 202's `DoctorTypes` from `ENAME`, `OtherNote` in the ui's text form; the validator
-  mirrors the kernel's four stages and the one-`OrderCode`-per-batch rule (ruleset-api › Save).
+- **The kernel target** (`src/kernel.js`; README › The kernel target). A `RuleSetParameter` per
+  醫令: leaf `{Code, Name, GroupName, Main, Reference, UpdatedAt}`, `Main` keyed by the served
+  schema (`schemas/RuleSchema_1.0.json`, the host's GET of 2026-10-08), every `Reference` key
+  *that snapshot* serves at its `Default` except 202's `DoctorTypes` from `ENAME`
+  (`src/kernel.js:91-102`), `OtherNote` in the ui's text form; the validator mirrors the kernel's
+  four stages and the one-`OrderCode`-per-batch rule (ruleset-api › Save). The snapshot predates
+  204's `DoctorTypes` (`REA_kernel` `f71e54d`), so `r204.json` lacks it and 204 fails on every
+  claim (translator › Reach; plan data-creator-204-doctor-types).
   Precedence, the owner's: kernel schema > the ui's recorded saves (`fixtures/kernel/*.json`, 18, all
   validate clean) > the proto output. Rulings of 2026-10-08: 307 blanks → `RangeEnd1 = RangeStart1`,
-  months `0`–`9999`; 202 `DoctorRole "FullTime"`; `RuleStartDate` `2026-01-01`. Not yet posted.
+  months `0`–`9999`; 202 `DoctorRole "FullTime"`; `RuleStartDate` `2026-01-01`.
 - **The proto output is `REA_PROTO_BE`'s `SaveRuleRequest`, field for field** (`README.md:265-267`;
   `REA_PROTO_BE@ba161ff Services/ViewModels/RuleDto.cs:6-22`, `RuleConfigurationDto.cs:9-245`); the
   validator mirrors each generator's acceptance check ([declare-verify](../declare-verify.md) › Part 2).
@@ -64,9 +67,9 @@ matches with leading zeros stripped (`:30`); a rejected row is an error, never a
   body says (`:339`, `:413`) — the value checking looks for (`ValidationJobService.cs:572-578`). A
   `Save` with the same start date replaces the 醫令's `rules[]` outright (`:283-298`), so two kinds'
   bodies leave only the later; `validate` warns when one 醫令 is in two files.
-- **One proto body has been through the Azure host** (2026-09-23, `01023C`, start date 2026-10-01):
-  `Rule/Save`「儲存成功！」, `Rule/SaveWork` `success: true` — the shape and both start-date checks, not
-  that the workflow runs (declare-verify › Part 3); at 2026-01-01 that 醫令 is now refused as too early.
+- **One proto body has been through the Azure host** (2026-09-23, `01023C`, start 2026-10-01):
+  `Rule/Save`「儲存成功！」, `SaveWork` `success: true` — the shape and both start-date checks,
+  not that the workflow runs (declare-verify › Part 3); at 2026-01-01 that 醫令 is now too early.
 - **Recorded, not handled, on the owner's word**: 205 and 206 go on every 醫令 and their generators
   never read `mainSetting` — `doctorTypes` 02 / 01 with `employmentType` 01 compile the 專任 check
   for all 5 275 (`FullTimeDoctorPrescriptionRuleGenerator.cs:24-38`, `…ExecutionRuleGenerator.cs:24-38`),
