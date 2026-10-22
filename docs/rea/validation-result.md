@@ -2,7 +2,7 @@
 
 The 檢核結果 tab of `REA_UI`: a screen that shows, per 醫令, what the kernel's validation job decided,
 and — as a demo mapping — which 二代核減代碼 a failed module would raise. It runs on four built-in
-demo rows today, because no kernel endpoint returns a result yet. Cited at `REA_UI@8bd3b9f`
+demo rows today, because no kernel endpoint returns a result yet. Cited at `REA_UI@3cb65b7`
 (`develop`, paths under `src/`) and `REA_kernel@2704043` (paths under `src/Model/`).
 
 ## Provenance
@@ -16,22 +16,24 @@ demo rows today, because no kernel endpoint returns a result yet. Cited at `REA_
   ui-validation-result-deduction (`54343f8`, `e228426`, `851cea9`): the four-key scope, the overview,
   the 核減 columns and the drawer's two new sections below; the owner's review then removed every
   示意 label, hint and note from the page and the drawer (`9266a4b`) and made the month filter
-  申報年月 `APPL_DATE` (`8bd3b9f`).
+  申報年月 `APPL_DATE` (`8bd3b9f`); plan ui-validation-result-fee-ym returned it to 費用年月 `FEE_YM`
+  (`3cb65b7`, 2026-10-22).
 
 ## What the screen is
 - The fifth `el-tab-pane` of the frame, label 檢核結果, name `validationResult`, rendering
   `views/ValidationResult.vue` (`layouts/DefaultLayout.vue:43-49,81`). Ruling (owner, 2026-10-20):
   no 示意 label, section hint or explanatory note on the screen; the demo nature is in the data only.
-- Scope form: 院所代號 `HOSP_ID`, 申報年月 `APPL_DATE` (a month picker matched against the claim's
-  `ApplDate` year-month — ruling, owner, 2026-10-20, replacing the mock-up's `FEE_YM`), 醫事類別
+- Scope form: 院所代號 `HOSP_ID`, 費用年月 `FEE_YM` (a month picker matched against the claim's `FeeYm`
+  year-month — ruling, owner, 2026-10-22, after a day as 申報年月 `APPL_DATE`; the label is plain
+  費用年月, not the mock-up's 申報年月／費用年月), 醫事類別
   `HOSP_DATA_TYPE` (an `el-option-group` select, 門診 / 住診 / 其他, disabled until an 院所代號 is typed
   and emptied when it is cleared), 申報類別 `APPL_TYPE` — all four required, matched exactly — and
   醫令代號 `ORDER_CODE`, optional (`ValidationResult.vue:19-165`, `:532-537`, `:552-554`;
   `claimResult.js:74-88`). 查詢 refuses with 請填寫必要條件：… listing the empty ones (`:160-166`,
-  `:680-690`), 清除條件 empties all five and resets the mode (`:692-699`). Defaults `2026-01` (the demo
-  rows' `ApplDate` month), `0401180014`, `11`, `1`, all 醫令 (`validationResultDemoData.js:95-101`).
+  `:680-690`), 清除條件 empties all five and resets the mode (`:692-699`). Defaults `2025-12` (the demo
+  rows' `FeeYm` month), `0401180014`, `11`, `1`, all 醫令 (`validationResultDemoData.js:95-101`).
   Rulings (owner, 2026-10-20, at signing by default): `HOSP_ID` is exact, `ORDER_CODE` defaults to 全部.
-  `FEE_YM` is no longer a condition, only a shown column and identity field.
+  `APPL_DATE` is a shown column and identity field, not a condition.
 - Options: `demoHospDataTypes` are the thirteen values and labels of `mock/rulesData.js:1660-1680`,
   i.e. the kernel's `/api/v1/Options/PxxtCode/PBA/011|012|013` as the mock knows them (the mock-up's
   `23 住診其他醫事機構` is the designer's; the mock has `20` and `29`); `demoApplTypes` are the mock-up's

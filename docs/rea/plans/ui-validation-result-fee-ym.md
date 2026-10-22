@@ -1,6 +1,9 @@
 # rea — ui-validation-result-fee-ym: the 檢核結果 month filter is 費用年月 FEE_YM again
 
-Status: draft
+Status: shipped
+Writes: REA_UI (develop)
+Signed: gotop1711 — 2026-10-22
+Shipped: 2026-10-22 — REA_UI@3cb65b7
 
 ## Goal
 Owner's instruction, 2026-10-22: the required month filter of the 檢核結果 tab, 申報年月 `APPL_DATE`
