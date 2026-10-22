@@ -53,9 +53,10 @@ matches with leading zeros stripped (`:30`); a rejected row is an error, never a
   schema (`schemas/RuleSchema_1.0.json`, the host's GET of 2026-10-08), every `Reference` key
   *that snapshot* serves at its `Default` except 202's `DoctorTypes` from `ENAME`
   (`src/kernel.js:91-102`), `OtherNote` in the ui's text form; the validator mirrors the kernel's
-  four stages and the one-`OrderCode`-per-batch rule (ruleset-api › Save). The snapshot predates
-  204's `DoctorTypes` (`REA_kernel` `f71e54d`), so `r204.json` lacks it and 204 fails on every
-  claim (translator › Reach; plan data-creator-204-doctor-types).
+  four stages and the one-`OrderCode`-per-batch rule (ruleset-api › Save). Since `097d707` the
+  snapshot's 204 `ReferenceFields` are `REA_kernel@2704043`'s (`DoctorTypes` `["01","02"]`,
+  `FuncDate` for `ApplyDate`): before it `r204.json` lacked `DoctorTypes` and 204 failed on every
+  claim (translator › Reach; plan data-creator-204-doctor-types, shipped 2026-10-22).
   Precedence, the owner's: kernel schema > the ui's recorded saves (`fixtures/kernel/*.json`, 18, all
   validate clean) > the proto output. Rulings of 2026-10-08: 307 blanks → `RangeEnd1 = RangeStart1`,
   months `0`–`9999`; 202 `DoctorRole "FullTime"`; `RuleStartDate` `2026-01-01`.
