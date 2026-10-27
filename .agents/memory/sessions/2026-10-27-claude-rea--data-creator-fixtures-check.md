@@ -9,7 +9,8 @@ Owner: the kernel fixtures of `REA_PROTO_DATA_CREATOR` may hold outdated values 
   fetched, nothing newer) and to the 2026-10-08 snapshot: only 204's `ReferenceFields` and every code's
   `Conditions` moved; fixtures carry no `Conditions`. 17 clean; `204.json` stale (`ApplyDate` no option,
   no `DoctorTypes` — saves, never runs). `202_*` match `develop`, fall at `REA_kernel@480e69e` (branch).
-- Plan data-creator-fixtures-develop drafted, signed, shipped `REA_PROTO_DATA_CREATOR@7a4f3ec`: 204's
+- Plan data-creator-fixtures-develop drafted, signed, shipped `REA_PROTO_DATA_CREATOR@7a4f3ec`, verified
+  (`a315d2c`) and done — removed with its index hook; the result is the repo doc. 204's
   `Reference` re-shaped to `f71e54d` (default dates, `DoctorTypes` 01/02, `UpdatedAt` patch time), README
   row/Layout and `kernel.js:6` note; `node src/cli.js validate` 18 bodies, 0 errors. Repo doc ›
   Integration: the fixtures clause rewritten, cited at `7a4f3ec`; the doc reflowed under its cap.
@@ -22,6 +23,5 @@ Owner: the kernel fixtures of `REA_PROTO_DATA_CREATOR` may hold outdated values 
   committed the plan header alone and was amended.
 
 ## TODO
-- Owner: `npm run validate:fixtures` → 0 errors, then `Verified:`.
 - `202_*` and `kernel.js:63` (`DoctorRole`) wait for `480e69e` to reach `develop` — a plan then.
-- Eleven shipped plans await `Verified:`; `rea` is unpushed.
+- Ten shipped plans await `Verified:`; `rea` is unpushed.
