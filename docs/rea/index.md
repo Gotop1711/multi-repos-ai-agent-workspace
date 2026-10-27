@@ -50,4 +50,3 @@ REA (三代健保 rule engine): a schema-driven rule editor (`REA_UI`) renders r
 - [ui-202-employment-type](plans/ui-202-employment-type.md) — draft: 202 專兼任 + 專任查核對象
 - [ui-no-prototype-references](plans/ui-no-prototype-references.md) — draft: no prototype mentions
 - [ui-validation-result-fee-ym](plans/ui-validation-result-fee-ym.md) — shipped `3cb65b7`
-- [data-creator-204-doctor-types](plans/data-creator-204-doctor-types.md) — shipped `097d707`
