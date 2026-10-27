@@ -52,4 +52,3 @@ REA (三代健保 rule engine): a schema-driven rule editor (`REA_UI`) renders r
 - [ui-validation-result-fee-ym](plans/ui-validation-result-fee-ym.md) — shipped `3cb65b7`
 - [data-creator-204-doctor-types](plans/data-creator-204-doctor-types.md) — shipped `097d707`
 - [data-creator-kernel-scripts](plans/data-creator-kernel-scripts.md) — shipped `dd780dc`
-- [data-creator-301-translated](plans/data-creator-301-translated.md) — shipped `REA_PROTO_DATA_CREATOR@efe44f2`, `@a67cdfc`: the warning names 301; the schema snapshot is the host's GET of 2026-10-27; awaits the owner's build
