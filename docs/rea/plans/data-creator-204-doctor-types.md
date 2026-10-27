@@ -1,10 +1,11 @@
 # rea — data-creator-204-doctor-types: `r204.json` leaves carry `Reference.DoctorTypes`
 
-Status: shipped
+Status: verified
 Writes: REA_PROTO_DATA_CREATOR (main)
 Signed: gotop1711 — 2026-10-22
 Amended: 2026-10-22 — no host capture at hand: step 1 patches 204's ReferenceFields alone, from REA_kernel@2704043 _204.cs:23-54 (ReferenceDates ApplyDate→FuncDate as well); fixture 204.json keeps its ApplyDate, one validate error
 Shipped: 2026-10-22 — REA_PROTO_DATA_CREATOR@097d707 (main)
+Verified: gotop1711 — 2026-10-27
 
 ## Goal
 Every 204 validation job run on 2026-10-22 against the data creator's `r204.json` ended `Abandoned`
