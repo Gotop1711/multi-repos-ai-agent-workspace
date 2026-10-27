@@ -1,30 +1,27 @@
 # 2026-10-27 | claude | rea | data-creator-fixtures-check
 
 ## Task
-Owner: the kernel fixtures of `REA_PROTO_DATA_CREATOR` (`fixtures/kernel/*.json`) may hold outdated
-values. Assess, no change to the child.
+Owner: the kernel fixtures of `REA_PROTO_DATA_CREATOR` may hold outdated values — assess; then
+「204 needs updating, `develop` only, what else?」; then the plan signed.
 
 ## Done
-- The 18 fixtures compared, key by key, to `schemas/RuleSchema_1.0.json` (the host's GET of 2026-10-27,
-  `REA_kernel@e1a33b9`) and to the 2026-10-08 snapshot (`git show f4c48c8:…`): between the two only
-  204's `ReferenceFields` and every code's `Conditions` moved; the fixtures carry no `Conditions`.
-- 17 validate clean; `204.json` is the one stale record (`ApplyDate` no longer an option, default now
-  `ExecutionStartDate`/`TreatmentEndDate`/`FuncDate`, no `DoctorTypes` — the leaf would save and never
-  run, translator › Reach). The README says so at `:58` and `:286-287` but `:155` still says「0 errors」.
-- `202_01`/`202_02` match the host today but not `REA_kernel@480e69e` (branch
-  `demo-feature-RuleSetTranslator-202`, six commits, not on `develop`/`demo`): `DoctorRole` →
-  `EmploymentType`+`FullTimeDoctorTypes`, `ApplyDate` → `FuncDate`, `TRAN_INSPECT_HOSP_ID` dropped. The
-  ui's `develop` already saves that shape (`REA_UI@f959c2a`); `src/kernel.js:63` still maps `DoctorRole`.
-- All 18: `OrderCode` `33116B`, `RuleStartDate` `2026-10-09` — the ETL picks a rule by the claim's
-  `FuncDate`, so posted as test data they would match no 2025 claim (`NoRule`).
-- Repo doc › Integration: the「18, clean」clause rewritten with the above, cited.
+- 18 fixtures compared key by key to the 2026-10-27 schema (`REA_kernel@e1a33b9` = `origin/develop`,
+  fetched, nothing newer) and to the 2026-10-08 snapshot: only 204's `ReferenceFields` and every code's
+  `Conditions` moved; fixtures carry no `Conditions`. 17 clean; `204.json` stale (`ApplyDate` no option,
+  no `DoctorTypes` — saves, never runs). `202_*` match `develop`, fall at `REA_kernel@480e69e` (branch).
+- Plan data-creator-fixtures-develop drafted, signed, shipped `REA_PROTO_DATA_CREATOR@7a4f3ec`: 204's
+  `Reference` re-shaped to `f71e54d` (default dates, `DoctorTypes` 01/02, `UpdatedAt` patch time), README
+  row/Layout and `kernel.js:6` note; `node src/cli.js validate` 18 bodies, 0 errors. Repo doc ›
+  Integration: the fixtures clause rewritten, cited at `7a4f3ec`; the doc reflowed under its cap.
 
 ## Decisions & pitfalls
-- `npm run validate:fixtures` was refused by the sandbox (external code); the comparison was a
-  read-only script over the JSON instead — same result as `a67cdfc`'s message reports.
-- Not fixed: README `:155` and `kernel.js:63` are child edits — a plan, on the owner's word.
+- `npm run` is refused by the sandbox; `node src/cli.js …` runs. The assessment was a read-only script.
+- All 18 start 2026-10-09 on 醫令 `33116B`: harmless for validator fixtures (the kernel checks no date
+  on save); only a posted sample would miss the host's claims (ETL picks by `FuncDate`). Left as recorded.
+- A doc-edit script that fails mid-way must not be followed by the commit on a new line — a37db85
+  committed the plan header alone and was amended.
 
 ## TODO
-- Owner: sign data-creator-fixtures-develop (drafted on the owner's word: 204 updated, `develop` only);
-  `202_*` wait for `480e69e` to land on `develop`.
-- Ten shipped plans await `Verified:`; `rea` is unpushed.
+- Owner: `npm run validate:fixtures` → 0 errors, then `Verified:`.
+- `202_*` and `kernel.js:63` (`DoctorRole`) wait for `480e69e` to reach `develop` — a plan then.
+- Eleven shipped plans await `Verified:`; `rea` is unpushed.

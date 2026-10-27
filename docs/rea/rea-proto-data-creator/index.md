@@ -6,7 +6,7 @@ none`): a new project created empty by `clone` on 2026-09-22, filled by
 target
 by [rea-proto-data-creator-kernel](../plans/rea-proto-data-creator-kernel.md) (2026-10-08); this
 disk holds its only copy until the owner gives it a remote. Every citation below is
-`REA_PROTO_DATA_CREATOR@b059b56` unless another repo is named. The owner's documents of
+`REA_PROTO_DATA_CREATOR@7a4f3ec` unless another repo is named. The owner's documents of
 2026-09-23,
 under `sources/`: `2026-09-23-data-creation-definitions.txt.md@2514808960d5` (the terms),
 `2026-09-24-data-creation-collection-rules.txt.md@fc90c4190bdf` (資料採集規則: which rows),
@@ -69,12 +69,12 @@ none yet.
   (owner): kernel schema > ui saves > proto output. **The fixtures** (`fixtures/kernel/*.json`, 18
   ui saves of 2026-10-08, all `33116B` at `RuleStartDate` `2026-10-09`) test the validator, not
   the host: the ETL picks a rule by the claim's `FuncDate` (`REA_kernel@e1a33b9
-  …/Workers/ClaimValidationWorker.cs:98`, `:212`). Against the 2026-10-27 schema 17 are clean;
-  `204.json` is one error (`ApplyDate` gone from 204's options, no `DoctorTypes`, since `f71e54d`;
-  `README.md:155`'s「0 errors」is stale); `202_01`/`202_02` carry `DoctorRole`, `ApplyDate`,
-  `TRAN_INSPECT_HOSP_ID`, refused at `REA_kernel@480e69e` (rule-codes › 202). Rulings of
-  2026-10-08: 307 blanks → `RangeEnd1 = RangeStart1`, months `0`–`9999`; 202 `DoctorRole
-  "FullTime"`; `RuleStartDate` `2026-01-01`.
+  …/Workers/ClaimValidationWorker.cs:98`, `:212`). Against the 2026-10-27 schema all 18 are clean
+  since `7a4f3ec` re-shaped `204.json`'s `Reference` to `develop` (`f71e54d`: the served
+  `ReferenceDates` default, `DoctorTypes` 01/02 — not a ui save, `README.md:286-289`);
+  `202_01`/`202_02` carry `DoctorRole`, `ApplyDate`, `TRAN_INSPECT_HOSP_ID`, refused at
+  `REA_kernel@480e69e` (rule-codes › 202). Rulings of 2026-10-08: 307 blanks → `RangeEnd1 =
+  RangeStart1`, months `0`–`9999`; 202 `DoctorRole "FullTime"`; `RuleStartDate` `2026-01-01`.
 - **The proto output is `REA_PROTO_BE`'s `SaveRuleRequest`, field for field**
   (`README.md:265-267`; `REA_PROTO_BE@ba161ff Services/ViewModels/RuleDto.cs:6-22`,
   `RuleConfigurationDto.cs:9-245`); the validator mirrors each generator's acceptance check

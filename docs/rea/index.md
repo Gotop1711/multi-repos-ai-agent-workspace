@@ -51,4 +51,4 @@ REA (三代健保 rule engine): a schema-driven rule editor (`REA_UI`) renders r
 - [ui-no-prototype-references](plans/ui-no-prototype-references.md) — draft: no prototype mentions
 - [ui-validation-result-fee-ym](plans/ui-validation-result-fee-ym.md) — shipped `3cb65b7`
 - [data-creator-204-doctor-types](plans/data-creator-204-doctor-types.md) — shipped `097d707`
-- [data-creator-fixtures-develop](plans/data-creator-fixtures-develop.md) — draft: `204.json` re-shaped to `develop` (`f71e54d`); 202 stays until the branch lands
+- [data-creator-fixtures-develop](plans/data-creator-fixtures-develop.md) — shipped `REA_PROTO_DATA_CREATOR@7a4f3ec`: `204.json` re-shaped to `develop`; awaits the owner's `validate:fixtures`
