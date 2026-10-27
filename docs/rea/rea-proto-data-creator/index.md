@@ -1,12 +1,12 @@
 # rea / rea-proto-data-creator
 
-Repository `REA_PROTO_DATA_CREATOR` (`projects/rea_proto_data_creator`, access write, `remote: none`):
-a new project created empty by `clone` on 2026-09-22, filled by
-[rea-proto-data-creator-setup](../plans/rea-proto-data-creator-setup.md) and given its kernel target by
-[rea-proto-data-creator-kernel](../plans/rea-proto-data-creator-kernel.md) (2026-10-08); this disk
-holds its only copy until the owner gives it a remote. Every citation below is
-`REA_PROTO_DATA_CREATOR@b059b56` unless another repo is named. The owner's documents of 2026-09-23, under
-`sources/`: `2026-09-23-data-creation-definitions.txt.md@2514808960d5` (the terms),
+Repository `REA_PROTO_DATA_CREATOR` (`projects/rea_proto_data_creator`, access write, `remote:
+none`): a new project created empty by `clone` on 2026-09-22, filled by
+[rea-proto-data-creator-setup](../plans/rea-proto-data-creator-setup.md) and given its kernel target
+by [rea-proto-data-creator-kernel](../plans/rea-proto-data-creator-kernel.md) (2026-10-08); this
+disk holds its only copy until the owner gives it a remote. Every citation below is
+`REA_PROTO_DATA_CREATOR@b059b56` unless another repo is named. The owner's documents of 2026-09-23,
+under `sources/`: `2026-09-23-data-creation-definitions.txt.md@2514808960d5` (the terms),
 `2026-09-24-data-creation-collection-rules.txt.md@fc90c4190bdf` (資料採集規則: which rows),
 `2026-09-24-data-creation-payload-item-rules.txt.md@1c4a1ea1f9e7` (產出規則: which fields, and what
 every body carries) and `2026-09-23-post-rulesave-request-body-schema.json.md@e0dcec1e2d33` (the
@@ -49,18 +49,20 @@ matches with leading zeros stripped (`:30`); a rejected row is an error, never a
 
 ## Integration
 
-- **The kernel target** (`src/kernel.js`; README › The kernel target). A `RuleSetParameter` per
-  醫令: leaf `{Code, Name, GroupName, Main, Reference, UpdatedAt}`, `Main` keyed by the served
-  schema (`schemas/RuleSchema_1.0.json`, the host's GET of 2026-10-08), every `Reference` key
-  *that snapshot* serves at its `Default` except 202's `DoctorTypes` from `ENAME`
+- **The kernel target** (`src/kernel.js`; README › The kernel target). A `RuleSetParameter` per 醫令:
+  leaf `{Code, Name, GroupName, Main, Reference, UpdatedAt}`, `Main` keyed by the served schema
+  (`schemas/RuleSchema_1.0.json`, the host's GET of 2026-10-08), every `Reference` key *that
+  snapshot* serves at its `Default` except 202's `DoctorTypes` from `ENAME`
   (`src/kernel.js:91-102`), `OtherNote` in the ui's text form; the validator mirrors the kernel's
   four stages and the one-`OrderCode`-per-batch rule (ruleset-api › Save). Since `097d707` the
   snapshot's 204 `ReferenceFields` are `REA_kernel@2704043`'s (`DoctorTypes` `["01","02"]`,
   `FuncDate` for `ApplyDate`): before it `r204.json` lacked `DoctorTypes` and 204 failed on every
-  claim (translator › Reach; plan data-creator-204-doctor-types, shipped 2026-10-22).
-  Precedence, the owner's: kernel schema > the ui's recorded saves (`fixtures/kernel/*.json`, 18, all
-  validate clean) > the proto output. Rulings of 2026-10-08: 307 blanks → `RangeEnd1 = RangeStart1`,
-  months `0`–`9999`; 202 `DoctorRole "FullTime"`; `RuleStartDate` `2026-01-01`.
+  claim (translator › Reach; plan data-creator-204-doctor-types, shipped 2026-10-22). Since
+  `4e180c0` the build's warning names 201, 203, 204 as translated (`src/kernel.js:36-40`, cited to
+  `REA_kernel@2704043`; `README.md:149-153` names `r201/r203/r204.json` the round-trip proof).
+  Precedence, the owner's: kernel schema > the ui's recorded saves (`fixtures/kernel/*.json`, 18,
+  all validate clean) > the proto output. Rulings of 2026-10-08: 307 blanks → `RangeEnd1 =
+  RangeStart1`, months `0`–`9999`; 202 `DoctorRole "FullTime"`; `RuleStartDate` `2026-01-01`.
 - **The proto output is `REA_PROTO_BE`'s `SaveRuleRequest`, field for field** (`README.md:265-267`;
   `REA_PROTO_BE@ba161ff Services/ViewModels/RuleDto.cs:6-22`, `RuleConfigurationDto.cs:9-245`); the
   validator mirrors each generator's acceptance check ([declare-verify](../declare-verify.md) › Part 2).

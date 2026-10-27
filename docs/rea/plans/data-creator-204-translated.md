@@ -1,7 +1,9 @@
 # rea — data-creator-204-translated: the translator warning and the README name 204
 
-Status: draft
+Status: shipped
 Writes: REA_PROTO_DATA_CREATOR (main)
+Signed: gotop1711 — 2026-10-27
+Shipped: 2026-10-27 — REA_PROTO_DATA_CREATOR@4e180c0
 
 ## Goal
 `build --target kernel` warns, per code, that「the kernel's translator handles 201, 203 only — saved

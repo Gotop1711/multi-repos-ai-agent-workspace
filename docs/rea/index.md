@@ -18,7 +18,7 @@ REA (三代健保 rule engine): a schema-driven rule editor (`REA_UI`) renders r
 - [declare-verify](declare-verify.md) — the prototype's back end, end to end: authoring endpoints, how a saved rule compiles to a RulesEngine tree (15 rule kinds, 10 scope conditions), the validation job, what surprises
 - [validation-job-api](validation-job-api.md) — the kernel's `POST`/`GET /api/v1/ValidationJob`: the `ClaimBatchKey` body, the `[{ id }]` answer, OData as the only read, no result endpoint yet 
 - [validation-result](validation-result.md) — the 檢核結果 tab: what it shows of a kernel `ClaimResult`, that it runs on four demo rows, and what no endpoint serves yet
-- [translator](translator.md) — the kernel's `RuleSet` → RulesEngine translator: which codes (201, 203, 204) and which conditions (twelve of thirteen) translate, what the ETL needs filled, what an untranslated row does 
+- [translator](translator.md) — the kernel's translator: which codes (201, 203, 204, 301) and conditions (twelve of thirteen) translate, what the ETL needs filled, what an untranslated row does
 
 ## Repositories
 - [rea-ui](rea-ui/index.md) — `REA_UI`: run, test, entry points; the owner's `debug-ui` branch
@@ -52,4 +52,4 @@ REA (三代健保 rule engine): a schema-driven rule editor (`REA_UI`) renders r
 - [ui-validation-result-fee-ym](plans/ui-validation-result-fee-ym.md) — shipped `3cb65b7`
 - [data-creator-204-doctor-types](plans/data-creator-204-doctor-types.md) — shipped `097d707`
 - [data-creator-kernel-scripts](plans/data-creator-kernel-scripts.md) — shipped `dd780dc`
-- [data-creator-204-translated](plans/data-creator-204-translated.md) — draft: the warning names 204
+- [data-creator-204-translated](plans/data-creator-204-translated.md) — shipped `REA_PROTO_DATA_CREATOR@4e180c0`: the warning names 204; awaits the owner's build
