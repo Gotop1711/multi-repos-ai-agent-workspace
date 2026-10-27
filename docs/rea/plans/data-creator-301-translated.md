@@ -1,6 +1,9 @@
 # rea — data-creator-301-translated: the warning names 301, and the schema snapshot is the host's of 2026-10-27
 
-Status: draft
+Status: shipped
+Writes: REA_PROTO_DATA_CREATOR (main)
+Signed: gotop1711 — 2026-10-27
+Shipped: 2026-10-27 — REA_PROTO_DATA_CREATOR@efe44f2 (warning, README), @a67cdfc (schema snapshot)
 
 ## Goal
 The kernel's translator handles 301 since `48642c4` (2026-10-20; `REA_kernel@e1a33b9
