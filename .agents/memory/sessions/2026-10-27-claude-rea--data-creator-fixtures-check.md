@@ -25,6 +25,6 @@ values. Assess, no change to the child.
 - Not fixed: README `:155` and `kernel.js:63` are child edits — a plan, on the owner's word.
 
 ## TODO
-- Owner: whether `204.json` is re-recorded from the ui (and `202_*` once `480e69e` lands), or the
-  fixtures stay historical with README `:155` corrected; then `plan new`.
+- Owner: sign data-creator-fixtures-develop (drafted on the owner's word: 204 updated, `develop` only);
+  `202_*` wait for `480e69e` to land on `develop`.
 - Ten shipped plans await `Verified:`; `rea` is unpushed.
