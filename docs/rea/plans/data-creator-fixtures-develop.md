@@ -1,9 +1,10 @@
 # rea — data-creator-fixtures-develop: the kernel fixtures follow `REA_kernel` `develop`
 
-Status: shipped
+Status: verified
 Writes: REA_PROTO_DATA_CREATOR (main)
 Signed: gotop1711 — 2026-10-27
 Shipped: 2026-10-27 — REA_PROTO_DATA_CREATOR@7a4f3ec (main)
+Verified: gotop1711 — 2026-10-27
 
 ## Goal
 `fixtures/kernel/*.json` (18 ui saves of 2026-10-08, `REA_PROTO_DATA_CREATOR@a67cdfc`) are what the
