@@ -1,9 +1,10 @@
 # rea — data-creator-kernel-scripts: `npm run` names the kernel build, and the README leads with it
 
-Status: shipped
+Status: verified
 Writes: REA_PROTO_DATA_CREATOR (main)
 Signed: gotop1711 — 2026-10-27
 Shipped: 2026-10-27 — REA_PROTO_DATA_CREATOR@3541d68 (scripts), @dd780dc (README)
+Verified: gotop1711 — 2026-10-27
 
 ## Goal
 A user of `REA_PROTO_DATA_CREATOR` who wants kernel-version data — the only data the current service,
