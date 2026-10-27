@@ -25,8 +25,8 @@ REA (三代健保 rule engine): a schema-driven rule editor (`REA_UI`) renders r
 - [rea-kernel](rea-kernel/index.md) — `REA_kernel` (read-only): where the schema and each code live, the validators, the store, the pipeline
 - [rea-proto](rea-proto/index.md) — `REA_PROTO` (read-only): the template defining the desired forms
 - [rea-proto-be](rea-proto-be/index.md) — `REA_PROTO_BE` (read-only, no upstream): `NhiDeclareVerify` — run, what each mode needs, entry points, storage, who calls it
-- [rea-proto-data-creator](rea-proto-data-creator/index.md) — `REA_PROTO_DATA_CREATOR` (write, no upstream): Node.js; the owner's 採集規則 for 15 rule kinds, one payload file each from the two 資料表檔; what still waits on the owner
-- [rea-proto-payment-snapshot](rea-proto-payment-snapshot/index.md) — the frozen Payment service; empty
+- [rea-proto-data-creator](rea-proto-data-creator/index.md) — `REA_PROTO_DATA_CREATOR` (write, no upstream): Node.js; 15 採集規則 → one body file per rule kind, kernel or prototype
+- [rea-proto-payment-snapshot](rea-proto-payment-snapshot/index.md) — frozen Payment service; empty
 
 ## Plans
 - [306-main-setting](plans/306-main-setting.md) — shipped `REA_UI@8281dbb`: the 306 entry (five defects of an unmapped 主設定); awaits the owner's check
@@ -44,10 +44,12 @@ REA (三代健保 rule engine): a schema-driven rule editor (`REA_UI`) renders r
 - [rea-proto-data-creator-kernel](plans/rea-proto-data-creator-kernel.md) — shipped `REA_PROTO_DATA_CREATOR@b059b56`: `--target kernel`; awaits the owner's post of `r203.json`
 - [nhia-vm-ui-routing](plans/nhia-vm-ui-routing.md) — shipped `REA_UI@2a7a7c9`: publish UI on 8082 and route every API, including Payment, to the in-network backend; awaits the owner's check
 - [ui-layout-routing](plans/ui-layout-routing.md) — draft: `DefaultLayout.vue` is a tabbed page, not a layout, and `/payment` bypasses it; make the tabs child routes under a real layout
-- [hospital-data-upload](plans/hospital-data-upload.md) — shipped `REA_UI@652f853`…`@bdd28ec`, re-wired by the owner at `@442ef39`: a 院所資料 CSV posted row by row to `POST /api/v1/ValidationJob`
+- [hospital-data-upload](plans/hospital-data-upload.md) — shipped `REA_UI@652f853`…`@bdd28ec`, re-wired by the owner at `@442ef39`: 院所資料 CSV rows posted to `POST /api/v1/ValidationJob`
 - [payment-local](plans/payment-local.md) — the ui answers the two Payment lookups from a compiled-in data set, dev and production alike
 - [ui-scope-option-flags](plans/ui-scope-option-flags.md) — draft: 檢核範圍 dropdowns ignore the kernel's option `Disabled` (類別 04 群組 saves untranslatable); mock still the 2026-09-17 shape 
 - [ui-202-employment-type](plans/ui-202-employment-type.md) — draft: 202 專兼任 + 專任查核對象
 - [ui-no-prototype-references](plans/ui-no-prototype-references.md) — draft: no prototype mentions
 - [ui-validation-result-fee-ym](plans/ui-validation-result-fee-ym.md) — shipped `3cb65b7`
 - [data-creator-204-doctor-types](plans/data-creator-204-doctor-types.md) — shipped `097d707`
+- [data-creator-kernel-scripts](plans/data-creator-kernel-scripts.md) — shipped `dd780dc`
+- [data-creator-204-translated](plans/data-creator-204-translated.md) — draft: the warning names 204

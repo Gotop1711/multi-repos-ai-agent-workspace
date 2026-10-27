@@ -22,9 +22,10 @@ proto body's fields as the Swagger host shows them).
 
 ## Run
 
-- Node.js ≥ 18, no dependencies, no tests (`package.json:7-9`). `node src/cli.js build --in data/in
-  --out data/out [--target proto|kernel] [--batch-size N] [--split]`; `validate [--target kernel]
-  <file>…` checks hand-made bodies; `rules` prints the 採集規則 (`src/cli.js:14-20`).
+- Node.js ≥ 18, no dependencies, no tests. `npm run build:kernel` writes `data/out/kernel/`;
+  `validate:kernel` and `validate:fixtures` check; `npm run build` (= `build:proto`) is the proto
+  target, as the CLI's `--target` default (`package.json:10-18`); the README opens with the kernel
+  build (`README.md:23-68`, `dd780dc`); flags pass after `--` (`src/cli.js:14-20`).
 - `data/in/*` and `data/out/` are gitignored (`.gitignore:2-5`); the owner's two 資料表檔 are the only
   input. No server, no credentials: posting is the owner's (`README.md:80-81`).
 
