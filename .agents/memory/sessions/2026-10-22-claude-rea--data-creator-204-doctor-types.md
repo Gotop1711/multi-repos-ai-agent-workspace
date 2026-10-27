@@ -29,7 +29,8 @@ Owner: the kernel's validation jobs run against the data creator's `r204.json` e
   `validate` error, recorded in the README, not a model for the fix.
 
 ## TODO
-- Owner: re-`POST` the 204 bodies, re-run the jobs, then `Verified:`. A full snapshot refresh from
-  the host's GET is still due: 101–106/202/203/302's `ReferenceDates` defaults in it are 2026-10-08's.
-- `[REA_PROTO_DATA_CREATOR]` the build warning「translator handles 201, 203 only」is stale (204 too).
-- Kernel request (plan › step 4): refuse an empty `DoctorTypes` at translate time.
+- Owner: re-`POST` the 204 bodies, re-run the jobs, then `Verified:`.
+- Kernel request (plan › step 4): refuse an empty `DoctorTypes` — not forwarded (`_204.cs` unchanged
+  at `origin/develop` `e1a33b9`, 2026-10-27).
+- Done elsewhere 2026-10-27: snapshot = the host's GET (`a67cdfc`; only 204's Reference had moved
+  since 2026-10-08, the 101–106 claim above was wrong); warning (`4e180c0`, `efe44f2`); fixture (`7a4f3ec`).
