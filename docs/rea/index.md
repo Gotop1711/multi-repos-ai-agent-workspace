@@ -19,6 +19,7 @@ REA (三代健保 rule engine): a schema-driven rule editor (`REA_UI`) renders r
 - [validation-job-api](validation-job-api.md) — the kernel's `POST`/`GET /api/v1/ValidationJob`: the `ClaimBatchKey` body, the `[{ id }]` answer, OData as the only read, no result endpoint yet 
 - [validation-result](validation-result.md) — the 檢核結果 tab: what it shows of a kernel `ClaimResult`, that it runs on four demo rows, and what no endpoint serves yet
 - [translator](translator.md) — the kernel's translator: which codes (201, 203, 204, 301) and conditions (twelve of thirteen) translate, what the ETL needs filled, what an untranslated row does
+- [add-on](add-on.md) — the 加成 board as it is: views, pure domain, the repository port and its `localStorage` adapter, the stored document, the rules the browser enforces (global name registry, codes, revision), what has no backend
 
 ## Repositories
 - [rea-ui](rea-ui/index.md) — `REA_UI`: run, test, entry points; the owner's `debug-ui` branch
@@ -50,3 +51,5 @@ REA (三代健保 rule engine): a schema-driven rule editor (`REA_UI`) renders r
 - [ui-202-employment-type](plans/ui-202-employment-type.md) — draft: 202 專兼任 + 專任查核對象
 - [ui-no-prototype-references](plans/ui-no-prototype-references.md) — draft: no prototype mentions
 - [ui-validation-result-fee-ym](plans/ui-validation-result-fee-ym.md) — shipped `3cb65b7`
+- [add-on-api](plans/add-on-api.md) — draft: the REST API that replaces the add-on `localStorage` store — `AddOnConfiguration` + `AddOnDefinition` in the kernel, `GET`/`PUT`/`GET`; a kernel request plus the ui swap
+- [add-on-api-contract](plans/add-on-api-contract.md) — draft: the wire shapes of add-on-api's three endpoints, each request and response schema with a full example; the ui's `types.ts` and mock
