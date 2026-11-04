@@ -1,6 +1,7 @@
 # rea — payment-local: the ui answers the two Payment lookups itself, in every build
 
-Status: draft
+Status: abandoned
+Abandoned: 2026-11-05 — decided: superseded by ui-payitem-api (the kernel serves `GET /api/v1/PayItem`)
 
 ## Goal
 `POST /api/v1/Payment/Item/Get` and `/Detail/Get` never leave the browser: the ui resolves both from

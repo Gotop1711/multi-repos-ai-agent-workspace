@@ -3,7 +3,7 @@
 How `REA_UI` is packaged, routed and deployed: the Docker image, its nginx, the build modes and the
 GitLab pipeline, and the manual check of the image before a push. It is the deployment to a space
 outside NHIA that the repository's files were written for (owner, 2026-09-22), not the NHIA
-三代 deployment the regulation prescribes; that one is nhia-frontend-standard › Architecture and bff. Cited at `REA_UI@2d2c40e`. This module replaces the repository's own `docs/deployment/docker.md`
+三代 deployment the regulation prescribes; that one is nhia-frontend-standard › Architecture and bff. Cited at `REA_UI@2d2c40e`; lines marked `@6503895` at `develop` of 2026-11-05, which the image is built from since then (› NHIA VM handoff). This module replaces the repository's own `docs/deployment/docker.md`
 (last edited `c96d4d1`, 2026-08-05), removed with the whole `docs/` in `REA_UI@a024004`; every
 statement of that file was re-checked against the config at `5721638` and still holds; what it lacked
 is added below. Its two neighbours, `research.md` and `research-essence.md`, were a general survey of
@@ -22,10 +22,11 @@ AI agents in infrastructure delivery with no fact about this repository, and are
   `.env.production` (`a024004 .dockerignore:14`).
 
 ## nginx routing (`frontend.conf`)
-- Every `/api/` path, including `/api/v1/Payment/`, goes to
-  `http://nhi-claimvalidator:8080`, the kernel container on the Docker network
-  (`frontend.conf:7-14`), path unstripped: the kernel routes `/api/*` itself. There is no external
-  Payment upstream in the image since `2a7a7c9`.
+- Every `/api/` path goes to `http://nhi-claimvalidator:8080`, the kernel container on the Docker
+  network (`frontend.conf:7-14` at `2a7a7c9`; `:9-14` at `REA_UI@6503895`), path unstripped: the
+  kernel routes `/api/*` itself. There is no external Payment upstream in the image since `2a7a7c9`,
+  and no `/api/v1/Payment/` location at all since `8bab437` (plan ui-payitem-api): the ui reads 支付標準
+  from `GET /api/v1/PayItem` through the same proxy.
 - The upstream variable is resolved by Docker's DNS, `resolver 127.0.0.11 valid=10s`
   (`frontend.conf:10-14`). So nginx starts without the backend, answers 502 while it is absent, and
   finds a redeployed backend within 10 s without a restart.
@@ -66,8 +67,9 @@ notify (`.gitlab-ci.yml:7-12`).
   creates `med3_cluster_network` if missing and replaces the container `vue-frontend`, `--restart
   unless-stopped`, published on `$APP_HOST_PORT` (`.gitlab-ci.yml:93-111`); `smoke-test` waits 10 s,
   then up to three tries of `http://172.17.0.1:$APP_HOST_PORT/` for 200, and then requires
-  `/api/v1/RuleSchema` below 500 and the backend's `Payment/Item/Get` at 200
-  (`.gitlab-ci.yml:113-144`); `notify` always runs and comments ✅ or ❌
+  `/api/v1/RuleSchema` below 500 and the backend's `GET /api/v1/PayItem?$top=1` at 200
+  (`.gitlab-ci.yml:113-144` at `@6503895`; `Payment/Item/Get` before `8bab437`) — red until the
+  kernel's `develop` serves PayItem (payitem-api › Where it is served); `notify` always runs and comments ✅ or ❌
   on every issue `#n` named in the description of the commit's merge request (`.gitlab-ci.yml:146-189`).
 - CI/CD variables, set in GitLab and not in the repository: `APP_HOST_PORT` (e.g. 8081), `APP_URL`
   (e.g. the host in rea-ui › Deployment), `GITLAB_TOKEN` (a project access token, scope `api`, role
@@ -92,8 +94,8 @@ Run from the repository root with a Docker daemon; each step tests one decision 
    med3-test node:22.19.0-alpine3.22 node -e
    'require("http").createServer((q,s)=>s.end(JSON.stringify({ok:true,path:q.url}))).listen(8080)'`;
    wait 12 s (the 10 s TTL); the same curl returns `{"ok":true,"path":"/api/v1/RuleSchema"}` — the
-   name is re-resolved and the prefix arrives unstripped. A POST to
-   `/api/v1/Payment/Item/Get` must reach the same fake backend with that path unstripped.
+   name is re-resolved and the prefix arrives unstripped. A `GET /api/v1/PayItem?$top=1` must
+   reach the same fake backend with that path and query unstripped.
 7. Optional: `localhost:18081` in a browser renders with no CSP violation in the console.
 8. `docker rm -f vue-frontend-test nhi-claimvalidator; docker network rm med3-test; docker rmi
    vue-frontend:test`.
@@ -111,7 +113,7 @@ convenient test server; Docker may pull it). Run `nhi-claimvalidator-frontend-de
 
 The acceptance probes are: `/` returns 200, production `app-env`, CSP and `Cache-Control: no-cache`;
 an arbitrary SPA route returns 200; `GET /api/v1/RuleSchema` reaches the echo server with that path;
-and `POST /api/v1/Payment/Item/Get` reaches the same server with method and path unchanged. `nginx
+and `GET /api/v1/PayItem?$top=1` reaches the same server with path and query unchanged. `nginx
 -t` inside the UI must pass. This proves the archive, static site and proxy topology, not the real
 kernel response shapes or business flow. Remove the two test containers and isolated network after
 the probes; keep the loaded image for Compose testing.
@@ -127,9 +129,11 @@ external `med3_cluster_network`, and only that outer nginx publishes 80/443
 
 Owner decision, 2026-10-05: add `rea-ui` to the same network and publish host `8082` → container
 `80`. Requests to `http://med3rearuledev.intra.nhi.gov.tw:8082` therefore go directly to the UI
-nginx, not the outer TLS nginx. The UI's generic `/api/` proxy remains necessary and sends Payment
-to the kernel backend that will implement it later (`REA_UI@2a7a7c9 frontend.conf:7-14`). Until it
-does, the frontend serves but its Payment calls receive the backend's not-found response. The exact
+nginx, not the outer TLS nginx. The UI's generic `/api/` proxy remains necessary and carries the
+支付標準 calls, `GET /api/v1/PayItem` since `8bab437`, to the kernel (`REA_UI@6503895
+frontend.conf:9-14`). Until the kernel build on that VM carries the endpoint (on `demo` since
+2026-11-04, payitem-api), the frontend serves but its 支付標準 calls receive the backend's not-found
+response. The exact
 `index.html` location remains necessary for cache lifetime and CSP (`frontend.conf:17-23`).
 
 For an offline handoff, build from the Git checkout rather than a copied source folder: `.env.production`
@@ -148,3 +152,10 @@ branch onto the updated `develop`, rebuild the offline image from `REA_UI@2d2c40
 `nhi-claimvalidator-frontend-dev:latest`. On 2026-10-19 the owner rebased the branch again, onto
 `develop@442ef39`, as `REA_UI@41f5e76` (same deployment files); that tar is from `2d2c40e` and lacks
 the 檢核結果 tab and the inline upload drawer until rebuilt the same way.
+
+Owner decision, 2026-11-05: **the image is built from `develop`.** `develop@8bab437` (plan
+ui-payitem-api) carries the same routing change the deployment branch held, so
+`feature-nhi-deployment` (last `99a7829`, 2026-10-28, one commit over `4ae7291`) and its `_bak`
+copies were deleted; no rebase step remains. The next archive is built from `REA_UI@6503895` or later
+exactly as above; it carries the PayItem swap, so the kernel on the VM must serve
+`GET /api/v1/PayItem` (payitem-api › Where it is served) or the 支付標準 views answer empty.

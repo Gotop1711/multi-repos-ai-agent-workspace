@@ -67,16 +67,19 @@ different target that does not exist yet (› Container port; nhia-frontend-stan
 What follows reads the repository as it stands, because the regulation's rules on a front-end project
 bind its code and config wherever it is deployed; it is not a description of an NHIA deployment.
 - The browser talks through the ui's own nginx, with nothing in between. Since `REA_UI@2a7a7c9`,
-  `frontend.conf:7-14` proxies every `/api/` path, including Payment, to the kernel container
-  `nhi-claimvalidator:8080`; the image is nginx serving `dist` with that config (`Dockerfile:9-12`).
+  `frontend.conf` proxies every `/api/` path to the kernel container `nhi-claimvalidator:8080`
+  (`:9-14` at `@6503895`); the image is nginx serving `dist` with that config (`Dockerfile:9-12`).
 - The earlier separate Payment host was stopped on 2026-09-30, replaced temporarily by the snapshot
   service, then removed from REA_UI by plan nhia-vm-ui-routing when the owner decided the kernel will
-  implement Payment. This still lacks the BFF required by the target architecture.
+  implement Payment. The kernel's `GET /api/v1/PayItem` landed on `demo` on 2026-11-04 (payitem-api)
+  and the ui reads it since `REA_UI@6503895` (plan ui-payitem-api, shipped 2026-11-05). This still
+  lacks the BFF required by the target architecture.
 - The code itself complies with the relative-path rule: `VITE_API_BASE_URL` is empty in production
-  (`.env.production:2-3`), axios takes it as `baseURL` (`src/api/request.js:5-7`), and the four
+  (`.env.production:2-3`), axios takes it as `baseURL` (`src/api/request.js:5-7`), and the
   endpoints are relative: `/api/v1/RuleSchema`, `/api/v1/RuleSet` twice
-  (`src/api/modules/rules/index.ts:129,166,231`), `/api/v1/Payment/Item/Get` and
-  `/api/v1/Payment/Detail/Get` (`src/api/modules/payment/index.ts:19,29`).
+  (`src/api/modules/rules/index.ts:129,166,231` at `@442ef39`), `/api/v1/ValidationJob` and, since
+  `@6503895`, `/api/v1/PayItem` (`src/api/modules/payItem/index.ts:12`) in place of the two Payment
+  `POST`s.
 - Backend addresses still sit in the repository, against R L655–657: the Docker service name in
   `frontend.conf:13` and the dev proxy target in `.env.development:4` (value not copied here).
 - There is no token at all. The request interceptor's `Authorization` lines are commented out and speak
@@ -176,4 +179,5 @@ pass-through routes and the ui's proxy change need no token. What is known, for 
 - REA's five-character code, from NHIA.
 - Whether the architect admits `zod`, `jest` and `supertest` for the BFF.
 - The token questions above.
-- When the kernel's planned Payment endpoints will be available for the UI's deployment gate.
+- When `GET /api/v1/PayItem` (on `demo` since 2026-11-04, payitem-api) reaches `develop` and the dev
+  host, for the UI's deployment gate.

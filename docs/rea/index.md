@@ -20,6 +20,7 @@ REA (三代健保 rule engine): a schema-driven rule editor (`REA_UI`) renders r
 - [validation-result](validation-result.md) — the 檢核結果 tab: what it shows of a kernel `ClaimResult`, that it runs on four demo rows, and what no endpoint serves yet
 - [translator](translator.md) — the kernel's translator: which codes (201, 203, 204, 301) and conditions (twelve of thirteen) translate, what the ETL needs filled, what an untranslated row does
 - [add-on](add-on.md) — the 加成 board as it is: views, pure domain, the repository port and its `localStorage` adapter, the stored document, the rules the browser enforces (global name registry, codes, revision), what has no backend
+- [payitem-api](payitem-api.md) — the kernel's `GET /api/v1/PayItem` (`demo`, 2026-11-04): a bare array of `PayItem`, 50 by default, `$top` ≤ 200, no `$count`, no rule dates; key by key against the old `Detail/Get` row and the kernel team's spec; served on the intranet demo site only
 
 ## Repositories
 - [rea-ui](rea-ui/index.md) — `REA_UI`: run, test, entry points; the owner's `debug-ui` branch
@@ -43,13 +44,14 @@ REA (三代健保 rule engine): a schema-driven rule editor (`REA_UI`) renders r
 - [payment-mock](plans/payment-mock.md) — abandoned: superseded by payment-snapshot
 - [payment-snapshot](plans/payment-snapshot.md) — draft: Node + JSON, its own repo on App Platform
 - [rea-proto-data-creator-kernel](plans/rea-proto-data-creator-kernel.md) — shipped `REA_PROTO_DATA_CREATOR@b059b56`: `--target kernel`; awaits the owner's post of `r203.json`
-- [nhia-vm-ui-routing](plans/nhia-vm-ui-routing.md) — shipped `REA_UI@2a7a7c9`: publish UI on 8082 and route every API, including Payment, to the in-network backend; awaits the owner's check
+- [nhia-vm-ui-routing](plans/nhia-vm-ui-routing.md) — shipped `REA_UI@2a7a7c9`: publish UI on 8082 and route every API, including Payment, to the in-network backend; on `develop` since 2026-11-05 (`8bab437`), the deployment branch deleted, the image built from `develop`; awaits the owner's check
 - [ui-layout-routing](plans/ui-layout-routing.md) — draft: `DefaultLayout.vue` is a tabbed page, not a layout, and `/payment` bypasses it; make the tabs child routes under a real layout
 - [hospital-data-upload](plans/hospital-data-upload.md) — shipped `REA_UI@652f853`…`@bdd28ec`, re-wired by the owner at `@442ef39`: 院所資料 CSV rows posted to `POST /api/v1/ValidationJob`
-- [payment-local](plans/payment-local.md) — the ui answers the two Payment lookups from a compiled-in data set, dev and production alike
+- [payment-local](plans/payment-local.md) — abandoned 2026-11-05: superseded by ui-payitem-api; awaits `plan done`
 - [ui-scope-option-flags](plans/ui-scope-option-flags.md) — draft: 檢核範圍 dropdowns ignore the kernel's option `Disabled` (類別 04 群組 saves untranslatable); mock still the 2026-09-17 shape 
 - [ui-202-employment-type](plans/ui-202-employment-type.md) — draft: 202 專兼任 + 專任查核對象
 - [ui-no-prototype-references](plans/ui-no-prototype-references.md) — draft: no prototype mentions
 - [ui-validation-result-fee-ym](plans/ui-validation-result-fee-ym.md) — shipped `3cb65b7`
 - [add-on-api](plans/add-on-api.md) — draft: the REST API that replaces the add-on `localStorage` store — `AddOnConfiguration` + `AddOnDefinition` in the kernel, `GET`/`PUT`/`GET`; a kernel request plus the ui swap
 - [add-on-api-contract](plans/add-on-api-contract.md) — draft: the wire shapes of add-on-api's three endpoints, each request and response schema with a full example; the ui's `types.ts` and mock
+- [ui-payitem-api](plans/ui-payitem-api.md) — shipped 2026-11-05 (`REA_UI@6503895`, seven commits on `develop`, pushed), awaits `Verified:` on the intranet demo site: the ui swaps its two Payment `POST`s for the kernel's `GET /api/v1/PayItem` — remote-only dropdown, OData paged search, rule dates from `RuleSet`; three rulings at signing; overtakes payment-local

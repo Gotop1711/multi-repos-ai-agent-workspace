@@ -8,8 +8,10 @@ under `src/`; `REA_kernel@e1a33b9` has no add-on type, route or collection (`gre
 empty). The API that is to replace the local store is plan add-on-api.
 
 ## Where it lives
-- Views: `views/AddOn.vue` — the tab: order-code search, the selected Payment row, and the board's
-  context `{ orderCode: itemCode, ruleStartDate }` taken from that row (`:348-356`);
+- Views: `views/AddOn.vue` — the tab: order-code search (rows from the kernel's `GET /api/v1/PayItem`
+  through `usePayItemSearch`, rule dates folded in from `RuleSet`, since `REA_UI@6503895`), the
+  selected Payment row, and the board's context `{ orderCode: itemCode, ruleStartDate }` taken from
+  that row (`:348-356`);
   `views/addOn/AddOnBoard.vue` (3,477 lines) — the board, the item editor's host, load / save /
   cancel / clear (`:2244-2345`); beside it `AddOnCategoryTree`, `AddOnItemInlineEditor`,
   `AddOnItemRateControl`, `AddOnOperationGroupCard`, `AddOnSummaryPanel`.
