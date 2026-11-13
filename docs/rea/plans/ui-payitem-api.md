@@ -1,9 +1,10 @@
 # rea — ui-payitem-api: the ui reads 支付標準 from the kernel's `GET /api/v1/PayItem`
 
-Status: shipped
+Status: verified
 Writes: REA_UI (develop)
 Signed: gotop1711 — 2026-11-05
 Shipped: 2026-11-05 — REA_UI@0749173, c6b60b6, a208dca, 73104a0, 5b288a7, 8bab437, 6503895 (`develop`, pushed by the owner the same day; one commit per step 1–7, the old client deleted in step 5 with its last reader)
+Verified: gotop1711 — 2026-11-13
 
 ## Goal
 `REA_UI` answers every 支付標準 need — the order-code dropdown, 查詢 on the Payment and 加成 tabs, 進階查詢,
