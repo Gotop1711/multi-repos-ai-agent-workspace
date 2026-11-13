@@ -54,4 +54,3 @@ REA (三代健保 rule engine): a schema-driven rule editor (`REA_UI`) renders r
 - [ui-validation-result-fee-ym](plans/ui-validation-result-fee-ym.md) — shipped `3cb65b7`
 - [add-on-api](plans/add-on-api.md) — draft: the REST API that replaces the add-on `localStorage` store — `AddOnConfiguration` + `AddOnDefinition` in the kernel, `GET`/`PUT`/`GET`; a kernel request plus the ui swap
 - [add-on-api-contract](plans/add-on-api-contract.md) — draft: the wire shapes of add-on-api's three endpoints, each request and response schema with a full example; the ui's `types.ts` and mock
-- [ui-payitem-api](plans/ui-payitem-api.md) — shipped 2026-11-05 (`REA_UI@6503895`, seven commits on `develop`, pushed), awaits `Verified:` on the intranet demo site: the ui swaps its two Payment `POST`s for the kernel's `GET /api/v1/PayItem` — remote-only dropdown, OData paged search, rule dates from `RuleSet`; three rulings at signing; overtakes payment-local
