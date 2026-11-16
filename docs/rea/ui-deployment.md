@@ -76,9 +76,10 @@ notify (`.gitlab-ci.yml:7-12`).
   from **before** the PayItem swap: `POST /api/v1/Payment/Item/Get` answers 200 there (the snapshot
   location of `frontend.conf` before `8bab437`), `GET /api/v1/PayItem?$top=1` 404 (the kernel's
   `develop` behind `:8080`), `index.html` `app-env` production with `no-cache` and the CSP. Which
-  commit, and why `origin/develop@6503895` (pushed 2026-11-05) has not replaced it, is not known —
-  GitLab is not reachable from here; once it does, the smoke test is red until that kernel carries
-  PayItem. The intranet demo site, the project's main host, runs the ui built from `develop` with the
+  commit it is cannot be read from here (GitLab unreachable); the 200 says it predates `8bab437`, the
+  routing commit — inferred from the probe. `6503895` itself only adds the dev mock, which `npm run
+  dev` alone reaches (owner, 2026-11-16). Once the pipeline lands `8bab437` or later there, the smoke
+  test is red until that kernel carries PayItem. The intranet demo site, the project's main host, runs the ui built from `develop` with the
   kernel's `demo` (› NHIA VM handoff; payitem-api › Where it is served).
 - CI/CD variables, set in GitLab and not in the repository: `APP_HOST_PORT` (e.g. 8081), `APP_URL`
   (e.g. the host in rea-ui › Deployment), `GITLAB_TOKEN` (a project access token, scope `api`, role
@@ -163,7 +164,8 @@ branch onto the updated `develop`, rebuild the offline image from `REA_UI@2d2c40
 the 檢核結果 tab and the inline upload drawer until rebuilt the same way.
 
 Owner decision, 2026-11-05: **the image is built from `develop`.** `develop@8bab437` (plan
-ui-payitem-api) carries the same routing change the deployment branch held, so
+ui-payitem-api) carries the same routing change the deployment branch held (plan nhia-vm-ui-routing,
+verified 2026-11-16 and done), so
 `feature-nhi-deployment` (last `99a7829`, 2026-10-28, one commit over `4ae7291`) and its `_bak`
 copies were deleted; no rebase step remains. The next archive is built from `REA_UI@6503895` or later
 exactly as above; it carries the PayItem swap, so the kernel on the VM must serve

@@ -51,9 +51,9 @@ read-only here — its part is a request to its owners; the ui's part is executa
   `RuleSchemaRegistry`, `catalog.js:13-65` copied once and served only when it starts to change.
   「複製自其他診療項目」 is a client `GET` + `PUT`.
 - **Open for the SA.** An empty `RuleStartDate`: the ui allows it (`database.js:57-67`), the key
-  cannot — either the board requires a rule version or the Payment row always carries one. No
-  foreign key to `RuleSet` is proposed: Payment, not `RuleSet`, is where `ruleStartDate` comes from
-  today. 伍 四 (一) 8 (`R L2801–2864`: POST for queries, verb-suffixed actions, plural nouns) is for
+  cannot — either the board requires a rule version or the row always carries one. No foreign key
+  to `RuleSet` is proposed, though since `REA_UI@6503895` the ui's `ruleStartDate` is the newest
+  `RuleSet` row's for the code (payitem-api › The ui's reading), no longer a Payment field. 伍 四 (一) 8 (`R L2801–2864`: POST for queries, verb-suffixed actions, plural nouns) is for
   the BFF's routes; the kernel keeps its own style, as `RuleSet` already answers `GET`.
 
 ## Writes

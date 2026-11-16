@@ -41,10 +41,9 @@ so behaviour is unchanged. One code path is prototype-shaped too (Open). The rem
    legacy prototype`.
 
 ## Open — the owner rules at signing
-- `frontend.conf:8` (`原 Azure 的 NhiDeclareVerify 主機`) and `.env.development:5` name the
-  prototype's back end and `REA_payment-snapshot`, today's live Payment upstream. They are not
-  `REA_PROTO`, and the URLs must stay. Default: out of scope. If in, only the `:8` comment's
-  `NhiDeclareVerify` clause goes.
+- Resolved by `REA_UI@8bab437` (plan ui-payitem-api, 2026-11-05): `frontend.conf:7-8` and
+  `.env.development` at `@6503895` name neither the prototype's back end nor the Payment snapshot
+  any more; nothing is left here to rule on.
 - `src/utils/rule/ruleSchemaUtils.js:178`, `:194` read `blockId || value` for a condition's and a
   code's id. The kernel serves only `value` (no `blockId` anywhere in `REA_kernel@2704043`, nor in
   `mock/rulesData.js`); `blockId` is the prototype's key (`REA_PROTO@3fdf47c

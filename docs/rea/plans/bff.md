@@ -5,8 +5,8 @@ Status: draft
 ## Goal
 `REA_UI` reaches its backends only through a BFF, as the NHIA regulation's first mandatory rule demands
 (bff › What the regulation requires). Today the ui's nginx proxies the browser straight to the kernel
-and to an external Payment host, the repository carries real backend addresses, and no token exists
-anywhere (bff › What the ui does today, at `REA_UI@5721638`). When this ships, the browser talks to one
+(the external Payment host went with `REA_UI@8bab437`, 2026-11-05), the repository carries real backend
+addresses, and no token exists anywhere (bff › What the ui does today, at `REA_UI@5721638`, `@6503895`). When this ships, the browser talks to one
 origin, that origin's `/api/` goes to the BFF alone, the BFF holds the backend addresses and the user's
 token, and the ui repository names no backend. Owner's rulings, 2026-09-21: the BFF is a separate rea
 project in its own repository; `REA_kernel` is not the BFF.
@@ -28,12 +28,12 @@ side is the regulation's second guard and would be a request of its own.
    `./workspace.sh doc add rea <repo>` for its repository doc.
 3. Pass-through BFF: the routes the ui calls today, one to one — `GET /api/v1/RuleSchema`, `GET
    /api/v1/RuleSet` with its `$filter`, `$orderby`, `$top`, `$skip` query passed through, `POST
-   /api/v1/RuleSet`, `POST /api/v1/Payment/Item/Get`, `POST /api/v1/Payment/Detail/Get` — with
-   the kernel and Payment addresses as BFF configuration, listening on 8003, the regulation's convention for a BFF container, the regulation's error codes and log format,
+   /api/v1/RuleSet`, `GET /api/v1/PayItem` with its OData query passed through (payitem-api), `POST
+   /api/v1/ValidationJob` — with the kernel address as BFF configuration, listening on 8003, the regulation's convention for a BFF container, the regulation's error codes and log format,
    a health route, a Dockerfile, unit tests.
 4. `REA_UI`, for the off-premises deployment its files describe (ui-deployment): `frontend.conf` proxies
-   `/api/` to the BFF only and loses the Payment block and the Azure host; `.env.development` points its one proxy target at a local BFF; `vite.config.js` loses the
-   Payment proxy. The ui's `src/` does not change, its paths are already relative. An
+   `/api/` to the BFF only (the Payment block and the Azure host are gone since `8bab437`);
+   `.env.development` points its one proxy target at a local BFF. The ui's `src/` does not change, its paths are already relative. An
    NHIA deployment would not use `frontend.conf` at all: `deploy_vue.sh` generates the nginx, which
    proxies no `/api`, and the gateway routes the API (nhia-frontend-standard › Architecture).
 5. Token, deferred until the owner and NHIA's architects settle bff › Token and Keycloak: the BFF
@@ -42,7 +42,7 @@ side is the regulation's second guard and would be a request of its own.
    this outgrows the write set or the schedule it becomes its own plan, and steps 1–4 ship without it.
 6. Shaping, each its own commit and each optional: trim the `RuleSet` row to the fields the ui reads
    (closes plan ruleset-unread-fields without a kernel change); move the case transform out of the
-   browser; merge the Payment lookups a dialog makes.
+   browser; merge the `PayItem` and `RuleSet` lookups a page makes (`usePayItemSearch`).
 
 ## Done when
 The deployed ui's network panel shows requests to its own origin only; `grep` finds no backend host in

@@ -2,7 +2,9 @@
 
 Repository `REA_PROTO_PAYMENT_SNAPSHOT` (`projects/rea_proto_payment_snapshot`, access write,
 `git@github.com:Gotop1711/REA_payment-snapshot.git`, `main`). Cited at
-`REA_PROTO_PAYMENT_SNAPSHOT@e22769a`. Plan: [payment-snapshot](../plans/payment-snapshot.md).
+`REA_PROTO_PAYMENT_SNAPSHOT@e22769a`. Built by plan payment-snapshot (signed 2026-10-01; verified by the
+owner on 2026-11-16, having served the ui on `210.59.250.145:8081` since; done — the plan's text is in
+`git log -- docs/rea/plans/payment-snapshot.md`).
 
 ## What it is
 A Node process and a JSON file: the 支付標準 the stopped Azure Payment host served, frozen. It
