@@ -41,7 +41,10 @@ SeedData/seed_data_mhct_payment.csv` and `seed_data_mhct_payitems.csv`; read onc
 - Deployed on App Platform at `https://rea-payment-snapshot-nw4ns.ondigitalocean.app` (`/healthz` → `{"status":"ok","rows":8686}`;
   both lookups equal the captures from there too, 2026-10-01). `REA_UI@cffdc0f` used it through
   nginx and the dev proxy; `REA_UI@2a7a7c9` removes both routes because the NHIA kernel will provide
-  Payment (plan nhia-vm-ui-routing). The frozen service remains available but is no longer the
-  feature branch's upstream.
+  Payment (plan nhia-vm-ui-routing), and `REA_UI@6503895` (plan ui-payitem-api, 2026-11-05) reads the
+  kernel's `GET /api/v1/PayItem` instead. The frozen service still answers (`Item/Get` 200,
+  2026-11-16); its one remaining consumer is the pre-swap ui build on `210.59.250.145:8081`
+  (ui-deployment › The pipeline). The intranet demo site, the project's main host, does not call it
+  (owner, 2026-11-16).
 - Not the prototype backend: no `Rule/Save`, no `UiTemplate/*`; the data-creator acceptance plan
   still needs `REA_PROTO_BE` itself.

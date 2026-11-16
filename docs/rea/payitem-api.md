@@ -134,13 +134,18 @@ and `docs/agents/notion-sync.md` that its documentation items name (L255): of th
 - **The customer's intranet demo site** runs this build: the owner's swagger capture of 2026-11-04
   (the two pictures above) shows `PayItemApi` with the Chinese summary 「查詢診療項目，支援 OData
   $filter / $orderby / $top / $skip / $select」. That site is not reachable from the workstation;
-  the pictures are the evidence.
-- **Not the dev host.** `http://210.59.250.145:8080/api/v1/PayItem?$top=1` → `404` (probed twice,
-  read-only, 2026-11-04) and its swagger lists Options, RuleSchema, RuleSet, ValidationJob only: that
-  host is deployed from `develop` — `deploy` runs for `$CI_COMMIT_BRANCH == "develop"` only
-  (`.gitlab-ci.yml:119-136`), `build-demo` only builds (`:106-117`), and since `03eb6da` (MR !52) the
-  registry login, push and pull are commented out, the image names hard-coded by `ac90132` (MR !53).
-  Until `develop` carries the endpoint, the ui's `VITE_DEV_PROXY_TARGET` cannot reach it.
+  the pictures are the evidence. It is the project's main host (owner, 2026-11-16): the kernel's
+  `demo` branch with the ui built from `develop`, no longer calling the Payment snapshot; the ui's
+  PayItem reading was verified there on 2026-11-13 (plan ui-payitem-api, done).
+- **Not the dev host.** `http://210.59.250.145:8080/api/v1/PayItem?$top=1` → `404` (probed
+  read-only on 2026-11-04 and again on 2026-11-16, `develop@352088c`) and its swagger lists Options,
+  RuleSchema, RuleSet, ValidationJob only: that host is deployed from `develop` — `deploy` runs for
+  `$CI_COMMIT_BRANCH == "develop"` only (`.gitlab-ci.yml:119-136`), `build-demo` only builds
+  (`:106-117`), and since `03eb6da` (MR !52) the registry login, push and pull are commented out, the
+  image names hard-coded by `ac90132` (MR !53). The ui on that host (`:8081`) is still a build from
+  before the swap: its `POST /api/v1/Payment/Item/Get` answers 200 from the snapshot (2026-11-16,
+  ui-deployment › The pipeline). Until `develop` carries the endpoint, `VITE_DEV_PROXY_TARGET` and
+  the ui pipeline's smoke test cannot see it.
 
 ## What the old contract had and this one lacks — the ui's gaps (closed by › The ui's reading)
 1. **Rule dates.** No `ruleStartDate` / `ruleEndDate` / `ruleDateHistory`; they are `RuleSet` rows.

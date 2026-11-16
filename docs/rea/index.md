@@ -2,6 +2,13 @@
 
 REA (三代健保 rule engine): a schema-driven rule editor (`REA_UI`) renders rule dialogs from the kernel's `GET /api/v1/RuleSchema` (`REA_kernel`, .NET, a static versioned registry of rule codes) and saves `RuleNode`s back; the retired prototype UI (`REA_PROTO`) is the reference the project manager wants the editor to match, code by code — its forms, that is: where the two define the same thing differently the kernel's meaning is primary (terms). Fleet: `catalog/repos.yaml`; cite with `./workspace.sh cite`.
 
+**Where it runs (owner, 2026-11-16).** The customer's intranet demo site is the project's main host:
+the kernel's `demo` branch (`GET /api/v1/PayItem`, the translators landed 2026-10-27 … 11-13) and the ui
+built from `develop`; it no longer calls the Payment snapshot. `210.59.250.145` is the only host outside
+the intranet: the kernel's `develop` on `:8080` (no PayItem, no new translators) and, on `:8081`, a ui
+build from before the PayItem swap that still routes Payment to the snapshot on App Platform.
+Details: rea-kernel › Pipeline, ui-deployment › The pipeline, payitem-api › Where it is served.
+
 ## Modules
 - [rule-editor](rule-editor.md) — how a served schema becomes a form (the UI map, sub-group overrides) which stored `RuleSet` fields it reads, and how the form becomes the saved `Main`
 - [rule-codes](rule-codes.md) — the codes with a UI-map entry (202, 303, 304, 305, 306) against the prototype; what is not yet mapped (105)

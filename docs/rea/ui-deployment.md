@@ -71,6 +71,15 @@ notify (`.gitlab-ci.yml:7-12`).
   (`.gitlab-ci.yml:113-144` at `@6503895`; `Payment/Item/Get` before `8bab437`) — red until the
   kernel's `develop` serves PayItem (payitem-api › Where it is served); `notify` always runs and comments ✅ or ❌
   on every issue `#n` named in the description of the commit's merge request (`.gitlab-ci.yml:146-189`).
+- **Where it stands on 2026-11-16** (owner's overview; probes read-only from the workstation). The
+  pipeline's target is `210.59.250.145:8081`, the only host outside the intranet; it serves a build
+  from **before** the PayItem swap: `POST /api/v1/Payment/Item/Get` answers 200 there (the snapshot
+  location of `frontend.conf` before `8bab437`), `GET /api/v1/PayItem?$top=1` 404 (the kernel's
+  `develop` behind `:8080`), `index.html` `app-env` production with `no-cache` and the CSP. Which
+  commit, and why `origin/develop@6503895` (pushed 2026-11-05) has not replaced it, is not known —
+  GitLab is not reachable from here; once it does, the smoke test is red until that kernel carries
+  PayItem. The intranet demo site, the project's main host, runs the ui built from `develop` with the
+  kernel's `demo` (› NHIA VM handoff; payitem-api › Where it is served).
 - CI/CD variables, set in GitLab and not in the repository: `APP_HOST_PORT` (e.g. 8081), `APP_URL`
   (e.g. the host in rea-ui › Deployment), `GITLAB_TOKEN` (a project access token, scope `api`, role
   Reporter, masked). Their environment scope must stay All, since `smoke-test` and `notify` declare no

@@ -20,9 +20,11 @@ Repository `REA_UI` (`projects/ui`, access `write`) — Vue 3 schema-driven rule
   frontend.conf:9-14`). The Payment snapshot location, Vite proxy entry and
   `VITE_DEV_PAYMENT_PROXY_TARGET` are gone since `8bab437` (plan ui-payitem-api, shipped 2026-11-05):
   the ui reads 支付標準 from the kernel's `GET /api/v1/PayItem` (payitem-api › The ui's reading), on
-  `demo` since 2026-11-04. The kernel's `develop`, and so the dev host, still lacks it, so the smoke
-  test's `GET /api/v1/PayItem?$top=1` probe (`.gitlab-ci.yml:136-144`) is red until it does. Image,
-  routes, pipeline and handoff: ui-deployment.
+  `demo` since 2026-11-04; that site is the project's main host (owner, 2026-11-16). The kernel's
+  `develop`, and so the dev host `210.59.250.145`, still lacks it; the ui there (`:8081`) is a build
+  from before the swap, still routing Payment to the snapshot (ui-deployment › The pipeline), and once
+  the pipeline replaces it the smoke test's `GET /api/v1/PayItem?$top=1` probe (`.gitlab-ci.yml:136-144`)
+  is red until that kernel carries PayItem. Image, routes, pipeline and handoff: ui-deployment.
 - **Run / test.** `npm run dev` (`:5173`; `VITE_USE_MOCK=true` serves `mock/rulesData.js` and, since `6503895`, `GET /api/v1/PayItem` over `mock/payItemData.js` (60 rows, the kernel's query options); otherwise every `/api` path goes to `VITE_DEV_PROXY_TARGET`, `.env.development:4-6`, `vite.config.js:55-63` at `@6503895`); `npx vitest run`; `npm run lint` (`eslint ./src`, `max-len` 100).
 - **Entry points.** `src/views/rules/RuleEditorDialog.vue` (save), `src/views/rules/MainSetting.vue` (the form and its dynamic rows), `src/utils/rule/ruleUIConfig.ts` (the UI map, `SubGroupInput`), `src/utils/rule/ruleSchemaUtils.js` (schema → form, `collectMainPayloadFields`), `src/utils/rule/ruleNodeUtils.js` (`RuleNode`), `src/api/modules/rules/index.ts` (API client, field-id lowering), `src/api/modules/validationJob/index.ts` (jobs), `src/api/modules/payItem/index.ts` (支付標準) with `src/composables/usePayItemSearch.js` (the paged search of the four Payment views) and `src/utils/payment/payItemQuery.js`, `payItemRow.js` (its filters and row mapping, `@6503895`), `src/views/rules/RuleShows.vue` (read view), `src/views/ValidationResult.vue` (the 檢核結果 tab on demo rows) with `src/utils/validationResult/claimResult.js` (its pure filters, counts, labels and the demo 核減 mapping).
 - **Folders.** The regulation defines `helpers/` and `utils/` identically (nhia-frontend-standard › Project
