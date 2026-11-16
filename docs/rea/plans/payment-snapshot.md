@@ -1,6 +1,6 @@
 # rea — payment-snapshot: a frozen 支付標準 service in its own repository replaces the Azure host
 
-Status: shipped
+Status: verified
 Writes: REA_PROTO_PAYMENT_SNAPSHOT (main), REA_UI (develop)
 Signed: gotop1711 — 2026-10-01
 Shipped: 2026-10-01 — REA_PROTO_PAYMENT_SNAPSHOT@e22769a (step 1, pushed to main)
@@ -8,6 +8,7 @@ Amended: 2026-10-01 — App Platform URL `https://rea-payment-snapshot-nw4ns.ond
 Shipped: 2026-10-01 — REA_UI@3aea51f (upstream, dev proxy, smoke-test), @69fe8b7 (dev mock removed); develop unpushed
 Amended: 2026-10-01 — develop rewritten on the owner's word: 3aea51f + 69fe8b7 squashed onto 7bfff25, the three payment-mock commits dropped; force-pushed
 Shipped: 2026-10-01 — REA_UI@cffdc0f (replaces 3aea51f and 69fe8b7); origin/develop = cffdc0f
+Verified: gotop1711 — 2026-11-16
 
 ## Goal
 `REA_PROTO_PAYMENT_SNAPSHOT` answers `POST /api/v1/Payment/Item/Get` and `/Detail/Get` with the
