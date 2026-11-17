@@ -167,7 +167,10 @@ and `docs/agents/notion-sync.md` that its documentation items name (L255): of th
 5. **Case and nulls.** The ui's boundary camelizes the keys (`orderCode`, `nameZh_tw`, `nameEn_us`,
    `isInspPartExcluded`, …; rea-ui › Folders) and must default the omitted ones.
 
-## The ui's reading — `REA_UI@6503895` (`develop`, plan ui-payitem-api, 2026-11-05)
+## The ui's reading — `REA_UI@6503895` (plan ui-payitem-api, 2026-11-05; on `demo` since 2026-11-17)
+Since plan ui-demo-develop-split (2026-11-17) this reading lives on `demo` (`f04d281`, for the
+intranet); `develop@6f42060` reverted the seven commits and reads 支付標準 from the Payment snapshot
+as at `4ae7291` (rea-proto-payment-snapshot), because the dev host's kernel has no PayItem.
 - Client `src/api/modules/payItem/index.ts:12-27`: `getPayItems(params, option)` → `GET /api/v1/PayItem`
   with the options built by `src/api/odata.ts:21-44` (`$filter`, `$orderby`, `$top`, `$skip`,
   `$select`, only those set) and the bare array unwrapped (`:46-50`); the row type is `types.ts`
@@ -187,8 +190,8 @@ and `docs/agents/notion-sync.md` that its documentation items name (L255): of th
   `GET /api/v1/RuleSet?$filter=OrderCode in (…)&$orderby=OrderCode,RuleStartDate desc` per page
   (`:19-27`), folded into the rule-date columns and history rows — gap 1, ruling A.
 - Routing: no `/api/v1/Payment/` location, proxy entry or variable (`frontend.conf:9-14`,
-  `vite.config.js:58`, `.env.development:4`); the smoke test probes `GET /api/v1/PayItem?$top=1`
-  (`.gitlab-ci.yml:136-144`), red until the kernel's `develop` serves it. Dev mock
+  `vite.config.js:58`, `.env.development:4`); the smoke test probed `GET /api/v1/PayItem?$top=1`
+  (`.gitlab-ci.yml:136-144`) until `9f38f76` (2026-11-17) dropped the probe on both branches. Dev mock
   `mock/payItemData.js:50-120` (60 PascalCase rows, `queryPayItems`: `contains` / `in` / `and` /
   `or`, `$orderby`, `$top` ≤ 200, `$skip`, `$select`; `$count` / `$expand` → 400) routed at
   `mock/index.js:158-162`; the `RuleSet` mock accepts `OrderCode in (…)` (`:18-21,83-85`).

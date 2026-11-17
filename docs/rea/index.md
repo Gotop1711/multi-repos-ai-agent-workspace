@@ -2,12 +2,14 @@
 
 REA (三代健保 rule engine): a schema-driven rule editor (`REA_UI`) renders rule dialogs from the kernel's `GET /api/v1/RuleSchema` (`REA_kernel`, .NET, a static versioned registry of rule codes) and saves `RuleNode`s back; the retired prototype UI (`REA_PROTO`) is the reference the project manager wants the editor to match, code by code — its forms, that is: where the two define the same thing differently the kernel's meaning is primary (terms). Fleet: `catalog/repos.yaml`; cite with `./workspace.sh cite`.
 
-**Where it runs (owner, 2026-11-16).** The customer's intranet demo site is the project's main host:
-the kernel's `demo` branch (`GET /api/v1/PayItem`, the translators landed 2026-10-27 … 11-13) and the ui
-built from `develop`; it no longer calls the Payment snapshot. `210.59.250.145` is the only host outside
-the intranet: the kernel's `develop` on `:8080` (no PayItem, no new translators) and, on `:8081`, a ui
-build from before the PayItem swap that still routes Payment to the snapshot on App Platform.
-Details: rea-kernel › Pipeline, ui-deployment › The pipeline, payitem-api › Where it is served.
+**Where it runs (owner, 2026-11-16; ui branches split 2026-11-17).** The customer's intranet demo
+site is the project's main host: the kernel's `demo` branch (`GET /api/v1/PayItem`, the translators
+landed 2026-10-27 … 11-13) and the ui built from its `demo` branch (`REA_UI@f04d281`, the PayItem
+swap); it does not call the Payment snapshot. `210.59.250.145` is the only host outside the intranet:
+the kernel's `develop` on `:8080` (no PayItem, no new translators) and, on `:8081`, the ui pipeline's
+build of ui `develop`, which since `REA_UI@6f42060` reads 支付標準 from the snapshot on App Platform
+again (plan ui-demo-develop-split; both branches local until the owner pushes). Details:
+rea-kernel › Pipeline, ui-deployment › The pipeline, payitem-api › Where it is served.
 
 ## Modules
 - [rule-editor](rule-editor.md) — how a served schema becomes a form (the UI map, sub-group overrides) which stored `RuleSet` fields it reads, and how the form becomes the saved `Main`
@@ -57,3 +59,4 @@ Details: rea-kernel › Pipeline, ui-deployment › The pipeline, payitem-api �
 - [ui-validation-result-fee-ym](plans/ui-validation-result-fee-ym.md) — shipped `3cb65b7`
 - [add-on-api](plans/add-on-api.md) — draft: the REST API that replaces the add-on `localStorage` store — `AddOnConfiguration` + `AddOnDefinition` in the kernel, `GET`/`PUT`/`GET`; a kernel request plus the ui swap
 - [add-on-api-contract](plans/add-on-api-contract.md) — draft: the wire shapes of add-on-api's three endpoints, each request and response schema with a full example; the ui's `types.ts` and mock
+- [ui-demo-develop-split](plans/ui-demo-develop-split.md) — draft awaiting `Signed:` (owner instruction 2026-11-17): `demo` keeps the PayItem ui for the intranet, `develop` returns to the Payment snapshot for `210.59.250.145`; the smoke test stops probing PayItem
