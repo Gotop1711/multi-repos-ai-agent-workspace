@@ -23,11 +23,11 @@ Owner: `REA_UI` must call the kernel at `210.59.250.145:8080/demo` (the `demo` b
   line and asked whether the ui tracks kernel `develop` at all (no: PayItem, NHIA VM). The
   deciding fact is that, not "the image is identical" — say so when it comes up again.
 - `origin/demo@09b8d66` was already pushed when the reversal came, so no history rewrite: `develop`
-  fast-forwarded onto it and gained one commit. `origin/demo` and local `demo` left untouched (owner).
+  fast-forwarded onto it and gained one commit. Later the owner had both `demo` branches deleted (`git branch -d`, `push --delete`).
 - Container name `nhi-claimvalidator-demo` is read from kernel CI, not `docker ps`; the smoke probe
   is the check. Public gateway rejected as the nginx upstream: NAT hairpin unproven on that host.
 - A `-c core.hooksPath=/dev/null` commit was refused by the harness; plain commit was fine.
 
 ## TODO
 - Owner pushed `e64940f`; pipeline #9273 green; `:8081` PayItem 500 from the `demo` kernel, not
-  404. Owner: add `Verified:`; then `plan done`. Optionally delete `origin/demo` by hand. Seven other plans wait.
+  404. Owner: add `Verified:`; then `plan done`. Seven other plans wait.

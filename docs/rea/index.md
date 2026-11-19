@@ -4,14 +4,14 @@ REA (三代健保 rule engine): a schema-driven rule editor (`REA_UI`) renders r
 
 **Where it runs (owner, 2026-11-16; probed again 2026-11-19).** The customer's intranet demo site
 is the project's main host: the kernel's `demo` branch (`GET /api/v1/PayItem`) and the hand-built
-ui image (the PayItem reading); it does not call the Payment snapshot. `210.59.250.145` is the only host outside
-the intranet: since 2026-11-19 its `:8080` is an nginx gateway serving both kernels, `/dev/api/…`
-from `develop` (no PayItem) and `/demo/api/…` from `demo` (PayItem answers 500 there; rea-kernel ›
-Pipeline); `:8081` is the ui pipeline's build of `develop@e64940f` (pipeline #9273, 2026-11-19 evening),
-proxying to the `demo` kernel: `/api/v1/PayItem?$top=1` answers its 500 there, no longer 404. Ruling (owner, 2026-11-19, final that
-evening): the ui follows the kernel's `demo` only — one branch, `develop`, deploying to `:8081` with
-the `/api` upstream set to the `demo` kernel's container (the afternoon's two-branch shape reversed,
-`origin/demo` left in place); the PayItem reading stands (plan ui-api-upstream).
+ui image (the PayItem reading); it does not call the Payment snapshot. `210.59.250.145` is the
+only host outside the intranet: since 2026-11-19 its `:8080` is an nginx gateway serving both
+kernels, `/dev/api/…` from `develop` (no PayItem) and `/demo/api/…` from `demo` (PayItem 500 there;
+rea-kernel › Pipeline); `:8081` is the ui pipeline's build of `develop@e64940f` (pipeline #9273),
+proxying to the `demo` kernel — `/api/v1/PayItem?$top=1` gets its 500, no longer 404. Ruling
+(owner, 2026-11-19, final that evening): the ui follows the kernel's `demo` only — one branch,
+`develop`, deploying to `:8081` with the `/api` upstream set to the `demo` kernel's container (the
+afternoon's two-branch shape reversed, `demo` deleted); the PayItem reading stands (plan ui-api-upstream).
 
 ## Modules
 - [rule-editor](rule-editor.md) — how a served schema becomes a form (the UI map, sub-group overrides) which stored `RuleSet` fields it reads, and how the form becomes the saved `Main`

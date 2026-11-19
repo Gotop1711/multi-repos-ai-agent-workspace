@@ -40,8 +40,8 @@ evening's ruling is one branch, this plan amended inside its write set rather th
 ## Writes
 `REA_UI (develop)` — commits directly on `develop` (owner, 2026-11-19: no feature branch; an MR's
 `unit-test` would not exercise the Dockerfile, the nginx template or the CI file, step 5 does) — and
-`REA_UI (demo)`, the owner's branch from `298d56c`, pushed as `origin/demo@09b8d66` and then left
-in place on the owner's word (2026-11-19 evening: no action); `develop` fast-forwarded onto it.
+`REA_UI (demo)`, the owner's branch from `298d56c`, pushed as `origin/demo@09b8d66`; `develop`
+fast-forwarded onto it, then the branch was deleted, local and remote, on the owner's word (evening).
 Nothing in `REA_kernel`; no new GitLab variable — the upstream is a container name on the runner's
 network, written in the file as `APP_DOCKER_NETWORK` already is.
 
@@ -77,11 +77,11 @@ upstream is one top-level `variables:` entry beside `DEV_IMAGE_TAG`, not a `case
 6. The owner pushed `develop` (2026-11-19 evening): pipeline #9273 — build, deploy, smoke-test,
    notify all green; `:8081/api/v1/RuleSchema` 200, `/api/v1/PayItem?$top=1` 500 problem+json
    with a kernel traceId (the `demo` kernel's Oracle read, payitem-api), no longer 404.
-   `origin/demo` is not deleted and no longer matches any pipeline rule.
+   The `demo` branch was deleted, local and remote, afterwards (owner's instruction, 2026-11-19).
 7. **Landed 2026-11-19** on the owner's in-session instructions (the `Signed:` line stays the
    owner's hand). `develop` = `REA_UI@e64940f` (step 3, final) over `09b8d66` (the `/demo` env line,
    fast-forwarded from `demo`) over `25a9aec` (the afternoon's two-branch CI, superseded) over
-   `4ab29b0` (steps 1, 2, 4), four over `origin/develop@298d56c`; `origin/demo` holds `09b8d66`.
+   `4ab29b0` (steps 1, 2, 4), four over `origin/develop@298d56c`; the `demo` branch is gone.
    `feature-addOn-refurbish` (plan ui-addon-refurbish) was rebased onto `e64940f` on the owner's
    word — `8ae17c1` → `450dafe`, its tree against `develop` unchanged. Step 5 passed on the first
    cut (Docker 29.6.1, arm64) — default upstream by name, `/demo`-prefixed upstream, 502 without a

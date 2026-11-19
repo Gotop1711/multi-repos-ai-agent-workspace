@@ -129,8 +129,8 @@ notify (`.gitlab-ci.yml:7-12`).
   passed by `deploy` with `-e`: the `demo` kernel's container on the same network
   (`REA_kernel@623250f .gitlab-ci.yml:13,15,136`; the green smoke job and the kernel's own 500 on
   `:8081/api/v1/PayItem` confirm the name). The afternoon's two-branch pipeline (`25a9aec`: `rules:variables` per
-  branch, `IMAGE_TAG: $CI_COMMIT_BRANCH`, `demo` admitted everywhere) is history; `origin/demo@09b8d66`
-  carries it and stays, nothing deploys from it (owner).
+  branch, `IMAGE_TAG: $CI_COMMIT_BRANCH`, `demo` admitted everywhere) is history; the `demo` branch
+  that carried it was deleted, local and remote, on the owner's word (2026-11-19).
 - CI/CD variables, set in GitLab and not in the repository: `APP_HOST_PORT` (e.g. 8081), `APP_URL`
   (e.g. the host in rea-ui › Deployment), `GITLAB_TOKEN` (a project access token, scope `api`, role
   Reporter, masked). Their environment scope must stay All, since `smoke-test` and `notify` declare no
