@@ -100,7 +100,8 @@ notify (`.gitlab-ci.yml:7-12`).
   pushed `develop@298d56c` (2026-11-18) without the 2026-11-17 revert `6f42060`, and `:8081`
   serves that PayItem build — app-env production, `/api/v1/RuleSchema` 200, `/api/v1/PayItem?$top=1`
   404, `POST /api/v1/Payment/Item/Get` 404 (read-only probes): 支付標準 fails on the dev host, and
-  stays so until `develop@e64940f` is pushed — the owner abandoned a two-flavour (kernel vs
+  stayed so until `develop@e64940f` deployed that evening (pipeline #9273, all four jobs green;
+  `/api/v1/PayItem?$top=1` on `:8081` now 500 problem+json from the `demo` kernel) — the owner abandoned a two-flavour (kernel vs
   snapshot) build on 2026-11-19, chose two diverging branches that afternoon and one branch again
   that evening, `:8081` proxying to the `demo` kernel (plan ui-api-upstream). The kernel's `:8080` stopped being its own port
   (`REA_kernel@880ea6f .gitlab-ci.yml:117`, 2026-11-19; the gateway below took it); the ui reaches
@@ -122,12 +123,12 @@ notify (`.gitlab-ci.yml:7-12`).
   `.env.development` — `.env.development` is read under `serve` only, `frontend.conf:12` names the
   `develop` container, `deploy` passes no variable (`.gitlab-ci.yml:111`) — hence plan
   ui-api-upstream: `API_UPSTREAM` rendered at container start, defaulting to the VM's name.
-- **Local `develop@e64940f` (2026-11-19 evening, unpushed; plan ui-api-upstream, amended):** the CI
+- **`develop@e64940f` (2026-11-19 evening, pushed, deployed by pipeline #9273; plan ui-api-upstream, amended):** the CI
   file is `298d56c`'s shape again — `DEV_IMAGE_TAG: dev`, `develop` alone triggers build, deploy,
   smoke and notify — plus `API_UPSTREAM: http://nhi-claimvalidator-demo:8080` under `variables:`,
   passed by `deploy` with `-e`: the `demo` kernel's container on the same network
-  (`REA_kernel@623250f .gitlab-ci.yml:13,15,136`; name read from CI, not from `docker ps` — the
-  smoke probe confirms it). The afternoon's two-branch pipeline (`25a9aec`: `rules:variables` per
+  (`REA_kernel@623250f .gitlab-ci.yml:13,15,136`; the green smoke job and the kernel's own 500 on
+  `:8081/api/v1/PayItem` confirm the name). The afternoon's two-branch pipeline (`25a9aec`: `rules:variables` per
   branch, `IMAGE_TAG: $CI_COMMIT_BRANCH`, `demo` admitted everywhere) is history; `origin/demo@09b8d66`
   carries it and stays, nothing deploys from it (owner).
 - CI/CD variables, set in GitLab and not in the repository: `APP_HOST_PORT` (e.g. 8081), `APP_URL`

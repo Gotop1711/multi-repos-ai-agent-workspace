@@ -74,8 +74,10 @@ upstream is one top-level `variables:` entry beside `DEV_IMAGE_TAG`, not a `case
    `nhi-claimvalidator` and no `-e`, `/api/v1/RuleSchema` arrives as `/api/v1/RuleSchema`; with the
    fake backend named `demo-fake` and `-e API_UPSTREAM=http://demo-fake:8080/demo`, it arrives as
    `/demo/api/v1/RuleSchema`, `GET /api/v1/PayItem?$top=1` as `/demo/api/v1/PayItem?$top=1`.
-6. The owner pushes `develop`; `:8081` redeploys against the `demo` kernel. `origin/demo` is not
-   deleted and no longer matches any pipeline rule.
+6. The owner pushed `develop` (2026-11-19 evening): pipeline #9273 — build, deploy, smoke-test,
+   notify all green; `:8081/api/v1/RuleSchema` 200, `/api/v1/PayItem?$top=1` 500 problem+json
+   with a kernel traceId (the `demo` kernel's Oracle read, payitem-api), no longer 404.
+   `origin/demo` is not deleted and no longer matches any pipeline rule.
 7. **Landed 2026-11-19** on the owner's in-session instructions (the `Signed:` line stays the
    owner's hand). `develop` = `REA_UI@e64940f` (step 3, final) over `09b8d66` (the `/demo` env line,
    fast-forwarded from `demo`) over `25a9aec` (the afternoon's two-branch CI, superseded) over

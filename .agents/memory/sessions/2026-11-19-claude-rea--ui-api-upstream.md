@@ -29,5 +29,5 @@ Owner: `REA_UI` must call the kernel at `210.59.250.145:8080/demo` (the `demo` b
 - A `-c core.hooksPath=/dev/null` commit was refused by the harness; plain commit was fine.
 
 ## TODO
-- Owner: push `develop` (`e64940f`); smoke green and `:8081` `/api/v1/PayItem?$top=1` ≠ 404 → add
-  `Verified:`; then `plan done`. Optionally delete `origin/demo` by hand. Seven other plans wait.
+- Owner pushed `e64940f`; pipeline #9273 green; `:8081` PayItem 500 from the `demo` kernel, not
+  404. Owner: add `Verified:`; then `plan done`. Optionally delete `origin/demo` by hand. Seven other plans wait.
