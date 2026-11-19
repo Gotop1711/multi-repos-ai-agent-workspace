@@ -6,9 +6,9 @@ Repository `REA_UI` (`projects/ui`, access `write`) — Vue 3 schema-driven rule
   `6503895` it holds the merge `f04d281` of `debug-cicd@9f38f76` (registry-free CI `c67be4b`, smoke
   test without the PayItem probe) and the merge `298d56c` of `feature-ui-rule-101-308` (309, inline
   labels, condition trees; 14 files); the PayItem reading stands. The revert of the swap, `6f42060`
-  (plan ui-demo-develop-split), is on the local `develop_revert-old-payment` only; local `demo` =
-  `f04d281`, unpushed and behind — plan ui-backend-flavours makes `demo` a fast-forward of `develop`
-  whose name selects the pipeline process. Before that, `develop` = `6503895` (2026-11-05, plan
+  (the 2026-11-17 split), is on the local `develop_revert-old-payment` only; local `demo` =
+  `f04d281`, unpushed and behind. On 2026-11-19 the owner abandoned both that split and a two-flavour
+  build: one line of code, one build. Before the split, `develop` = `6503895` (2026-11-05, plan
   ui-payitem-api's seven commits `0749173`…`6503895`) over `4ae7291` (the 加成 board, add-on, and the
   plans ui-validation-result-fee-ym, -deduction and ui-202-employment-type, all pushed by the owner
   by 2026-11-04) over `442ef39` (2026-10-19: hospital-data-upload, binghan60's 檢核結果 tab squashed
@@ -27,8 +27,8 @@ Repository `REA_UI` (`projects/ui`, access `write`) — Vue 3 schema-driven rule
   the ui reads 支付標準 from the kernel's `GET /api/v1/PayItem` (payitem-api › The ui's reading), which
   the kernel's `demo` serves and the kernel's `develop` on the dev host `210.59.250.145` does not —
   so the same build on `:8081` fails its 支付標準 calls (2026-11-19). The smoke test stops after 首頁
-  and the `/api` proxy (`9f38f76`). Plan ui-backend-flavours: a build argument chooses PayItem or the
-  snapshot, two pipeline processes. Image, routes, pipeline and handoff: ui-deployment.
+  and the `/api` proxy (`9f38f76`). A branch split and a two-flavour build were both abandoned on
+  2026-11-19. Image, routes, pipeline and handoff: ui-deployment.
 - **Run / test.** `npm run dev` (`:5173`; `VITE_USE_MOCK=true` serves `mock/rulesData.js` and, since `6503895`, `GET /api/v1/PayItem` over `mock/payItemData.js` (60 rows, the kernel's query options); otherwise every `/api` path goes to `VITE_DEV_PROXY_TARGET`, `.env.development:4-6`, `vite.config.js:55-63` at `@6503895`); `npx vitest run`; `npm run lint` (`eslint ./src`, `max-len` 100).
 - **Entry points.** `src/views/rules/RuleEditorDialog.vue` (save), `src/views/rules/MainSetting.vue` (the form and its dynamic rows), `src/utils/rule/ruleUIConfig.ts` (the UI map, `SubGroupInput`), `src/utils/rule/ruleSchemaUtils.js` (schema → form, `collectMainPayloadFields`), `src/utils/rule/ruleNodeUtils.js` (`RuleNode`), `src/api/modules/rules/index.ts` (API client, field-id lowering), `src/api/modules/validationJob/index.ts` (jobs), `src/api/modules/payItem/index.ts` (支付標準) with `src/composables/usePayItemSearch.js` (the paged search of the four Payment views) and `src/utils/payment/payItemQuery.js`, `payItemRow.js` (its filters and row mapping, `@6503895`), `src/views/rules/RuleShows.vue` (read view), `src/views/ValidationResult.vue` (the 檢核結果 tab on demo rows) with `src/utils/validationResult/claimResult.js` (its pure filters, counts, labels and the demo 核減 mapping).
 - **Folders.** The regulation defines `helpers/` and `utils/` identically (nhia-frontend-standard › Project

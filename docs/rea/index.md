@@ -8,9 +8,9 @@ is the project's main host: the kernel's `demo` branch (`GET /api/v1/PayItem`, t
 it does not call the Payment snapshot. `210.59.250.145` is the only host outside
 the intranet: the kernel's `develop` (no PayItem, no new translators; `:8080` no longer published,
 rea-kernel › Pipeline) and, on `:8081`, the ui pipeline's build of `develop@298d56c` (pushed
-2026-11-18), whose 支付標準 calls 404 there. The 2026-11-17 branch split (plan ui-demo-develop-split)
-did not land — its revert stayed on a side branch; plan ui-backend-flavours replaces it with one
-codebase built in two flavours (ui-deployment › The pipeline).
+2026-11-18), whose 支付標準 calls 404 there. The 2026-11-17 branch split did not land — its revert
+stayed on a side branch — and on 2026-11-19 the owner abandoned both it and a two-flavour build: the
+ui stays one build, the PayItem reading (ui-deployment › The pipeline).
 
 ## Modules
 - [rule-editor](rule-editor.md) — how a served schema becomes a form (the UI map, sub-group overrides) which stored `RuleSet` fields it reads, and how the form becomes the saved `Main`
@@ -38,7 +38,7 @@ codebase built in two flavours (ui-deployment › The pipeline).
 - [rea-proto](rea-proto/index.md) — `REA_PROTO` (read-only): the template defining the desired forms
 - [rea-proto-be](rea-proto-be/index.md) — `REA_PROTO_BE` (read-only, no upstream): `NhiDeclareVerify` — run, what each mode needs, entry points, storage, who calls it
 - [rea-proto-data-creator](rea-proto-data-creator/index.md) — `REA_PROTO_DATA_CREATOR` (write, no upstream): Node.js; 15 採集規則 → one body file per rule kind, kernel or prototype
-- [rea-proto-payment-snapshot](rea-proto-payment-snapshot/index.md) — the frozen Payment service on App Platform (plan payment-snapshot, verified 2026-11-16); no consumer until ui-backend-flavours' snapshot flavour reaches the dev host
+- [rea-proto-payment-snapshot](rea-proto-payment-snapshot/index.md) — the frozen Payment service on App Platform (plan payment-snapshot, verified 2026-11-16); no consumer since 2026-11-18 (ui-deployment › The pipeline)
 
 ## Plans
 - [306-main-setting](plans/306-main-setting.md) — shipped `REA_UI@8281dbb`: the 306 entry (five defects of an unmapped 主設定); awaits the owner's check
@@ -60,5 +60,3 @@ codebase built in two flavours (ui-deployment › The pipeline).
 - [ui-validation-result-fee-ym](plans/ui-validation-result-fee-ym.md) — shipped `3cb65b7`
 - [add-on-api](plans/add-on-api.md) — draft: the REST API that replaces the add-on `localStorage` store — `AddOnConfiguration` + `AddOnDefinition` in the kernel, `GET`/`PUT`/`GET`; a kernel request plus the ui swap
 - [add-on-api-contract](plans/add-on-api-contract.md) — draft: the wire shapes of add-on-api's three endpoints, each request and response schema with a full example; the ui's `types.ts` and mock
-- [ui-demo-develop-split](plans/ui-demo-develop-split.md) — draft, superseded by ui-backend-flavours; awaits the owner's `Abandoned:`
-- [ui-backend-flavours](plans/ui-backend-flavours.md) — draft (owner, 2026-11-19): one codebase, a build arg picks the 支付標準 source (`kernel` PayItem | `snapshot`), `API_UPSTREAM` at run time, two branch-keyed pipeline processes (`develop` → dev host, `demo` → archive + demo deploy)

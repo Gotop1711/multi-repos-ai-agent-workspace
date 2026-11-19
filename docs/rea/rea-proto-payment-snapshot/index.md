@@ -45,11 +45,10 @@ SeedData/seed_data_mhct_payment.csv` and `seed_data_mhct_payitems.csv`; read onc
   nginx and the dev proxy; `REA_UI@2a7a7c9` removes both routes because the NHIA kernel will provide
   Payment (plan nhia-vm-ui-routing), and `REA_UI@6503895` (plan ui-payitem-api, 2026-11-05) reads the
   kernel's `GET /api/v1/PayItem` instead. The frozen service still answers (`/healthz` 200,
-  2026-11-19) and has no consumer today: the revert `6f42060` that re-routed ui `develop` to it (plan
-  ui-demo-develop-split) stayed on a side branch, and the dev host's ui `:8081` (ui `develop@298d56c`)
-  404s its 支付標準 calls against the kernel's `develop`. Plan ui-backend-flavours makes it the
-  `snapshot` flavour's upstream — the build the dev-host pipeline deploys — through the `4ae7291`
-  client restored as `src/api/modules/payItem/snapshot.ts`. The intranet demo site, the project's
-  main host, does not call it (owner, 2026-11-16).
+  2026-11-19) and has no consumer today: the revert `6f42060` that re-routed ui `develop` to it (the
+  2026-11-17 split) stayed on a side branch, and the dev host's ui `:8081` (ui `develop@298d56c`) 404s
+  its 支付標準 calls against the kernel's `develop`; a build-time snapshot flavour that would have
+  routed that ui here was abandoned on 2026-11-19. The intranet demo site, the project's main host,
+  does not call it (owner, 2026-11-16).
 - Not the prototype backend: no `Rule/Save`, no `UiTemplate/*`; the data-creator acceptance plan
   still needs `REA_PROTO_BE` itself.

@@ -3,7 +3,7 @@
 How `REA_UI` is packaged, routed and deployed: the Docker image, its nginx, the build modes and the
 GitLab pipeline, and the manual check of the image before a push. It is the deployment to a space
 outside NHIA that the repository's files were written for (owner, 2026-09-22), not the NHIA
-三代 deployment the regulation prescribes; that one is nhia-frontend-standard › Architecture and bff. Cited at `REA_UI@2d2c40e`; lines marked `@6503895` at `develop` of 2026-11-05, unchanged in these files at `develop@298d56c` (2026-11-18; rea-ui › Branches); plan ui-backend-flavours changes the Dockerfile, nginx and pipeline described here. This module replaces the repository's own `docs/deployment/docker.md`
+三代 deployment the regulation prescribes; that one is nhia-frontend-standard › Architecture and bff. Cited at `REA_UI@2d2c40e`; lines marked `@6503895` at `develop` of 2026-11-05, unchanged in these files at `develop@298d56c` (2026-11-18; rea-ui › Branches). This module replaces the repository's own `docs/deployment/docker.md`
 (last edited `c96d4d1`, 2026-08-05), removed with the whole `docs/` in `REA_UI@a024004`; every
 statement of that file was re-checked against the config at `5721638` and still holds; what it lacked
 is added below. Its two neighbours, `research.md` and `research-essence.md`, were a general survey of
@@ -29,9 +29,9 @@ AI agents in infrastructure delivery with no fact about this repository, and are
   from `GET /api/v1/PayItem` through the same proxy. The `4ae7291` block — `location
   /api/v1/Payment/` → `https://rea-payment-snapshot-nw4ns.ondigitalocean.app` with
   `proxy_ssl_server_name on` (`4ae7291 frontend.conf:13-21`), mirrored in `vite.config.js:60-64` /
-  `.env.development:6` (`VITE_DEV_PAYMENT_PROXY_TARGET`) — is what plan ui-backend-flavours brings
-  back as the snapshot flavour's nginx fragment; the revert `6f42060` that restored it whole is on a
-  side branch only (rea-ui › Branches).
+  `.env.development:6` (`VITE_DEV_PAYMENT_PROXY_TARGET`) — is history: the revert `6f42060` that
+  restored it is on a side branch only, and a build-time snapshot flavour was abandoned on 2026-11-19
+  (rea-ui › Branches).
 - The upstream variable is resolved by Docker's DNS, `resolver 127.0.0.11 valid=10s`
   (`frontend.conf:10-14`). So nginx starts without the backend, answers 502 while it is absent, and
   finds a redeployed backend within 10 s without a restart.
@@ -76,8 +76,8 @@ notify (`.gitlab-ci.yml:7-12`).
   `http://172.17.0.1:$APP_HOST_PORT/` for 200, then requires `/api/v1/RuleSchema` below 500 and
   passes (`.gitlab-ci.yml:113-142` at `9f38f76`, on `develop` since the merge `f04d281`). The third probe —
   `Payment/Item/Get` at 200 before `8bab437`, `GET /api/v1/PayItem?$top=1` at 200 from `8bab437`,
-  red on the dev host ("PayItem: HTTP 404", job #27629) — is gone since `9f38f76` (plan
-  ui-demo-develop-split); `notify` always runs and comments ✅ or ❌
+  red on the dev host ("PayItem: HTTP 404", job #27629) — is gone since `9f38f76`
+  (2026-11-17); `notify` always runs and comments ✅ or ❌
   on every issue `#n` named in the description of the commit's merge request (`.gitlab-ci.yml:146-189`).
 - **Where it stands on 2026-11-16** (owner's overview; probes read-only from the workstation). The
   pipeline's target is `210.59.250.145:8081`, the only host outside the intranet; it serves a build
@@ -89,10 +89,11 @@ notify (`.gitlab-ci.yml:7-12`).
   dev` alone reaches (owner, 2026-11-16). On 2026-11-17 the pipeline did land a PayItem build there:
   pipeline #9209 for `develop` (a GitLab merge of `debug-cicd`, `9ab8cba0`, not on `origin/develop`
   now) deployed and its smoke job #27629 failed on "PayItem: HTTP 404". **2026-11-19:** the owner
-  pushed `develop@298d56c` (2026-11-18) without the revert of plan ui-demo-develop-split, and `:8081`
+  pushed `develop@298d56c` (2026-11-18) without the 2026-11-17 revert `6f42060`, and `:8081`
   serves that PayItem build — app-env production, `/api/v1/RuleSchema` 200, `/api/v1/PayItem?$top=1`
-  404, `POST /api/v1/Payment/Item/Get` 404 (read-only probes): 支付標準 fails on the dev host until
-  plan ui-backend-flavours deploys the snapshot flavour there. The kernel's `:8080` answers 404 from
+  404, `POST /api/v1/Payment/Item/Get` 404 (read-only probes): 支付標準 fails on the dev host, and
+  stays so until the kernel's `develop` serves PayItem — the owner abandoned both a branch split and
+  a two-flavour build on 2026-11-19. The kernel's `:8080` answers 404 from
   outside since its deploy stopped publishing the port (`REA_kernel@880ea6f .gitlab-ci.yml:117`,
   2026-11-19); the ui reaches `nhi-claimvalidator:8080` by name on the network. The intranet demo
   site, the project's main host, runs the hand-built ui image with the kernel's `demo` (› NHIA VM
@@ -185,7 +186,5 @@ verified 2026-11-16 and done), so
 `feature-nhi-deployment` (last `99a7829`, 2026-10-28, one commit over `4ae7291`) and its `_bak`
 copies were deleted; no rebase step remains. The archive carries the PayItem swap, so the kernel on
 the VM must serve `GET /api/v1/PayItem` (payitem-api › Where it is served) or the 支付標準 views
-answer empty. Plan ui-backend-flavours keeps `docker build .` with no argument as this image (the
-`kernel` flavour) and has the `demo` pipeline process produce the archive and its SHA-256; the
-snapshot flavour (`--build-arg PAYITEM_SOURCE=snapshot`) must never go to the VM — the intranet
-cannot reach App Platform.
+answer empty. The archive is built from `develop` by hand as above; a two-flavour build and a `demo`
+pipeline process that would have produced it were abandoned on 2026-11-19.
