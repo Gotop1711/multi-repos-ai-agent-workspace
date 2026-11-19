@@ -1,6 +1,7 @@
 # rea — ui-backend-flavours: one ui, a build-time 支付標準 source, two pipeline processes
 
-Status: draft
+Status: abandoned
+Abandoned: 2026-11-19 — decided: no build-time 支付標準 source switch and no second pipeline process; withdrawn by the owner the day it was drafted (in session)
 
 ## Goal
 Owner's instruction, 2026-11-19, in session: the kernel runs as two versions — its `develop` on the

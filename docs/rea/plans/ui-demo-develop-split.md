@@ -1,7 +1,8 @@
 # rea — ui-demo-develop-split: `demo` keeps the PayItem ui, `develop` goes back to the Payment snapshot
 
-Status: draft
+Status: abandoned
 Writes: REA_UI (debug-cicd, develop, demo)
+Abandoned: 2026-11-19 — decided: no diverging ui branches; `9f38f76` and `f04d281` reached `origin/develop`, the revert `6f42060` did not (owner, in session)
 
 ## Goal
 Owner's instruction, 2026-11-17, in session, naming the repository, the three branches and the
