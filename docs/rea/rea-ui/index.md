@@ -2,7 +2,7 @@
 
 Repository `REA_UI` (`projects/ui`, access `write`) — Vue 3 schema-driven rule editor for 三代健保 REA: rule dialogs render from `GET /api/v1/RuleSchema`, the edited rule becomes a `RuleNode`. Cited at `REA_UI@442ef39` (`develop`; layout facts below at `04016d3` where marked; 支付標準 and routing lines at `@6503895`, unchanged at `develop@298d56c`); deployment lines at `@2d2c40e`, now on `develop`.
 
-- **Branches (2026-11-19).** `feature-addOn-refurbish` = `be853ff`, the 加成 rebuild over
+- **Branches (2026-11-19).** `feature-addOn-refurbish` = `8242685`, the 加成 rebuild over
   `develop@b7a9839` (plan ui-addon-refurbish, shipped, unpushed). `develop` = `b7a9839` (local;
   plan ui-payitem-snapshot-fallback: the revert `6f42060` of `develop_revert-old-payment`
   re-applied, 支付標準 from the snapshot again, temporary) over `origin/develop` = `e64940f`

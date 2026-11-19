@@ -2,7 +2,7 @@
 
 The 加成 (add-on) tab: for one order code, a rule set of surcharge sub-items — each one set of 適用條件
 plus one 成數 — combined by groups into one total, persisted through `/api/v1/AddOnConfig`. Rebuilt
-2026-11-19 to the owner's design document (plan ui-addon-refurbish); cited at `REA_UI@be853ff`
+2026-11-19 to the owner's design document (plan ui-addon-refurbish); cited at `REA_UI@8242685`
 (`feature-addOn-refurbish` over `develop@b7a9839`, unpushed; paths under `src/`). No kernel endpoint
 exists yet (`REA_kernel@880ea6f`, `grep -ri addon` empty): outside `VITE_USE_MOCK=true` every call
 404s and the page shows an empty rule set per code.

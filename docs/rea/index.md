@@ -63,5 +63,5 @@ commit (plan ui-payitem-snapshot-fallback).
 - [add-on-api](plans/add-on-api.md) — draft: the REST API that replaces the add-on `localStorage` store — `AddOnConfiguration` + `AddOnDefinition` in the kernel, `GET`/`PUT`/`GET`; a kernel request plus the ui swap
 - [add-on-api-contract](plans/add-on-api-contract.md) — draft: the wire shapes of add-on-api's three endpoints, each request and response schema with a full example; the ui's `types.ts` and mock
 - [ui-api-upstream](plans/ui-api-upstream.md) — shipped, deployed: `/api` upstream a run-time value, `:8081` → `demo` kernel
-- [ui-addon-refurbish](plans/ui-addon-refurbish.md) — shipped: the 加成 page rebuilt to the design document, `REA_UI@be853ff` on `feature-addOn-refurbish` 
+- [ui-addon-refurbish](plans/ui-addon-refurbish.md) — shipped: the 加成 page rebuilt to the design document, `REA_UI@8242685` on `feature-addOn-refurbish` 
 - [ui-payitem-snapshot-fallback](plans/ui-payitem-snapshot-fallback.md) — landed `develop@b7a9839`: 支付標準 from the snapshot again, temporary

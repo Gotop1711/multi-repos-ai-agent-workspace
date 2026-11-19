@@ -10,7 +10,7 @@ Owner: `feature-addOn-refurbish` (450dafe over develop@e64940f) conflicts when r
 - Rebased: page and test take the branch; mock takes develop's routes plus the AddOn handler; new
   `composables/useOrderCodeSearch.js` (`getOrderCodeList`, keyword, `totalPages`) replaces the
   composable in `AddOnQueryPanel` / `AddOnCopyDialog`; demo PayItem rows dropped from `addOnData.js`.
-- vitest 938/938, lint 0 errors, build OK. `REA_UI@be853ff` on `feature-addOn-refurbish`, local.
+- vitest 938/938, lint 0 errors, build OK. `REA_UI@8242685` on `feature-addOn-refurbish`, local.
 - Plan ui-addon-refurbish amended (header line, Writes, steps 5 / 7); add-on, rea-ui, index re-cited.
 
 ## Decisions & pitfalls
@@ -21,6 +21,10 @@ Owner: `feature-addOn-refurbish` (450dafe over develop@e64940f) conflicts when r
   before resolving markers; the markers alone would have left a page that fails to build.
 - Snapshot `Detail/Get` is read-only and public dev; probing it for 83037C settled whether the
   seeds need PayItem rows (they do not).
+
+- The pipeline's vitest timed out AddOn.test.js and DefaultLayout.test.js (≈6 s on the runner, 1.5–1.9 s
+  here): the first test in a file pays the Element Plus import; `testTimeout: 20000` in
+  `vite.config.js`, amended into the one commit → `REA_UI@8242685`.
 
 ## TODO
 - Owner: push `feature-addOn-refurbish`, try `VITE_USE_MOCK=true npm run dev` (search 83037C; the

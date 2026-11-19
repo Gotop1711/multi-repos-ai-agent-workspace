@@ -5,7 +5,7 @@ Status: shipped
 Signed: gotop1711 — 2026-11-19
 Shipped: 2026-11-19 — REA_UI@8ae17c1 (feature-addOn-refurbish) — local, the owner pushes
 Amended: 2026-11-19 — rebased onto develop@e64940f on the owner's word (`git rebase develop`); REA_UI@450dafe replaces 8ae17c1, tree against develop unchanged
-Amended: 2026-11-19 — rebased onto develop@b7a9839 (the Payment-snapshot revert) on the owner's word; REA_UI@be853ff replaces 450dafe; 醫令查詢 and 複製 read `getOrderCodeList` through the new `useOrderCodeSearch` since `usePayItemSearch` is gone; demo PayItem rows dropped
+Amended: 2026-11-19 — rebased onto develop@b7a9839 (the Payment-snapshot revert) on the owner's word; REA_UI@8242685 replaces 450dafe; 醫令查詢 and 複製 read `getOrderCodeList` through the new `useOrderCodeSearch` since `usePayItemSearch` is gone; demo PayItem rows dropped
 
 ## Goal
 The owner's design document (加成設定 Add-On Board 設計規格, 2026-11-18) and its single-file HTML
@@ -50,9 +50,11 @@ rebase; before that `develop@e64940f`, first `demo@09b8d66`). Nothing else.
 7. Landed 2026-11-19 as `REA_UI@8ae17c1` on `feature-addOn-refurbish` (committed after the owner
    signed; unpushed): `npx vitest run` 955 passed, `npm run lint` 0 errors, `npm run build` OK,
    mock endpoints probed through `vite` on `:5199`. Rebased twice the same day, the last onto
-   `develop@b7a9839` with the PayItem → Payment-API port folded in: `REA_UI@be853ff`, vitest 938
+   `develop@b7a9839` with the PayItem → Payment-API port folded in: `REA_UI@8242685`, vitest 938
    passed (develop dropped the PayItem tests), lint 0 errors, build OK; the snapshot answers
-   `Detail/Get` keyword 83037C with one row.
+   `Detail/Get` keyword 83037C with one row. The pipeline on the runner then timed out the two
+   full-page mounts (AddOn, DefaultLayout; 6 s against the 5 s default, 1.5–1.9 s locally):
+   `testTimeout: 20000` in `vite.config.js`, folded in → `REA_UI@8242685`.
 
 ## Done when
 - The owner runs `VITE_USE_MOCK=true npm run dev`, searches 83037C and
