@@ -140,8 +140,17 @@ and `docs/agents/notion-sync.md` that its documentation items name (L255): of th
 - **Not the dev host.** `http://210.59.250.145:8080/api/v1/PayItem?$top=1` → `404` (probed
   read-only on 2026-11-04 and 2026-11-16, `develop@352088c`; on 2026-11-19 `:8080` is a gateway:
   `/dev/api/v1/PayItem?$top=1` 404, `/demo/api/v1/PayItem?$top=1` **500** `application/problem+json`
-  系統處理失敗 — the `demo` build has the action, its Oracle read fails on that host, inferred;
-  rea-kernel › Pipeline) and the `develop` swagger lists Options,
+  系統處理失敗 — narrowed on 2026-11-19 evening: `/demo/` serves the `demo` tip (its swagger lists
+  `ClaimResult`, MR !80 `623250f`); the PayItem files, the `MHCT_PAY*` mapping, packages and Dockerfile are
+  byte-identical to `a7895fd` (`git diff a7895fd 623250f`), the one build the intranet site verified; the
+  controller builds (`$top=500`, `$filter=Foo eq 1`, `$count=true` → OData 400) and `Options/PxxtCode`
+  reads Oracle through the same `OracleDbContext` (200, 4 s cold), so the exception is at SQL execution or
+  row materialization. Most likely that host's Oracle lacks `MHCT_PAYITEMS` / `MHCT_PAYMENT`, their
+  columns or a grant — the mapping names bare tables, no `HasDefaultSchema` (`OracleDbContext.cs:527,547`
+  at `623250f`); else a row with NULL `PAY_S_DATE` / `PAY_E_DATE` / `TREAT_CODE` (non-nullable,
+  `MhctPayitem.cs:11-21`) or an Oracle below 12c refusing `FETCH FIRST` (PayItem is the API's only paged
+  Oracle query). The ORA code is in the container log (`GlobalExceptionHandler.cs:15` logs the exception);
+  the write-up handed to the kernel team is in the 2026-11-19 payitem-500 session log; rea-kernel › Pipeline) and the `develop` swagger lists Options,
   RuleSchema, RuleSet, ValidationJob only: that host is deployed from `develop` — `deploy` runs for
   `$CI_COMMIT_BRANCH == "develop"` only (`.gitlab-ci.yml:119-136`), `build-demo` only builds
   (`:106-117`), and since `03eb6da` (MR !52) the registry login, push and pull are commented out, the
