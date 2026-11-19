@@ -3,7 +3,7 @@
 How `REA_UI` is packaged, routed and deployed: the Docker image, its nginx, the build modes and the
 GitLab pipeline, and the manual check of the image before a push. It is the deployment to a space
 outside NHIA that the repository's files were written for (owner, 2026-09-22), not the NHIA
-三代 deployment the regulation prescribes; that one is nhia-frontend-standard › Architecture and bff. Cited at `REA_UI@2d2c40e`; lines marked `@6503895` at `develop` of 2026-11-05 — since 2026-11-17 that content is `demo` (`f04d281`, the intranet image, › NHIA VM handoff), while `develop@6f42060` routes 支付標準 to the Payment snapshot again (plan ui-demo-develop-split; rea-ui › Branches). This module replaces the repository's own `docs/deployment/docker.md`
+三代 deployment the regulation prescribes; that one is nhia-frontend-standard › Architecture and bff. Cited at `REA_UI@2d2c40e`; lines marked `@6503895` at `develop` of 2026-11-05, unchanged in these files at `develop@298d56c` (2026-11-18; rea-ui › Branches); plan ui-backend-flavours changes the Dockerfile, nginx and pipeline described here. This module replaces the repository's own `docs/deployment/docker.md`
 (last edited `c96d4d1`, 2026-08-05), removed with the whole `docs/` in `REA_UI@a024004`; every
 statement of that file was re-checked against the config at `5721638` and still holds; what it lacked
 is added below. Its two neighbours, `research.md` and `research-essence.md`, were a general survey of
@@ -24,12 +24,14 @@ AI agents in infrastructure delivery with no fact about this repository, and are
 ## nginx routing (`frontend.conf`)
 - Every `/api/` path goes to `http://nhi-claimvalidator:8080`, the kernel container on the Docker
   network (`frontend.conf:7-14` at `2a7a7c9`; `:9-14` at `REA_UI@6503895`), path unstripped: the
-  kernel routes `/api/*` itself. On `demo` there is no external Payment upstream since `2a7a7c9` and
-  no `/api/v1/Payment/` location at all since `8bab437` (plan ui-payitem-api): that ui reads 支付標準
-  from `GET /api/v1/PayItem` through the same proxy. On `develop` since `6f42060` the `4ae7291` block
-  is back: `location /api/v1/Payment/` → `https://rea-payment-snapshot-nw4ns.ondigitalocean.app`
-  with `proxy_ssl_server_name on` (`frontend.conf:7-21` at `6f42060`), and the same split in
-  `vite.config.js` / `.env.development` (`VITE_DEV_PAYMENT_PROXY_TARGET`) for the dev server.
+  kernel routes `/api/*` itself. There is no external Payment upstream since `2a7a7c9` and no
+  `/api/v1/Payment/` location at all since `8bab437` (plan ui-payitem-api): the ui reads 支付標準
+  from `GET /api/v1/PayItem` through the same proxy. The `4ae7291` block — `location
+  /api/v1/Payment/` → `https://rea-payment-snapshot-nw4ns.ondigitalocean.app` with
+  `proxy_ssl_server_name on` (`4ae7291 frontend.conf:13-21`), mirrored in `vite.config.js:60-64` /
+  `.env.development:6` (`VITE_DEV_PAYMENT_PROXY_TARGET`) — is what plan ui-backend-flavours brings
+  back as the snapshot flavour's nginx fragment; the revert `6f42060` that restored it whole is on a
+  side branch only (rea-ui › Branches).
 - The upstream variable is resolved by Docker's DNS, `resolver 127.0.0.11 valid=10s`
   (`frontend.conf:10-14`). So nginx starts without the backend, answers 502 while it is absent, and
   finds a redeployed backend within 10 s without a restart.
@@ -72,7 +74,7 @@ notify (`.gitlab-ci.yml:7-12`).
   the container `vue-frontend`, `--restart unless-stopped`, published on `$APP_HOST_PORT`
   (`.gitlab-ci.yml:94-111`); `smoke-test` waits 10 s, then up to three tries of
   `http://172.17.0.1:$APP_HOST_PORT/` for 200, then requires `/api/v1/RuleSchema` below 500 and
-  passes (`.gitlab-ci.yml:113-142` at `9f38f76`, on both `demo` and `develop`). The third probe —
+  passes (`.gitlab-ci.yml:113-142` at `9f38f76`, on `develop` since the merge `f04d281`). The third probe —
   `Payment/Item/Get` at 200 before `8bab437`, `GET /api/v1/PayItem?$top=1` at 200 from `8bab437`,
   red on the dev host ("PayItem: HTTP 404", job #27629) — is gone since `9f38f76` (plan
   ui-demo-develop-split); `notify` always runs and comments ✅ or ❌
@@ -86,11 +88,15 @@ notify (`.gitlab-ci.yml:7-12`).
   routing commit — inferred from the probe. `6503895` itself only adds the dev mock, which `npm run
   dev` alone reaches (owner, 2026-11-16). On 2026-11-17 the pipeline did land a PayItem build there:
   pipeline #9209 for `develop` (a GitLab merge of `debug-cicd`, `9ab8cba0`, not on `origin/develop`
-  now) deployed and its smoke job #27629 failed on "PayItem: HTTP 404". Hence plan
-  ui-demo-develop-split: `develop@6f42060` goes back to the snapshot, and the next push of `develop`
-  gives the dev host a ui whose 支付標準 and rule-module screens work against the kernel's `develop`.
-  The intranet demo site, the project's main host, runs the ui built from `demo` with the
-  kernel's `demo` (› NHIA VM handoff; payitem-api › Where it is served).
+  now) deployed and its smoke job #27629 failed on "PayItem: HTTP 404". **2026-11-19:** the owner
+  pushed `develop@298d56c` (2026-11-18) without the revert of plan ui-demo-develop-split, and `:8081`
+  serves that PayItem build — app-env production, `/api/v1/RuleSchema` 200, `/api/v1/PayItem?$top=1`
+  404, `POST /api/v1/Payment/Item/Get` 404 (read-only probes): 支付標準 fails on the dev host until
+  plan ui-backend-flavours deploys the snapshot flavour there. The kernel's `:8080` answers 404 from
+  outside since its deploy stopped publishing the port (`REA_kernel@880ea6f .gitlab-ci.yml:117`,
+  2026-11-19); the ui reaches `nhi-claimvalidator:8080` by name on the network. The intranet demo
+  site, the project's main host, runs the hand-built ui image with the kernel's `demo` (› NHIA VM
+  handoff; payitem-api › Where it is served).
 - CI/CD variables, set in GitLab and not in the repository: `APP_HOST_PORT` (e.g. 8081), `APP_URL`
   (e.g. the host in rea-ui › Deployment), `GITLAB_TOKEN` (a project access token, scope `api`, role
   Reporter, masked). Their environment scope must stay All, since `smoke-test` and `notify` declare no
@@ -177,9 +183,9 @@ Owner decision, 2026-11-05: **the image is built from `develop`.** `develop@8bab
 ui-payitem-api) carries the same routing change the deployment branch held (plan nhia-vm-ui-routing,
 verified 2026-11-16 and done), so
 `feature-nhi-deployment` (last `99a7829`, 2026-10-28, one commit over `4ae7291`) and its `_bak`
-copies were deleted; no rebase step remains. **Since 2026-11-17 that branch is `demo`** (plan
-ui-demo-develop-split): the next archive is built from `REA_UI@f04d281` or later on `demo` exactly
-as above; it carries the PayItem swap, so the kernel on the VM must serve `GET /api/v1/PayItem`
-(payitem-api › Where it is served) or the 支付標準 views answer empty. `develop` is the dev host's
-branch and routes 支付標準 to the snapshot; an archive built from it would need the snapshot
-reachable from the VM, which the intranet is not.
+copies were deleted; no rebase step remains. The archive carries the PayItem swap, so the kernel on
+the VM must serve `GET /api/v1/PayItem` (payitem-api › Where it is served) or the 支付標準 views
+answer empty. Plan ui-backend-flavours keeps `docker build .` with no argument as this image (the
+`kernel` flavour) and has the `demo` pipeline process produce the archive and its SHA-256; the
+snapshot flavour (`--build-arg PAYITEM_SOURCE=snapshot`) must never go to the VM — the intranet
+cannot reach App Platform.
