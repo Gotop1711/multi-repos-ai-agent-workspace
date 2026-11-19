@@ -45,8 +45,9 @@ SeedData/seed_data_mhct_payment.csv` and `seed_data_mhct_payitems.csv`; read onc
   nginx and the dev proxy; `REA_UI@2a7a7c9` removes both routes because the NHIA kernel will provide
   Payment (plan nhia-vm-ui-routing), and `REA_UI@6503895` (plan ui-payitem-api, 2026-11-05) reads the
   kernel's `GET /api/v1/PayItem` instead. The frozen service still answers (`/healthz` 200,
-  2026-11-19) and has no consumer today: the revert `6f42060` that re-routed ui `develop` to it (the
-  2026-11-17 split) stayed on a side branch, and the dev host's ui `:8081` (ui `develop@298d56c`) 404s
+  2026-11-19) and is the ui's 支付標準 source again at `REA_UI@b7a9839` (`develop`, local, 2026-11-19 late
+  evening, temporary — plan ui-payitem-snapshot-fallback re-applied `6f42060`); before that the revert
+  `6f42060` that re-routed ui `develop` to it (the 2026-11-17 split) stayed on a side branch, and the dev host's ui `:8081` (ui `develop@298d56c`) 404s
   its 支付標準 calls against the kernel's `develop`; a build-time snapshot flavour that would have
   routed that ui here was abandoned on 2026-11-19. The intranet demo site, the project's main host,
   does not call it (owner, 2026-11-16).

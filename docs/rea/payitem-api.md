@@ -180,9 +180,11 @@ and `docs/agents/notion-sync.md` that its documentation items name (L255): of th
    `isInspPartExcluded`, …; rea-ui › Folders) and must default the omitted ones.
 
 ## The ui's reading — `REA_UI@6503895` (plan ui-payitem-api, 2026-11-05; unchanged at `develop@298d56c`)
-This is `develop`'s reading on every host; the 2026-11-17 revert `6f42060` stayed on a side branch,
-and a build-time `snapshot` flavour for the dev host was abandoned on 2026-11-19 (rea-ui › Branches):
-on the dev host, whose kernel has no PayItem, the 支付標準 calls 404.
+This was `develop`'s reading up to `e64940f` (pushed; `:8081` gets the `demo` kernel's 500). The 2026-11-17
+revert `6f42060` stayed on a side branch and a build-time `snapshot` flavour was abandoned on 2026-11-19;
+late that evening the owner had the revert re-applied as `develop@b7a9839` (local, plan
+ui-payitem-snapshot-fallback): 支付標準 reads the Payment snapshot's `POST /api/v1/Payment/Item/Get` /
+`Detail/Get` again, temporarily, and the code below is in `git log`, to return by reverting that commit.
 - Client `src/api/modules/payItem/index.ts:12-27`: `getPayItems(params, option)` → `GET /api/v1/PayItem`
   with the options built by `src/api/odata.ts:21-44` (`$filter`, `$orderby`, `$top`, `$skip`,
   `$select`, only those set) and the bare array unwrapped (`:46-50`); the row type is `types.ts`

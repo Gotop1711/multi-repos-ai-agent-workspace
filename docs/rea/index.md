@@ -5,13 +5,14 @@ REA (三代健保 rule engine): a schema-driven rule editor (`REA_UI`) renders r
 **Where it runs (owner, 2026-11-16; probed again 2026-11-19).** The customer's intranet demo site
 is the project's main host: the kernel's `demo` branch (`GET /api/v1/PayItem`) and the hand-built
 ui image (the PayItem reading); it does not call the Payment snapshot. `210.59.250.145` is the
-only host outside the intranet: since 2026-11-19 its `:8080` is an nginx gateway serving both
-kernels, `/dev/api/…` from `develop` (no PayItem) and `/demo/api/…` from `demo` (PayItem 500 there;
-rea-kernel › Pipeline); `:8081` is the ui pipeline's build of `develop@e64940f` (pipeline #9273),
-proxying to the `demo` kernel — `/api/v1/PayItem?$top=1` gets its 500, no longer 404. Ruling
-(owner, 2026-11-19, final that evening): the ui follows the kernel's `demo` only — one branch,
-`develop`, deploying to `:8081` with the `/api` upstream set to the `demo` kernel's container (the
-afternoon's two-branch shape reversed, `demo` deleted); the PayItem reading stands (plan ui-api-upstream).
+only host outside the intranet: its `:8080` is an nginx gateway, `/dev/api/…` from the `develop`
+kernel (no PayItem), `/demo/api/…` from `demo` (PayItem 500 there; rea-kernel › Pipeline); `:8081`
+is the ui pipeline's build of `develop@e64940f` (pipeline #9273) proxying to the `demo` kernel.
+Ruling (owner, 2026-11-19): the ui follows the kernel's `demo` only — one branch, `develop`, its
+`/api` upstream the `demo` kernel's container (plan ui-api-upstream). Late that evening the owner
+had 支付標準 temporarily read from the Payment snapshot again: `develop@b7a9839` (local, unpushed)
+re-applies the revert `6f42060` over `e64940f`; the PayItem reading returns by reverting that one
+commit (plan ui-payitem-snapshot-fallback).
 
 ## Modules
 - [rule-editor](rule-editor.md) — how a served schema becomes a form (the UI map, sub-group overrides) which stored `RuleSet` fields it reads, and how the form becomes the saved `Main`
@@ -51,16 +52,16 @@ afternoon's two-branch shape reversed, `demo` deleted); the PayItem reading stan
 - [federation-remote](plans/federation-remote.md) — draft: the ui becomes a Federation remote and drops its own frame; the shell's team must answer first
 - [rea-proto-data-creator-setup](plans/rea-proto-data-creator-setup.md) — shipped `REA_PROTO_DATA_CREATOR@bb32f77`: the new project that turns Oracle table exports into `Rule/Save` bodies the prototype back end compiles and checks; awaits the owner's post and check
 - [rea-proto-data-creator-acceptance](plans/rea-proto-data-creator-acceptance.md) — draft: the owner's list — the acceptance run on the Azure host that ends in the setup plan's `Verified:`, the remote, 205/206 on every 醫令 (recorded), and the six rule kinds without rules (303–307, 401)
-- [reference-groups](plans/reference-groups.md) — shipped `REA_UI@82908a2`, `@7bfff25`: the kernel's 2026-09-29 `Reference` shape round-trips and 203's five `Disabled` dates are unpickable; awaits the owner's check against the deployment
+- [reference-groups](plans/reference-groups.md) — shipped `REA_UI@82908a2`, `@7bfff25`: the 2026-09-29 `Reference` shape round-trips, 203's `Disabled` dates unpickable
 - [rea-proto-data-creator-kernel](plans/rea-proto-data-creator-kernel.md) — shipped `REA_PROTO_DATA_CREATOR@b059b56`: `--target kernel`; awaits the owner's post of `r203.json`
 - [ui-layout-routing](plans/ui-layout-routing.md) — draft: `DefaultLayout.vue` is a tabbed page, not a layout, and `/payment` bypasses it; make the tabs child routes under a real layout
-- [hospital-data-upload](plans/hospital-data-upload.md) — shipped `REA_UI@652f853`…`@bdd28ec`, re-wired by the owner at `@442ef39`: 院所資料 CSV rows posted to `POST /api/v1/ValidationJob`
+- [hospital-data-upload](plans/hospital-data-upload.md) — shipped `REA_UI@652f853`…`@bdd28ec`, re-wired at `@442ef39`: CSV rows → `POST /api/v1/ValidationJob`
 - [ui-scope-option-flags](plans/ui-scope-option-flags.md) — draft: 檢核範圍 dropdowns ignore the kernel's option `Disabled` (類別 04 群組 saves untranslatable); mock still the 2026-09-17 shape 
 - [ui-202-employment-type](plans/ui-202-employment-type.md) — draft: 202 專兼任 + 專任查核對象
 - [ui-no-prototype-references](plans/ui-no-prototype-references.md) — draft: no prototype mentions
 - [ui-validation-result-fee-ym](plans/ui-validation-result-fee-ym.md) — shipped `3cb65b7`
 - [add-on-api](plans/add-on-api.md) — draft: the REST API that replaces the add-on `localStorage` store — `AddOnConfiguration` + `AddOnDefinition` in the kernel, `GET`/`PUT`/`GET`; a kernel request plus the ui swap
 - [add-on-api-contract](plans/add-on-api-contract.md) — draft: the wire shapes of add-on-api's three endpoints, each request and response schema with a full example; the ui's `types.ts` and mock
-- [ui-api-upstream](plans/ui-api-upstream.md) — the image's `/api` upstream as a run-time value;
-  `develop` deploys to `:8081` against the `demo` kernel (shipped, deployed; awaiting `Verified:`)
+- [ui-api-upstream](plans/ui-api-upstream.md) — shipped, deployed: `/api` upstream a run-time value, `:8081` → `demo` kernel
 - [ui-addon-refurbish](plans/ui-addon-refurbish.md) — shipped: the 加成 page rebuilt to the design document, `REA_UI@450dafe` on `feature-addOn-refurbish` 
+- [ui-payitem-snapshot-fallback](plans/ui-payitem-snapshot-fallback.md) — landed `develop@b7a9839`: 支付標準 from the snapshot again, temporary
