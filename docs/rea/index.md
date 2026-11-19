@@ -10,7 +10,7 @@ kernel (no PayItem), `/demo/api/…` from `demo` (PayItem 500 there; rea-kernel 
 is the ui pipeline's build of `develop@e64940f` (pipeline #9273) proxying to the `demo` kernel.
 Ruling (owner, 2026-11-19): the ui follows the kernel's `demo` only — one branch, `develop`, its
 `/api` upstream the `demo` kernel's container (plan ui-api-upstream). Late that evening the owner
-had 支付標準 temporarily read from the Payment snapshot again: `develop@b7a9839` (local, unpushed)
+had 支付標準 temporarily read from the Payment snapshot again: `develop@b7a9839` (pushed)
 re-applies the revert `6f42060` over `e64940f`; the PayItem reading returns by reverting that one
 commit (plan ui-payitem-snapshot-fallback).
 

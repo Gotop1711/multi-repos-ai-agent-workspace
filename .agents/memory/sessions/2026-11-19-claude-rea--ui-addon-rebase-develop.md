@@ -29,3 +29,4 @@ Owner: `feature-addOn-refurbish` (450dafe over develop@e64940f) conflicts when r
 ## TODO
 - Owner: push `feature-addOn-refurbish`, try `VITE_USE_MOCK=true npm run dev` (search 83037C; the
   medical-order list now comes from the snapshot), then `Verified:`.
+- Owner pushed `feature-addOn-refurbish` (force, = `8242685`) and `develop` (= `b7a9839`); docs re-worded.
