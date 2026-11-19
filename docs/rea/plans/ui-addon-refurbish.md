@@ -1,7 +1,9 @@
 # rea — ui-addon-refurbish: the 加成 page rebuilt to the owner's design spec (three panes, conditions + tiers, enumerated totals, AddOnConfig API)
 
 Writes: REA_UI (feature-addOn-refurbish)
-Status: draft
+Status: shipped
+Signed: gotop1711 — 2026-11-19
+Shipped: 2026-11-19 — REA_UI@8ae17c1 (feature-addOn-refurbish) — local, the owner pushes
 
 ## Goal
 The owner's design document (加成設定 Add-On Board 設計規格, 2026-11-18) and its single-file HTML
@@ -41,12 +43,12 @@ where the old design differs; land on a new branch `feature-addOn-refurbish` off
    and their tests. Tests added: `tests/unit/utils/addOn/evaluate.test.js` (the design's §5 cases),
    `tests/unit/stores/addOn.test.js`, `tests/unit/mock/addOnApi.test.js`,
    `tests/unit/views/addOn/AddOn.test.js` (whole page mounted on the seed).
-7. Landed 2026-11-19 as the working tree on `feature-addOn-refurbish` (the harness refused the
-   commit; the owner commits): `npx vitest run` 955 passed, `npm run lint` 0 errors, `npm run build`
-   OK, mock endpoints probed through `vite` on `:5199`.
+7. Landed 2026-11-19 as `REA_UI@8ae17c1` on `feature-addOn-refurbish` (committed after the owner
+   signed; unpushed): `npx vitest run` 955 passed, `npm run lint` 0 errors, `npm run build` OK,
+   mock endpoints probed through `vite` on `:5199`.
 
 ## Done when
-- The owner commits the working tree, runs `VITE_USE_MOCK=true npm run dev`, searches 83037C and
+- The owner runs `VITE_USE_MOCK=true npm run dev`, searches 83037C and
   sees 加成合計 90.0% 最高 with 依案件條件 six outcomes; edits D001's tiers and the total follows; saves
   (revision 2) and 複製 to another code.
 - Decides whether `getAddOnConfigs` (one GET per listed code) is acceptable until a batch endpoint

@@ -2,7 +2,7 @@
 
 Repository `REA_UI` (`projects/ui`, access `write`) — Vue 3 schema-driven rule editor for 三代健保 REA: rule dialogs render from `GET /api/v1/RuleSchema`, the edited rule becomes a `RuleNode`. Cited at `REA_UI@442ef39` (`develop`; layout facts below at `04016d3` where marked; 支付標準 and routing lines at `@6503895`, unchanged at `develop@298d56c`); deployment lines at `@2d2c40e`, now on `develop`.
 
-- **Branches (2026-11-19).** `feature-addOn-refurbish` = `demo@09b8d66` plus the uncommitted 加成 rebuild (plan ui-addon-refurbish; `origin/demo` now holds `09b8d66`). local `develop` = `25a9aec`, two commits over `origin/develop` = `298d56c`; local
+- **Branches (2026-11-19).** `feature-addOn-refurbish` = `8ae17c1`, the 加成 rebuild over `demo@09b8d66` (plan ui-addon-refurbish, signed, unpushed; `origin/demo` holds `09b8d66`). local `develop` = `25a9aec`, two commits over `origin/develop` = `298d56c`; local
   `demo` = `09b8d66`, one over `develop` — its own branch from now on, paired with the kernel's
   `demo` (plan ui-api-upstream, landed 2026-11-19 on the owner's word, unpushed, unsigned;
   `1f70b6f` is history, ui-deployment). Over `6503895` `298d56c` holds the merge `f04d281` of `debug-cicd@9f38f76` (registry-free CI `c67be4b`, smoke

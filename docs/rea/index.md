@@ -63,4 +63,4 @@ stands, a kernel-vs-snapshot two-flavour build is abandoned (plan ui-api-upstrea
 - [add-on-api-contract](plans/add-on-api-contract.md) — draft: the wire shapes of add-on-api's three endpoints, each request and response schema with a full example; the ui's `types.ts` and mock
 - [ui-api-upstream](plans/ui-api-upstream.md) — the image's `/api` upstream as a run-time value;
   `develop` and `demo` both deploy to `:8081`, each to its kernel (draft)
-- [ui-addon-refurbish](plans/ui-addon-refurbish.md) — draft: the 加成 page rebuilt to the design document, uncommitted on `feature-addOn-refurbish` 
+- [ui-addon-refurbish](plans/ui-addon-refurbish.md) — draft: the 加成 page rebuilt to the design document, `REA_UI@8ae17c1` on `feature-addOn-refurbish` 
