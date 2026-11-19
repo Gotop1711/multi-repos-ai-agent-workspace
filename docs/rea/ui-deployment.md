@@ -25,8 +25,8 @@ AI agents in infrastructure delivery with no fact about this repository, and are
   nginx image's envsubst, with `API_UPSTREAM` (`ENV` default `http://nhi-claimvalidator:8080`,
   `Dockerfile:10-14`); the `/api/` location is `set $backend_upstream ${API_UPSTREAM}; proxy_pass
   $backend_upstream$request_uri;`, so a value with a path prefix (`…:8080/demo`) works — verified
-  against fake backends that day. `.env.development:5` → `…:8080/dev` on `develop`, `…:8080/demo`
-  on `demo` (`demo@09b8d66`, its first own commit); `.gitignore` ignores `.env*.local`. Everything
+  against fake backends that day. `.env.development:5` → `…:8080/demo` (`09b8d66`, now on
+  `develop`); `.gitignore` ignores `.env*.local`. Everything
   below describes the file at `298d56c`, unchanged in substance.
 
 ## nginx routing (`frontend.conf`)
@@ -100,9 +100,9 @@ notify (`.gitlab-ci.yml:7-12`).
   pushed `develop@298d56c` (2026-11-18) without the 2026-11-17 revert `6f42060`, and `:8081`
   serves that PayItem build — app-env production, `/api/v1/RuleSchema` 200, `/api/v1/PayItem?$top=1`
   404, `POST /api/v1/Payment/Item/Get` 404 (read-only probes): 支付標準 fails on the dev host, and
-  stays so while `:8081` carries a `develop` push — the owner abandoned a two-flavour (kernel vs
-  snapshot) build on 2026-11-19 and, that afternoon, chose two diverging branches deploying to one
-  site (plan ui-api-upstream). The kernel's `:8080` stopped being its own port
+  stays so until `develop@e64940f` is pushed — the owner abandoned a two-flavour (kernel vs
+  snapshot) build on 2026-11-19, chose two diverging branches that afternoon and one branch again
+  that evening, `:8081` proxying to the `demo` kernel (plan ui-api-upstream). The kernel's `:8080` stopped being its own port
   (`REA_kernel@880ea6f .gitlab-ci.yml:117`, 2026-11-19; the gateway below took it); the ui reaches
   `nhi-claimvalidator:8080` by name on the network. The intranet demo
   site, the project's main host, runs the hand-built ui image with the kernel's `demo` (› NHIA VM
@@ -122,14 +122,14 @@ notify (`.gitlab-ci.yml:7-12`).
   `.env.development` — `.env.development` is read under `serve` only, `frontend.conf:12` names the
   `develop` container, `deploy` passes no variable (`.gitlab-ci.yml:111`) — hence plan
   ui-api-upstream: `API_UPSTREAM` rendered at container start, defaulting to the VM's name.
-- **Local `develop@25a9aec` (2026-11-19, unpushed; plan ui-api-upstream):** every branch rule admits
-  `demo` beside `develop`; `IMAGE_TAG` is `$CI_COMMIT_BRANCH`; `deploy` sets `API_UPSTREAM` by
-  `rules:variables` (`develop` → `http://nhi-claimvalidator:8080`, `demo` →
-  `http://nhi-claimvalidator-demo:8080`) and passes it with `-e`; one container on `$APP_HOST_PORT`,
-  the last push wins; `notify` names the branch; `unit-test` runs for MRs into either;
-  `check-branch-name` gives `demo` the kernel's rule. The header states the shape: `develop` and
-  `demo` each paired with the kernel branch of its name, own settings and implementation, one site.
-  `rules:variables` needs GitLab ≥ 13.7 — unverified.
+- **Local `develop@e64940f` (2026-11-19 evening, unpushed; plan ui-api-upstream, amended):** the CI
+  file is `298d56c`'s shape again — `DEV_IMAGE_TAG: dev`, `develop` alone triggers build, deploy,
+  smoke and notify — plus `API_UPSTREAM: http://nhi-claimvalidator-demo:8080` under `variables:`,
+  passed by `deploy` with `-e`: the `demo` kernel's container on the same network
+  (`REA_kernel@623250f .gitlab-ci.yml:13,15,136`; name read from CI, not from `docker ps` — the
+  smoke probe confirms it). The afternoon's two-branch pipeline (`25a9aec`: `rules:variables` per
+  branch, `IMAGE_TAG: $CI_COMMIT_BRANCH`, `demo` admitted everywhere) is history; `origin/demo@09b8d66`
+  carries it and stays, nothing deploys from it (owner).
 - CI/CD variables, set in GitLab and not in the repository: `APP_HOST_PORT` (e.g. 8081), `APP_URL`
   (e.g. the host in rea-ui › Deployment), `GITLAB_TOKEN` (a project access token, scope `api`, role
   Reporter, masked). Their environment scope must stay All, since `smoke-test` and `notify` declare no
@@ -218,6 +218,6 @@ verified 2026-11-16 and done), so
 `feature-nhi-deployment` (last `99a7829`, 2026-10-28, one commit over `4ae7291`) and its `_bak`
 copies were deleted; no rebase step remains. The archive carries the PayItem swap, so the kernel on
 the VM must serve `GET /api/v1/PayItem` (payitem-api › Where it is served) or the 支付標準 views
-answer empty. The archive is built by hand as above — from `demo`, the branch paired with the
-kernel's `demo` the VM runs, once plan ui-api-upstream lands (the default `API_UPSTREAM` is the VM's
-container name); a kernel-vs-snapshot two-flavour build was abandoned on 2026-11-19.
+answer empty. The archive is built by hand as above from `develop`, which follows the kernel's `demo`
+the VM runs (owner, 2026-11-19 evening); the image's default `API_UPSTREAM` is the VM's container
+name, so compose passes nothing; a kernel-vs-snapshot two-flavour build was abandoned on 2026-11-19.

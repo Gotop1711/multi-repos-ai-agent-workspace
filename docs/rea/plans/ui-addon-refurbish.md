@@ -4,6 +4,7 @@ Writes: REA_UI (feature-addOn-refurbish)
 Status: shipped
 Signed: gotop1711 — 2026-11-19
 Shipped: 2026-11-19 — REA_UI@8ae17c1 (feature-addOn-refurbish) — local, the owner pushes
+Amended: 2026-11-19 — rebased onto develop@e64940f on the owner's word (`git rebase develop`); REA_UI@450dafe replaces 8ae17c1, tree against develop unchanged
 
 ## Goal
 The owner's design document (加成設定 Add-On Board 設計規格, 2026-11-18) and its single-file HTML
@@ -15,10 +16,11 @@ ships, the 加成 tab is three resizable panes — 醫令查詢 → 加成設定
 page enumerates the possible case conditions and shows the highest with its range. Persistence goes
 through `/api/v1/AddOnConfig` (`GET ?OrderCode`, `PUT /:id` with 409 / 422, `POST /:id/copy`), served
 by the Vite mock until a backend exists. Owner's words in session (2026-11-19): delete and reimplement
-where the old design differs; land on a new branch `feature-addOn-refurbish` off `demo`; keep it simple.
+where the old design differs; land on a new branch `feature-addOn-refurbish` off `develop`; keep it simple.
 
 ## Writes
-`REA_UI`, branch `feature-addOn-refurbish` (from `demo@09b8d66`). Nothing else.
+`REA_UI`, branch `feature-addOn-refurbish` (from `develop@e64940f` since the 2026-11-19 rebase; first
+from `demo@09b8d66`, the same tree one commit earlier). Nothing else.
 
 ## Steps
 1. Domain (`src/utils/addOn/`): `dictionary.js` (dimensions, option lists, 13 其他條件 fields),
