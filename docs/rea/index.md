@@ -6,11 +6,13 @@ REA (三代健保 rule engine): a schema-driven rule editor (`REA_UI`) renders r
 is the project's main host: the kernel's `demo` branch (`GET /api/v1/PayItem`, the translators landed
 2026-10-27 … 11-13) and the hand-built ui image (the PayItem reading, verified there 2026-11-13);
 it does not call the Payment snapshot. `210.59.250.145` is the only host outside
-the intranet: the kernel's `develop` (no PayItem, no new translators; `:8080` no longer published,
-rea-kernel › Pipeline) and, on `:8081`, the ui pipeline's build of `develop@298d56c` (pushed
-2026-11-18), whose 支付標準 calls 404 there. The 2026-11-17 branch split did not land — its revert
-stayed on a side branch — and on 2026-11-19 the owner abandoned both it and a two-flavour build: the
-ui stays one build, the PayItem reading (ui-deployment › The pipeline).
+the intranet: since 2026-11-19 its `:8080` is an nginx gateway serving both kernels, `/dev/api/…`
+from `develop` (no PayItem) and `/demo/api/…` from `demo` (PayItem answers 500 there; rea-kernel ›
+Pipeline); `:8081` is the ui pipeline's build of `develop@298d56c`, still proxying by container name
+to the `develop` kernel, so its 支付標準 calls 404. Ruling (owner, 2026-11-19 afternoon): the ui mirrors the kernel —
+`develop` and `demo` are two diverging branches, each paired with the kernel branch of its name, both
+deploying to the one site `:8081` with the `/api` upstream picked per branch; the PayItem reading
+stands, a kernel-vs-snapshot two-flavour build is abandoned (plan ui-api-upstream, landed locally).
 
 ## Modules
 - [rule-editor](rule-editor.md) — how a served schema becomes a form (the UI map, sub-group overrides) which stored `RuleSet` fields it reads, and how the form becomes the saved `Main`
@@ -60,3 +62,5 @@ ui stays one build, the PayItem reading (ui-deployment › The pipeline).
 - [ui-validation-result-fee-ym](plans/ui-validation-result-fee-ym.md) — shipped `3cb65b7`
 - [add-on-api](plans/add-on-api.md) — draft: the REST API that replaces the add-on `localStorage` store — `AddOnConfiguration` + `AddOnDefinition` in the kernel, `GET`/`PUT`/`GET`; a kernel request plus the ui swap
 - [add-on-api-contract](plans/add-on-api-contract.md) — draft: the wire shapes of add-on-api's three endpoints, each request and response schema with a full example; the ui's `types.ts` and mock
+- [ui-api-upstream](plans/ui-api-upstream.md) — the image's `/api` upstream as a run-time value;
+  `develop` and `demo` both deploy to `:8081`, each to its kernel (draft)

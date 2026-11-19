@@ -138,7 +138,10 @@ and `docs/agents/notion-sync.md` that its documentation items name (L255): of th
   `demo` branch with the ui built from `develop`, no longer calling the Payment snapshot; the ui's
   PayItem reading was verified there on 2026-11-13 (plan ui-payitem-api, done).
 - **Not the dev host.** `http://210.59.250.145:8080/api/v1/PayItem?$top=1` → `404` (probed
-  read-only on 2026-11-04 and again on 2026-11-16, `develop@352088c`) and its swagger lists Options,
+  read-only on 2026-11-04 and 2026-11-16, `develop@352088c`; on 2026-11-19 `:8080` is a gateway:
+  `/dev/api/v1/PayItem?$top=1` 404, `/demo/api/v1/PayItem?$top=1` **500** `application/problem+json`
+  系統處理失敗 — the `demo` build has the action, its Oracle read fails on that host, inferred;
+  rea-kernel › Pipeline) and the `develop` swagger lists Options,
   RuleSchema, RuleSet, ValidationJob only: that host is deployed from `develop` — `deploy` runs for
   `$CI_COMMIT_BRANCH == "develop"` only (`.gitlab-ci.yml:119-136`), `build-demo` only builds
   (`:106-117`), and since `03eb6da` (MR !52) the registry login, push and pull are commented out, the
