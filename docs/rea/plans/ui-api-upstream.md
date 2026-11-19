@@ -1,7 +1,9 @@
 # rea — ui-api-upstream: one image, its `/api` upstream a run-time value; `develop` and `demo` both deploy to `:8081`, each to its own kernel
 
 Writes: REA_UI (develop), REA_UI (demo)
-Status: draft
+Status: shipped
+Signed: gotop1711 — 2026-11-19
+Shipped: 2026-11-19 — REA_UI@4ab29b0, REA_UI@25a9aec (develop), REA_UI@09b8d66 (demo) — local, the owner pushes
 
 ## Goal
 The dev host serves both kernels behind one nginx on `210.59.250.145:8080` — `/dev/api/…` from the
