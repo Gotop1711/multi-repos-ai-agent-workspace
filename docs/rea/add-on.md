@@ -1,81 +1,75 @@
 # rea / add-on
 
-The 加成 (add-on) tab: for one order code and rule version, a board of surcharge items grouped by a
-fixed taxonomy, each with rates and an optional 檢核範圍, combined by operation groups (互斥 / 取最大值 /
-取最小值) and an expression into one total. It is the one `REA_UI` feature with no backend — everything
-persists in the browser's `localStorage`. Cited at `REA_UI@4ae7291` (`develop`, 2026-10-28), paths
-under `src/`; `REA_kernel@e1a33b9` has no add-on type, route or collection (`grep -ri addon src` is
-empty). The API that is to replace the local store is plan add-on-api.
+The 加成 (add-on) tab: for one order code, a rule set of surcharge sub-items — each one set of 適用條件
+plus one 成數 — combined by groups into one total, persisted through `/api/v1/AddOnConfig`. Rebuilt
+2026-11-19 to the owner's design document (plan ui-addon-refurbish); cited at `REA_UI@09b8d66` plus
+the uncommitted working tree of `feature-addOn-refurbish` (paths under `src/`). No kernel endpoint
+exists yet (`REA_kernel@880ea6f`, `grep -ri addon` empty): outside `VITE_USE_MOCK=true` every call
+404s and the page shows an empty rule set per code.
 
-## Where it lives
-- Views: `views/AddOn.vue` — the tab: order-code search (rows from the kernel's `GET /api/v1/PayItem`
-  through `usePayItemSearch`, rule dates folded in from `RuleSet`, since `REA_UI@6503895`), the
-  selected Payment row, and the board's context `{ orderCode: itemCode, ruleStartDate }` taken from
-  that row (`:348-356`);
-  `views/addOn/AddOnBoard.vue` (3,477 lines) — the board, the item editor's host, load / save /
-  cancel / clear (`:2244-2345`); beside it `AddOnCategoryTree`, `AddOnItemInlineEditor`,
-  `AddOnItemRateControl`, `AddOnOperationGroupCard`, `AddOnSummaryPanel`.
-- Domain, pure and unit-tested (`tests/unit/utils/addOn/`, eight files): `utils/addOn/catalog.js`
-  (taxonomy, name templates), `configuration.js` (the document, its validation, the summary),
-  `code.js`, `name.js`, `pct.js`, `expression.js`, `condition.js`, `database.js` (the store's
-  transitions), `migrations.js`, `errors.js`, `id.js`.
-- Persistence port: `repositories/addOnRepository.js` — `load(context)`, `checkName(subcategoryId,
-  displayName)`, `save(configuration, expectedRevision)`, `resetForDevelopment()`,
-  `subscribe(listener)` (`:84-111`; singleton `:183`). Its one adapter,
-  `addOnLocalStorageAdapter.js`, reads and writes the key `rea:addOn:v2` (`:7`); `rea:addOn:v1` is
-  refused as legacy (`:8`, `addOnRepository.js:37-46`). The board calls the port only
-  (`AddOnBoard.vue:1242`, `:2258`, `:2312`, `:2399`) and already awaits it through
-  `Promise.resolve`, so an asynchronous adapter needs no view change. Split out at `c611134`
-  (2026-08-18 「separate persistence boundaries」).
+## The page
+Three resizable panes (`views/addOn/AddOnBoard.vue`, `el-splitter`, Element Plus 2.11.2):
+- **醫令查詢** (`AddOnQueryPanel.vue`): keyword → `usePayItemSearch({ pageSize: 9 })`; each page then
+  asks `getAddOnConfigs` for 「已設定 N 項」; a row click loads the code (dirty guard first).
+- **加成設定** (`AddOnSummary.vue`, `AddOnItemList.vue`): 加成合計 = the highest of the enumerated case
+  conditions with 「最高」 and the range, 巡迴 / 上限 inputs, 組成 (each group's value + ungrouped
+  items), 依案件條件 (one chip per distinct total); below, group bands (計算方式, 條件擇一, 上限,
+  設定 / 解散) and sub-item cards (code, name, rate or `60.0%／20.0%`, condition chips, a
+  「設為只取最高」 hint for two items with identical conditions).
+- **子項目設定** (`AddOnItemEditor.vue`): 名稱 (auto-named from the conditions until edited) →
+  適用條件 (`AddOnScopeEditor.vue`, one card per used dimension, `AddOnConditionCard.vue` per 其他條件,
+  one 「新增條件」 select) → 成數 (a number, or the read-only tier table when a tier axis exists).
+  `AddOnTierEditor.vue` edits age tiers or the 日 / 費用 value→rate map. Tier ids are never shown.
+- Dialogs: `AddOnCalcDialog` (group: name, op, cap, members), `AddOnCopyDialog` (clone / attach,
+  覆蓋 / 併入 / 略過, suffix names; disabled until the rule set is saved), `AddOnJsonDialog`.
+- `views/AddOn.vue` is the tab shell: top bar (診療項目, 規則生效, 已儲存 / 尚未儲存, 共用 N 個醫令,
+  取消 / 清空 / 複製… / JSON / 儲存), creates the editor (`provide`), emits `dirty-change`, exposes
+  `discardBoardChanges` — the contract `DefaultLayout.vue:8,36-41` relies on, unchanged.
 
-## The stored document
-One JSON document for the whole browser (`database.js:48-55`): `schemaVersion` 2, `catalogVersion`
-(`'2.3.0'`, `catalog.js:80`), one global `revision`, a dead `nextCodeSequence` (`:211-215`),
-`nameRegistry[]`, and `configurations{}` keyed `<orderCode>::<ruleStartDate>`, URL-encoded
-(`:69-74`). Five migrations run on every read (`migrations.js:273-279`).
-- **A configuration** (`configuration.js:16`, `:55-70`; its own `schemaVersion` 5): `orderCode`,
-  `ruleStartDate` (may be empty — only `orderCode` is required, `database.js:57-67`), `revision`,
-  `totalSetting { source: allAddOns | medicalUnderserviceTour, medicalUnderserviceTourPercent }`,
-  `selections[]`, `operationNodes[]`, `operationExpression[]`.
-- **A selection** (one add-on item): `id` (uuid), `definitionId`, `code`, `subcategoryId`,
-  `nameSpec` — `{ mode: 'custom', text }` or `{ mode: 'composed', catalogVersion, templateId,
-  slotValues }` rendered by `name.js:128-217` — `displayName` (the rendered snapshot; a mismatch is
-  an error, `configuration.js:220`), `rates[] { id, label, percent }` with `selectedRateId` (0–100,
-  three decimals, `pct.js`), `condition` (`null`, or `{ scopeMode: include | exclude, scopeCondition
-  }` — the rule editor's 檢核範圍 output, stored opaque, `condition.js:5`, `:20-52`), `sortOrder`
-  (unique per subcategory).
-- **Operations**: `operationNodes[]` of `{ type: 'item', selectionId }` or `{ type: 'group', id,
-  name, operator: exclusive | max | min, memberSelectionIds[≥ 2], countedSelectionId }` (the last
-  for `exclusive` only); every selection appears exactly once (`configuration.js:580`).
-  `operationExpression[]` is a token list — `groupRef`, `itemRef`, `operator` (`and` | `or`),
-  `parens` — evaluated by `expression.js:385-472`; empty means "sum everything"
-  (`AddOnBoard.vue:2233-2241`).
-- **The taxonomy** (`catalog.js:13-65`), a compiled-in constant: five categories — 院所 `facility`, 人員
-  `personnel`, 案件 `case`, 年齡 `age`, 時間 `time` — and twenty subcategories; the name templates
-  (`:84-342`) are an allow-list of composable names per subcategory.
+## State and domain
+- `stores/addOn.js`: `order` (the PayItem row), `ruleSet`, the saved snapshot (`dirty` is a JSON
+  compare), `summary` (`summarizeRuleSet`), and the mutations — `upsertItem` assigns the code
+  (`nextCode`: category letter + three digits) and `sortOrder`; `saveGroup` / `dissolveGroup` /
+  `mergeAsMax`; `save` validates first, then `PUT`; 409 is returned as `{ conflict }` and the top bar
+  offers a reload. `composables/useAddOnEditor.js` holds the draft (`reactive`), auto-naming,
+  dimension / condition / tier edits, `apply` (name required, unique per code) and `confirmDiscard`.
+- `utils/addOn/` is pure and shared with the mock: `dictionary.js` (CATEGORIES A–E, DAY / VISIT /
+  FEE (= `PayItem.CureFeeType`) / SPECIALTY options, `DIMENSIONS`, the 13 `ADVANCED_FIELDS` with their
+  option lists), `ruleSet.js` (factories, `CODE_PATTERN /^[A-E]\d{3}$/`, `clampPercent` 0–999 one
+  decimal, `tierAxisOf`, `cloneRuleSetFor`), `tiers.js` (months, `ageTierText`, `ageTierIssues`
+  overlap / gap), `scopeText.js` (`scopeChips`, `conditionSentence`, `autoName`), `validate.js`
+  (`TIER_OVERLAP` error, `TIER_GAP` warning, `TIER_AXIS_CONFLICT`, `RATE_RANGE`, `RATE_PRECISION`,
+  `CODE_FORMAT`, `CODE_CONFLICT`, `GROUP_OP_INVALID`, `GROUP_NOT_FOUND`, `NAME_REQUIRED`).
+- **The 計算模型** (`evaluate.js`, the design's §5): every set dimension must match (empty = any;
+  regions match `region` or `hospitalId`); a tiered item takes the first matching tier or does not
+  apply; group members combine by `op` then `cap` (999 = none); ungrouped items add; `addOnTotal` =
+  Σ groups; `final` = min(total + tour, capAfter > 0 ? capAfter : ∞). `summarizeRuleSet` enumerates
+  one sample per set value plus 「none of them」 per field (≤ 360 combos) and reports max / min /
+  outcomes / per-group maxima. Verified cases: 83037C 90 / 50 / 30, 81017C 30, 02013B 210, P8447C
+  30 / 20 / 0, 92207B 30 → 20, 00218B 15 + 5 (`tests/unit/utils/addOn/evaluate.test.js`).
 
-## Rules the browser enforces today
-Business rules a server must own once the data is shared (伍 七: back-end validation mirrors the front
-end's, nhia-regulation).
-- **The name registry is global**, across order codes: a normalised name (NFKC, trimmed, spaces
-  collapsed, lower-cased; `name.js:19-29`) maps to one definition `{ id, code, subcategoryId,
-  displayName, normalizedName }`. The same name in the same subcategory reuses the definition and
-  its code; in another subcategory it is refused, `ADDON_NAME_CATEGORY_CONFLICT`
-  (`database.js:263-306`, `:332-347`). Definitions are never deleted and codes never recycled
-  (`tests/unit/repositories/addOnRepository.test.js:337`).
-- **Codes** are `<category ordinal><two-digit sequence>` — 1xx 院所, 2xx 人員, 3xx 案件, 4xx 年齡, 5xx 時間 —
-  99 per category, the lowest free one (`code.js:3-12`, `database.js:197-215`); the registry is
-  therefore bounded at 495 rows.
-- **Concurrency**: the root `revision` is one optimistic token for every context; any save bumps it,
-  and a save with a stale value fails `ADDON_REVISION_CONFLICT` (`database.js:232-239`, `:309-320`,
-  `:358`); the `storage` event marks other tabs stale (`AddOnBoard.vue:2382-2399`).
-- **Validation** runs before every save and yields `{ code, path, message, details }` rows with
-  `ADDON_*` codes (`configuration.js:468-600`, `errors.js`).
-- **Assignment on save**: `definitionId` and `code` are filled by the store, never by the editor
-  (`database.js:333-356`).
+## The document (= the API payload, camelCase)
+`{ id, orderCode, orderCodes[], effectiveFrom, effectiveEnd, revision, totalSetting { tourPercent,
+capAfterPercent }, groups[{ id, name, op: max|min|sum, cap }], items[] }`; an item is `{ id, code,
+category, name, groupId|null, sortOrder, percent, tierAxis: age|day|fee|null, scope { day[], time
+{ from, to, crossDay }|null, regions[], visit[], fee[], spec[], adv[] }, dayTiers?, feeTiers? }`
+(`api/modules/addOn/types.ts`). `dayTiers` / `feeTiers` are `{ value: percent }` maps — values not
+listed do not apply; an age condition in `adv` carries `tiers[{ tierId, opMin, min, opMax, max,
+unit, percent }]`. The AddOn paths are deliberately outside `interceptors.js`'s PascalCase list, so
+the body is sent as is; the response camelize pass is the identity on these keys.
 
-## What is not there
-No endpoint, no kernel type, no translator, no evaluation of add-ons against claims. 「複製自其他診療項目」 and
-「複製本設定至其他診療項目」 are stubs (`AddOn.vue:420-425`). The save toast says where the data went:
-「加成設定已儲存於此瀏覽器」 (`AddOnBoard.vue:2319`). The condition dictionary for a selection's 檢核範圍 is
-`RuleSchema`'s, through the rule-editor store (`:2402`; rule-editor › the add-on board).
+## API and mock
+`GET /api/v1/AddOnConfig?OrderCode=` (404 → `getAddOnConfig` returns `data: null`), `PUT
+/api/v1/AddOnConfig/:id` (id = the stored id or, for a new set, the order code; stale `revision` →
+409, `validateRuleSet` failure → 422 with `errors`; success bumps `revision`), `POST
+/api/v1/AddOnConfig/:id/copy` `{ targetOrderCodes, mode: clone|attach, options { handling,
+suffixNames } }` → `{ copied, skipped }`; the mock also answers `POST /api/v1/AddOnValidate` and
+`/api/v1/AddOnEvaluate` `{ orderCode, case }` (`mock/addOnApi.js`, `createAddOnApi`, in-memory,
+seeded by `mock/addOnData.js` — ten demo order codes whose PayItem rows join the PayItem mock query,
+`mock/index.js`). The seeds' rates are illustrative, marked 示範值 in their notes.
+
+## Known limits
+`getAddOnConfigs` issues one GET per listed code (9 per query page, 10 per copy page) — a batch
+route is a backend decision. The 其他條件 option lists are compiled-in copies, not the kernel's
+`options` endpoints. The old plans add-on-api and add-on-api-contract describe the retired
+`localStorage` document and await the owner's ruling.

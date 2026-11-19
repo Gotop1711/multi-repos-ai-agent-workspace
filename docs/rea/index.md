@@ -3,9 +3,8 @@
 REA (三代健保 rule engine): a schema-driven rule editor (`REA_UI`) renders rule dialogs from the kernel's `GET /api/v1/RuleSchema` (`REA_kernel`, .NET, a static versioned registry of rule codes) and saves `RuleNode`s back; the retired prototype UI (`REA_PROTO`) is the reference the project manager wants the editor to match, code by code — its forms, that is: where the two define the same thing differently the kernel's meaning is primary (terms). Fleet: `catalog/repos.yaml`; cite with `./workspace.sh cite`.
 
 **Where it runs (owner, 2026-11-16; probed again 2026-11-19).** The customer's intranet demo site
-is the project's main host: the kernel's `demo` branch (`GET /api/v1/PayItem`, the translators landed
-2026-10-27 … 11-13) and the hand-built ui image (the PayItem reading, verified there 2026-11-13);
-it does not call the Payment snapshot. `210.59.250.145` is the only host outside
+is the project's main host: the kernel's `demo` branch (`GET /api/v1/PayItem`) and the hand-built
+ui image (the PayItem reading); it does not call the Payment snapshot. `210.59.250.145` is the only host outside
 the intranet: since 2026-11-19 its `:8080` is an nginx gateway serving both kernels, `/dev/api/…`
 from `develop` (no PayItem) and `/demo/api/…` from `demo` (PayItem answers 500 there; rea-kernel ›
 Pipeline); `:8081` is the ui pipeline's build of `develop@298d56c`, still proxying by container name
@@ -31,7 +30,7 @@ stands, a kernel-vs-snapshot two-flavour build is abandoned (plan ui-api-upstrea
 - [validation-job-api](validation-job-api.md) — the kernel's `POST`/`GET /api/v1/ValidationJob`: the `ClaimBatchKey` body, the `[{ id }]` answer, OData as the only read, no result endpoint yet 
 - [validation-result](validation-result.md) — the 檢核結果 tab: what it shows of a kernel `ClaimResult`, that it runs on four demo rows, and what no endpoint serves yet
 - [translator](translator.md) — the kernel's translator: which codes (201, 203, 204, 301) and conditions (twelve of thirteen) translate, what the ETL needs filled, what an untranslated row does
-- [add-on](add-on.md) — the 加成 board as it is: views, pure domain, the repository port and its `localStorage` adapter, the stored document, the rules the browser enforces (global name registry, codes, revision), what has no backend
+- [add-on](add-on.md) — the 加成 tab rebuilt 2026-11-19: three panes, conditions + tiers, groups, `AddOnConfig` API (mock only)
 - [payitem-api](payitem-api.md) — the kernel's `GET /api/v1/PayItem` (`demo`, 2026-11-04): a bare array of `PayItem`, 50 by default, `$top` ≤ 200, no `$count`, no rule dates; key by key against the old `Detail/Get` row and the kernel team's spec; served on the intranet demo site only
 
 ## Repositories
@@ -64,3 +63,4 @@ stands, a kernel-vs-snapshot two-flavour build is abandoned (plan ui-api-upstrea
 - [add-on-api-contract](plans/add-on-api-contract.md) — draft: the wire shapes of add-on-api's three endpoints, each request and response schema with a full example; the ui's `types.ts` and mock
 - [ui-api-upstream](plans/ui-api-upstream.md) — the image's `/api` upstream as a run-time value;
   `develop` and `demo` both deploy to `:8081`, each to its kernel (draft)
+- [ui-addon-refurbish](plans/ui-addon-refurbish.md) — draft: the 加成 page rebuilt to the design document, uncommitted on `feature-addOn-refurbish` 
