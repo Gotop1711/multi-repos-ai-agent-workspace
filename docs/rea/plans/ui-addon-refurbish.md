@@ -5,6 +5,7 @@ Status: shipped
 Signed: gotop1711 — 2026-11-19
 Shipped: 2026-11-19 — REA_UI@8ae17c1 (feature-addOn-refurbish) — local, the owner pushes
 Amended: 2026-11-19 — rebased onto develop@e64940f on the owner's word (`git rebase develop`); REA_UI@450dafe replaces 8ae17c1, tree against develop unchanged
+Amended: 2026-11-19 — rebased onto develop@b7a9839 (the Payment-snapshot revert) on the owner's word; REA_UI@be853ff replaces 450dafe; 醫令查詢 and 複製 read `getOrderCodeList` through the new `useOrderCodeSearch` since `usePayItemSearch` is gone; demo PayItem rows dropped
 
 ## Goal
 The owner's design document (加成設定 Add-On Board 設計規格, 2026-11-18) and its single-file HTML
@@ -19,8 +20,8 @@ by the Vite mock until a backend exists. Owner's words in session (2026-11-19): 
 where the old design differs; land on a new branch `feature-addOn-refurbish` off `develop`; keep it simple.
 
 ## Writes
-`REA_UI`, branch `feature-addOn-refurbish` (from `develop@e64940f` since the 2026-11-19 rebase; first
-from `demo@09b8d66`, the same tree one commit earlier). Nothing else.
+`REA_UI`, branch `feature-addOn-refurbish` (from `develop@b7a9839` since the second 2026-11-19
+rebase; before that `develop@e64940f`, first `demo@09b8d66`). Nothing else.
 
 ## Steps
 1. Domain (`src/utils/addOn/`): `dictionary.js` (dimensions, option lists, 13 其他條件 fields),
@@ -38,16 +39,20 @@ from `demo@09b8d66`, the same tree one commit earlier). Nothing else.
    `views/addOn/` — `AddOnBoard` (`el-splitter`), `AddOnQueryPanel`, `AddOnSummary`, `AddOnItemList`,
    `AddOnItemEditor`, `AddOnScopeEditor`, `AddOnConditionCard`, `AddOnTierEditor`, `AddOnCalcDialog`,
    `AddOnCopyDialog`, `AddOnJsonDialog`, `addOnTheme.scss`.
-5. Mock: `mock/addOnData.js` (ten demo order codes, their PayItem rows and rule sets),
-   `mock/addOnApi.js` (`createAddOnApi().handle` — AddOnConfig GET / PUT / copy / validate,
-   AddOnValidate, AddOnEvaluate), wired in `mock/index.js`; demo rows join the PayItem query.
+5. Mock: `mock/addOnData.js` (rule sets for ten demo order codes), `mock/addOnApi.js`
+   (`createAddOnApi().handle` — AddOnConfig GET / PUT / copy / validate, AddOnValidate,
+   AddOnEvaluate), wired in `mock/index.js`; 醫令查詢 itself goes to the Payment snapshot
+   (`composables/useOrderCodeSearch.js` → `getOrderCodeList`, keyword + `totalPages`).
 6. Removed: the old `utils/addOn/*` (catalog … pct), `repositories/addOn*`, the old `views/addOn/*`,
    and their tests. Tests added: `tests/unit/utils/addOn/evaluate.test.js` (the design's §5 cases),
    `tests/unit/stores/addOn.test.js`, `tests/unit/mock/addOnApi.test.js`,
    `tests/unit/views/addOn/AddOn.test.js` (whole page mounted on the seed).
 7. Landed 2026-11-19 as `REA_UI@8ae17c1` on `feature-addOn-refurbish` (committed after the owner
    signed; unpushed): `npx vitest run` 955 passed, `npm run lint` 0 errors, `npm run build` OK,
-   mock endpoints probed through `vite` on `:5199`.
+   mock endpoints probed through `vite` on `:5199`. Rebased twice the same day, the last onto
+   `develop@b7a9839` with the PayItem → Payment-API port folded in: `REA_UI@be853ff`, vitest 938
+   passed (develop dropped the PayItem tests), lint 0 errors, build OK; the snapshot answers
+   `Detail/Get` keyword 83037C with one row.
 
 ## Done when
 - The owner runs `VITE_USE_MOCK=true npm run dev`, searches 83037C and

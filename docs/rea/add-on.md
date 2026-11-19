@@ -2,15 +2,16 @@
 
 The 加成 (add-on) tab: for one order code, a rule set of surcharge sub-items — each one set of 適用條件
 plus one 成數 — combined by groups into one total, persisted through `/api/v1/AddOnConfig`. Rebuilt
-2026-11-19 to the owner's design document (plan ui-addon-refurbish); cited at `REA_UI@8ae17c1`
-(`feature-addOn-refurbish`, unpushed; paths under `src/`). No kernel endpoint
+2026-11-19 to the owner's design document (plan ui-addon-refurbish); cited at `REA_UI@be853ff`
+(`feature-addOn-refurbish` over `develop@b7a9839`, unpushed; paths under `src/`). No kernel endpoint
 exists yet (`REA_kernel@880ea6f`, `grep -ri addon` empty): outside `VITE_USE_MOCK=true` every call
 404s and the page shows an empty rule set per code.
 
 ## The page
 Three resizable panes (`views/addOn/AddOnBoard.vue`, `el-splitter`, Element Plus 2.11.2):
-- **醫令查詢** (`AddOnQueryPanel.vue`): keyword → `usePayItemSearch({ pageSize: 9 })`; each page then
-  asks `getAddOnConfigs` for 「已設定 N 項」; a row click loads the code (dirty guard first).
+- **醫令查詢** (`AddOnQueryPanel.vue`): keyword → `useOrderCodeSearch({ pageSize: 9 })`
+  (`composables/useOrderCodeSearch.js`: `getOrderCodeList` keyword, `totalPages` as the page count;
+  the snapshot's `POST /api/v1/Payment/Detail/Get`, rea-ui › Deployment); each page then asks `getAddOnConfigs` for 「已設定 N 項」; a row click loads the code (dirty guard first).
 - **加成設定** (`AddOnSummary.vue`, `AddOnItemList.vue`): 加成合計 = the highest of the enumerated case
   conditions with 「最高」 and the range, 巡迴 / 上限 inputs, 組成 (each group's value + ungrouped
   items), 依案件條件 (one chip per distinct total); below, group bands (計算方式, 條件擇一, 上限,
@@ -27,7 +28,7 @@ Three resizable panes (`views/addOn/AddOnBoard.vue`, `el-splitter`, Element Plus
   `discardBoardChanges` — the contract `DefaultLayout.vue:8,36-41` relies on, unchanged.
 
 ## State and domain
-- `stores/addOn.js`: `order` (the PayItem row), `ruleSet`, the saved snapshot (`dirty` is a JSON
+- `stores/addOn.js`: `order` (the `OrderCodeListItem` row), `ruleSet`, the saved snapshot (`dirty` is a JSON
   compare), `summary` (`summarizeRuleSet`), and the mutations — `upsertItem` assigns the code
   (`nextCode`: category letter + three digits) and `sortOrder`; `saveGroup` / `dissolveGroup` /
   `mergeAsMax`; `save` validates first, then `PUT`; 409 is returned as `{ conflict }` and the top bar
@@ -65,8 +66,10 @@ the body is sent as is; the response camelize pass is the identity on these keys
 /api/v1/AddOnConfig/:id/copy` `{ targetOrderCodes, mode: clone|attach, options { handling,
 suffixNames } }` → `{ copied, skipped }`; the mock also answers `POST /api/v1/AddOnValidate` and
 `/api/v1/AddOnEvaluate` `{ orderCode, case }` (`mock/addOnApi.js`, `createAddOnApi`, in-memory,
-seeded by `mock/addOnData.js` — ten demo order codes whose PayItem rows join the PayItem mock query,
-`mock/index.js`). The seeds' rates are illustrative, marked 示範值 in their notes.
+seeded by `mock/addOnData.js` — rule sets for ten real order codes, `mock/index.js`). The seeds'
+rates are illustrative, marked 示範值 in their notes. The mock does not serve 醫令查詢: under
+`VITE_USE_MOCK=true` too, `/api/v1/Payment/` goes through the vite proxy to the snapshot, which has
+the seed codes (83037C checked 2026-11-19).
 
 ## Known limits
 `getAddOnConfigs` issues one GET per listed code (9 per query page, 10 per copy page) — a batch
