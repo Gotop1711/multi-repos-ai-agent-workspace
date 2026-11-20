@@ -62,4 +62,3 @@ Ruling (owner, 2026-11-19): the ui follows the kernel's `demo` only — one bran
 - [ui-validation-result-fee-ym](plans/ui-validation-result-fee-ym.md) — shipped `3cb65b7`
 - [ui-api-upstream](plans/ui-api-upstream.md) — shipped, deployed: `/api` upstream a run-time value, `:8081` → `demo` kernel
 - [ui-addon-refurbish](plans/ui-addon-refurbish.md) — shipped: the 加成 page rebuilt to the design document, `REA_UI@8242685` on `feature-addOn-refurbish` 
-- [ui-payitem-snapshot-fallback](plans/ui-payitem-snapshot-fallback.md) — abandoned 2026-11-20: `b7a9839` reverted by `bd068c8`, PayItem reading back
