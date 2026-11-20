@@ -20,8 +20,9 @@ AI agents in infrastructure delivery with no fact about this repository, and are
   must stay in the context: `mock/`, because `vite.config.js:10` imports it unconditionally even though
   the plugin runs only under `serve` (`vite.config.js:27`); and `.env.*`, because the build reads
   `.env.production` (`a024004 .dockerignore:14`).
-- **Local `develop@4ab29b0` (2026-11-19, unpushed; plan ui-api-upstream):** `frontend.conf` is
-  `templates/default.conf.template`, rendered to `conf.d/default.conf` at container start by the
+- **`develop@4ab29b0` (2026-11-19; plan ui-api-upstream):** `frontend.conf` is
+  `nginx/default.conf.template` (`templates/default.conf.template` until the local `ed8bf0c`,
+  2026-11-20, which moved it and `nginx_header.cfg` into `nginx/`; container paths unchanged), rendered to `conf.d/default.conf` at container start by the
   nginx image's envsubst, with `API_UPSTREAM` (`ENV` default `http://nhi-claimvalidator:8080`,
   `Dockerfile:10-14`); the `/api/` location is `set $backend_upstream ${API_UPSTREAM}; proxy_pass
   $backend_upstream$request_uri;`, so a value with a path prefix (`…:8080/demo`) works — verified
@@ -39,7 +40,7 @@ AI agents in infrastructure delivery with no fact about this repository, and are
   `proxy_ssl_server_name on` (`4ae7291 frontend.conf:13-21`), mirrored in `vite.config.js:60-64` /
   `.env.development:6` (`VITE_DEV_PAYMENT_PROXY_TARGET`) — was history until `develop@b7a9839` (local,
   2026-11-19 late evening, plan ui-payitem-snapshot-fallback) re-applied the revert `6f42060`: the block
-  is back in `templates/default.conf.template:13-21` (`proxy_pass $payment_upstream`, SNI on), the
+  is back in `nginx/default.conf.template:13-21` (`proxy_pass $payment_upstream`, SNI on), the
   proxy entry at `vite.config.js:60-64`, the variable at `.env.development:7`; `/api/` keeps
   `API_UPSTREAM`. Temporary: one commit to revert when PayItem works on the deployed host.
 - The upstream variable is resolved by Docker's DNS, `resolver 127.0.0.11 valid=10s`

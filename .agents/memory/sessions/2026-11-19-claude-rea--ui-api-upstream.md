@@ -14,6 +14,8 @@ Owner: `REA_UI` must call the kernel at `210.59.250.145:8080/demo` (the `demo` b
   to one pipeline, `deploy` fixes `API_UPSTREAM=nhi-claimvalidator-demo:8080`. Owner signed;
   `Amended:` + second `Shipped:` added. `feature-addOn-refurbish` rebased: `8ae17c1` → `450dafe`.
 - Facts into index, ui-deployment, rea-ui, rea-kernel, payitem-api; plan ui-addon-refurbish amended.
+- 2026-11-20: `ed8bf0c` moves the nginx files into `nginx/` (owner: root `templates/` reads as Vue);
+  image re-verified locally; `feature-addOn-refurbish` (recreated by the owner at `8a4c23e`) rebased.
 
 ## Decisions & pitfalls
 - `Signed:` not written by me (2026-11-17 precedent); work landed on the owner's word.

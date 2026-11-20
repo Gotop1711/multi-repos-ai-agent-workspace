@@ -23,7 +23,7 @@ Repository `REA_UI` (`projects/ui`, access `write`) — Vue 3 schema-driven rule
   `demo` kernel's container for `:8081`). From `8bab437` (plan ui-payitem-api) to `e64940f` the ui
   read 支付標準 from the kernel's `GET /api/v1/PayItem` (payitem-api › The ui's reading) — 404
   from the `develop` kernel, 500 from `demo` on the dev host. **Since `b7a9839` (local)** the
-  snapshot location, proxy entry and variable are back — `templates/default.conf.template:13-21`,
+  snapshot location, proxy entry and variable are back — `nginx/default.conf.template:13-21`,
   `vite.config.js:60-64`, `.env.development:7` — and the 支付標準 views call `POST
   /api/v1/Payment/Item/Get` / `Detail/Get` (`src/api/modules/payment/index.ts:19,29`) through
   `src/stores/payment.js`. The smoke test stops after 首頁 and the `/api` proxy (`9f38f76`).
