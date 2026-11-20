@@ -9,8 +9,10 @@ Owner: help the kernel team's backend colleague find why `GET /api/v1/PayItem` o
   cold, real `PXXT_CODE`), `RuleSet` 200, OData validation 400s; demo swagger lists `ClaimResult`
   (MR !80 `623250f`, merged 16:48) — the tip is deployed.
 - Fetched kernel; `git diff a7895fd origin/demo` on all PayItem files, `MHCT_PAY*` mapping, csproj,
-  Dockerfile: no change. So the fault is the host's Oracle (table/columns/grant, NULL dates, or
-  pre-12c `FETCH FIRST`), not code, UI, gateway, DI or connection.
+  Dockerfile: no change. So the fault is the host's Oracle, not code, UI, gateway, DI or connection.
+- 2026-11-20 (owner: 再排查一遍): zero-row `$filter=OrderCode eq 'ZZZZZZ'` still 500 → Oracle rejects
+  the SQL (table/columns/grant, or pre-12c `FETCH FIRST`); NULL-date rows ruled out. `VpnTables` /
+  `VpnColumns` are a static catalog, no dictionary read from outside. Artifact and docs updated.
 - Write-up for the colleague (Chinese; checks, SQL, traceIds) published as a private artifact
   「demo 站 GET /api/v1/PayItem 回 500 — 排查紀錄 2026-11-19」; facts into payitem-api › Not the
   dev host and rea-kernel › Pipeline and hosts.
