@@ -1,6 +1,7 @@
 # rea — add-on-api: the 加成 board saves through a REST API instead of `localStorage`
 
-Status: draft
+Status: abandoned
+Abandoned: 2026-11-20 — the owner's ruling: superseded by plan ui-addon-refurbish; the add-on document these endpoints carried (ui schema-5, `localStorage`) is gone at REA_UI@8242685, the contract the page now speaks is module add-on › API and mock
 
 ## Goal
 The add-on board (module add-on) is the one `REA_UI` feature with no backend, and its browser store

@@ -74,5 +74,6 @@ the seed codes (83037C checked 2026-11-19).
 ## Known limits
 `getAddOnConfigs` issues one GET per listed code (9 per query page, 10 per copy page) — a batch
 route is a backend decision. The 其他條件 option lists are compiled-in copies, not the kernel's
-`options` endpoints. The old plans add-on-api and add-on-api-contract describe the retired
-`localStorage` document and await the owner's ruling.
+`options` endpoints. Ruling (owner, 2026-11-20): the old plans add-on-api and add-on-api-contract,
+written for the retired `localStorage` document, are abandoned; a backend for 加成 starts from the
+contract above (`git log` keeps both plans).

@@ -61,5 +61,4 @@ rebase; before that `develop@e64940f`, first `demo@09b8d66`). Nothing else.
   sees 加成合計 90.0% 最高 with 依案件條件 six outcomes; edits D001's tiers and the total follows; saves
   (revision 2) and 複製 to another code.
 - Decides whether `getAddOnConfigs` (one GET per listed code) is acceptable until a batch endpoint
-  exists, and whether the plans add-on-api / add-on-api-contract (the `localStorage`-shaped API) are
-  abandoned in favour of this contract.
+  exists. (The plans add-on-api / add-on-api-contract: abandoned 2026-11-20, this contract governs.)
