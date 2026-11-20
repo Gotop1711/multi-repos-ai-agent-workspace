@@ -3,15 +3,15 @@
 The 加成 (add-on) tab: for one order code, a rule set of surcharge sub-items — each one set of 適用條件
 plus one 成數 — combined by groups into one total, persisted through `/api/v1/AddOnConfig`. Rebuilt
 2026-11-19 to the owner's design document (plan ui-addon-refurbish); cited at `REA_UI@8242685`
-(`feature-addOn-refurbish` over `develop@b7a9839`, pushed; paths under `src/`). No kernel endpoint
+(`feature-addOn-refurbish` over `develop@b7a9839`, merged as `develop@8a4c23e`; paths under `src/`; the order-code search re-pointed at `develop@bd068c8`). No kernel endpoint
 exists yet (`REA_kernel@880ea6f`, `grep -ri addon` empty): outside `VITE_USE_MOCK=true` every call
 404s and the page shows an empty rule set per code.
 
 ## The page
 Three resizable panes (`views/addOn/AddOnBoard.vue`, `el-splitter`, Element Plus 2.11.2):
-- **醫令查詢** (`AddOnQueryPanel.vue`): keyword → `useOrderCodeSearch({ pageSize: 9 })`
-  (`composables/useOrderCodeSearch.js`: `getOrderCodeList` keyword, `totalPages` as the page count;
-  the snapshot's `POST /api/v1/Payment/Detail/Get`, rea-ui › Deployment); each page then asks `getAddOnConfigs` for 「已設定 N 項」; a row click loads the code (dirty guard first).
+- **醫令查詢** (`AddOnQueryPanel.vue:95,109` at `@bd068c8`): keyword → `usePayItemSearch({ pageSize: 9 })`
+  (the kernel's `GET /api/v1/PayItem`, payitem-api › The ui's reading; `AddOnCopyDialog.vue:136` the
+  same at `pageSize` 10 — `useOrderCodeSearch` over the snapshot lasted `8242685`–`e244b5b`); each page then asks `getAddOnConfigs` for 「已設定 N 項」; a row click loads the code (dirty guard first).
 - **加成設定** (`AddOnSummary.vue`, `AddOnItemList.vue`): 加成合計 = the highest of the enumerated case
   conditions with 「最高」 and the range, 巡迴 / 上限 inputs, 組成 (each group's value + ungrouped
   items), 依案件條件 (one chip per distinct total); below, group bands (計算方式, 條件擇一, 上限,

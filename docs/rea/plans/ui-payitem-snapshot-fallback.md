@@ -1,6 +1,7 @@
 # rea — ui-payitem-snapshot-fallback: 支付標準 temporarily read from the Payment snapshot again
 
-Status: draft
+Status: abandoned
+Abandoned: 2026-11-20 — decided: the kernel's PayItem Oracle access is fixed (owner); `b7a9839` reverted by `REA_UI@bd068c8` on `develop` — the PayItem reading is back, the snapshot has no ui consumer
 
 ## Goal
 A temporary reversal (owner, 2026-11-19, late evening): ui `develop` reads 支付標準 from the frozen

@@ -38,11 +38,10 @@ AI agents in infrastructure delivery with no fact about this repository, and are
   from `GET /api/v1/PayItem` through the same proxy. The `4ae7291` block — `location
   /api/v1/Payment/` → `https://rea-payment-snapshot-nw4ns.ondigitalocean.app` with
   `proxy_ssl_server_name on` (`4ae7291 frontend.conf:13-21`), mirrored in `vite.config.js:60-64` /
-  `.env.development:6` (`VITE_DEV_PAYMENT_PROXY_TARGET`) — was history until `develop@b7a9839` (local,
-  2026-11-19 late evening, plan ui-payitem-snapshot-fallback) re-applied the revert `6f42060`: the block
-  is back in `nginx/default.conf.template:13-21` (`proxy_pass $payment_upstream`, SNI on), the
-  proxy entry at `vite.config.js:60-64`, the variable at `.env.development:7`; `/api/` keeps
-  `API_UPSTREAM`. Temporary: one commit to revert when PayItem works on the deployed host.
+  `.env.development:6` (`VITE_DEV_PAYMENT_PROXY_TARGET`) — is history again: `develop@b7a9839` (2026-11-19 evening, plan ui-payitem-snapshot-fallback)
+  brought it back for one day in `nginx/default.conf.template`, and `bd068c8` (2026-11-20, the
+  kernel's PayItem Oracle access fixed) reverted it; the template at `bd068c8` is byte-identical
+  to `e64940f`'s, every `/api/` path goes to `API_UPSTREAM`.
 - The upstream variable is resolved by Docker's DNS, `resolver 127.0.0.11 valid=10s`
   (`frontend.conf:10-14`). So nginx starts without the backend, answers 502 while it is absent, and
   finds a redeployed backend within 10 s without a restart.

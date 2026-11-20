@@ -9,10 +9,10 @@ only host outside the intranet: its `:8080` is an nginx gateway, `/dev/api/…` 
 kernel (no PayItem), `/demo/api/…` from `demo` (PayItem 500 there; rea-kernel › Pipeline); `:8081`
 is the ui pipeline's build of `develop@e64940f` (pipeline #9273) proxying to the `demo` kernel.
 Ruling (owner, 2026-11-19): the ui follows the kernel's `demo` only — one branch, `develop`, its
-`/api` upstream the `demo` kernel's container (plan ui-api-upstream). Late that evening the owner
-had 支付標準 temporarily read from the Payment snapshot again: `develop@b7a9839` (pushed)
-re-applies the revert `6f42060` over `e64940f`; the PayItem reading returns by reverting that one
-commit (plan ui-payitem-snapshot-fallback).
+`/api` upstream the `demo` kernel's container (plan ui-api-upstream). Late that evening the owner had 支付標準 temporarily read from the Payment snapshot again
+(`develop@b7a9839`, pushed); on 2026-11-20, the kernel's PayItem Oracle access fixed,
+`REA_UI@bd068c8` (local) reverts it — the PayItem reading stands, the snapshot has no ui consumer
+(plan ui-payitem-snapshot-fallback, abandoned as decided).
 
 ## Modules
 - [rule-editor](rule-editor.md) — how a served schema becomes a form (the UI map, sub-group overrides) which stored `RuleSet` fields it reads, and how the form becomes the saved `Main`
@@ -62,4 +62,4 @@ commit (plan ui-payitem-snapshot-fallback).
 - [ui-validation-result-fee-ym](plans/ui-validation-result-fee-ym.md) — shipped `3cb65b7`
 - [ui-api-upstream](plans/ui-api-upstream.md) — shipped, deployed: `/api` upstream a run-time value, `:8081` → `demo` kernel
 - [ui-addon-refurbish](plans/ui-addon-refurbish.md) — shipped: the 加成 page rebuilt to the design document, `REA_UI@8242685` on `feature-addOn-refurbish` 
-- [ui-payitem-snapshot-fallback](plans/ui-payitem-snapshot-fallback.md) — landed `develop@b7a9839`: 支付標準 from the snapshot again, temporary
+- [ui-payitem-snapshot-fallback](plans/ui-payitem-snapshot-fallback.md) — abandoned 2026-11-20: `b7a9839` reverted by `bd068c8`, PayItem reading back
