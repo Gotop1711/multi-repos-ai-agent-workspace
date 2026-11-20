@@ -8,7 +8,8 @@ the owner ruled on 2026-09-21 (nhia-frontend-standard › Rulings). Today it is 
 own `DefaultLayout.vue` and router, its own nginx, the federation plugin a dependency
 `vite.config.js` never loads, and `src/router/subSystemRouter.js` — the file the regulation has a
 subsystem expose — present since the first commit, listing only the Payment view, imported nowhere
-(`REA_UI@5721638`). When this ships, the shell owns login, header, menu and breadcrumb (附件二 items
+(`REA_UI@5721638`, still so at `bd068c8`). Plan ui-layout-routing comes first: it makes the five tabs
+child routes of `/` and has `subSystemRouter.js` import that table; this plan presumes it shipped. When this ships, the shell owns login, header, menu and breadcrumb (附件二 items
 4–8, nhia-ui-design), and REA renders inside the 子系統工作區.
 
 ## Writes
@@ -25,10 +26,12 @@ subsystem expose — present since the first commit, listing only the Payment vi
    with `name`, `filename: remoteEntry.js`, `exposes` pointing at `./src/router/subSystemRouter.js`,
    and `shared` listing `vue`, `vue-router`, `pinia` as singletons — the shape the regulation's own
    screens show (nhia-frontend-standard › Architecture).
-3. `subSystemRouter.js` is rewritten to the real routes: the rule list, the rule editor and Payment,
-   not the placeholder Payment-only array it carries now.
-4. The frame goes: `DefaultLayout.vue` and whatever of the header, menu and breadcrumb it draws, and
-   the routes in `src/router/index.js` that exist only to host them. `src/main.js` keeps a stand-alone
+3. `subSystemRouter.js` exposes, as the `children` of its `path: ''` entry, the child-route table
+   ui-layout-routing exports from `index.js` — 支付標準, 特殊材料, 藥品, 加成, 檢核結果 (the rule editor
+   is a dialog inside Payment, not a route) — adjusted to whatever path prefix step 1 brings back.
+4. The frame goes: `DefaultLayout.vue` — the tab strip, both asides and the 申報資料上傳 drawer, which
+   then needs a place the shell offers or a page of its own — and the `/` parent route in
+   `src/router/index.js` that exists only to host it. `src/main.js` keeps a stand-alone
    entry for `npm run dev` with the mock, or the repo documents how to run it against the shell.
 5. Styles are namespaced so nothing leaks into the shell: `scoped` in every SFC, no global override of
    Element Plus (R L665–666, L741–744).

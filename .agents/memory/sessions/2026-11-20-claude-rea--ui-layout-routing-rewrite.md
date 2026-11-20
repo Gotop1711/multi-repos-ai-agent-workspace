@@ -13,6 +13,11 @@ rebuilt 加成 page have landed since — re-read `REA_UI` and bring the plan up
   has the confirm the layout duplicated; `KeepAlive` recommended with the evidence of what each page
   keeps locally; two placeholder views became one `EmptyTab.vue`; a Style section; tests re-homed.
 
+- Related docs reviewed on the owner's ask: rea-ui › Layout, validation-result, add-on,
+  nhia-frontend-standard, index still state today's facts and need no change until the plan ships;
+  plan federation-remote (draft) re-based on this one — Goal, steps 3 and 4 name the shared child
+  routes and the drawer the frame carries; shipped plans' historical lines left.
+
 ## Decisions & pitfalls
 - Element Plus 2.11.2 commits its current tab only after `beforeLeave` resolves non-false
   (`tabs.mjs:67-81`), so the route guard needs no mirror in the layout; `@tab-change` would desync.
