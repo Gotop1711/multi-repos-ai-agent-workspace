@@ -19,8 +19,8 @@ rebuilt 加成 page have landed since — re-read `REA_UI` and bring the plan up
 - vue-router 4.5.1's `onBeforeRouteLeave` is keep-alive aware (`vue-router.mjs:2024-2025`) and only
   warns without a route record — the add-on test must mount under a memory router.
 - `git log -- DefaultLayout.vue` hides `b2eb084` (the `overflow: clip` line); `--full-history` shows it.
-- Open for the owner at signing: KeepAlive or reset on tab switch; keep the layout's longer confirm
-  wording or the composable's.
+- Ruled in session (owner): mount only the first page at start, KeepAlive every page once shown —
+  written into step 4. Still open: the layout's longer confirm wording or the composable's.
 
 ## TODO
 - Owner: review and sign the plan; then the child work on `develop`.

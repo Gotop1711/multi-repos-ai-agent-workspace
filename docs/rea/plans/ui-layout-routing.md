@@ -92,9 +92,9 @@ sub-components stay in `src/views/<view>/`. `vue/multi-word-component-names` is 
    (`v-slot="{ Component }"` + `<component :is="Component" />`): behaviour stays as it is, and each
    page's `onMounted` runs once, on first visit, instead of all three at start. vue-router's
    `onBeforeRouteLeave` is keep-alive aware — the guard is removed on `onDeactivated` and re-added on
-   `onActivated` (`node_modules/vue-router/dist/vue-router.mjs:2024-2025`). The owner may instead rule
-   that a tab switch resets the page; then no `KeepAlive`, and the 加成 store is still dirty-safe
-   because the guard ran before the unmount.
+   `onActivated` (`node_modules/vue-router/dist/vue-router.mjs:2024-2025`). Ruling (owner,
+   2026-11-20): exactly this — at start only the first page mounts; a page once shown stays alive
+   behind the other tabs. No `include` list on the `KeepAlive`: all five children qualify.
 5. `src/router/subSystemRouter.js` (`:1-20`, the regulation's `R.p52` shape, Payment only, imported
    nowhere): its `children` become the `routes[0].children` imported from `index.js`, so the file
    stops carrying a second copy; plan federation-remote decides the rest of it.
