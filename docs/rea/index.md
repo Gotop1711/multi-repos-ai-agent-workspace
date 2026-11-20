@@ -60,7 +60,6 @@ commit (plan ui-payitem-snapshot-fallback).
 - [ui-202-employment-type](plans/ui-202-employment-type.md) — draft: 202 專兼任 + 專任查核對象
 - [ui-no-prototype-references](plans/ui-no-prototype-references.md) — draft: no prototype mentions
 - [ui-validation-result-fee-ym](plans/ui-validation-result-fee-ym.md) — shipped `3cb65b7`
-- [add-on-api-contract](plans/add-on-api-contract.md) — abandoned 2026-11-20 (superseded by ui-addon-refurbish): the wire shapes of add-on-api's three endpoints, each request and response schema with a full example; the ui's `types.ts` and mock
 - [ui-api-upstream](plans/ui-api-upstream.md) — shipped, deployed: `/api` upstream a run-time value, `:8081` → `demo` kernel
 - [ui-addon-refurbish](plans/ui-addon-refurbish.md) — shipped: the 加成 page rebuilt to the design document, `REA_UI@8242685` on `feature-addOn-refurbish` 
 - [ui-payitem-snapshot-fallback](plans/ui-payitem-snapshot-fallback.md) — landed `develop@b7a9839`: 支付標準 from the snapshot again, temporary
