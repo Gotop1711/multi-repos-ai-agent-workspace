@@ -20,7 +20,7 @@ rebuilt 加成 page have landed since — re-read `REA_UI` and bring the plan up
   warns without a route record — the add-on test must mount under a memory router.
 - `git log -- DefaultLayout.vue` hides `b2eb084` (the `overflow: clip` line); `--full-history` shows it.
 - Ruled in session (owner): mount only the first page at start, KeepAlive every page once shown —
-  written into step 4. Still open: the layout's longer confirm wording or the composable's.
+  written into step 4; one confirm wording, the composable's, shared by both situations — step 3.
 
 ## TODO
 - Owner: review and sign the plan; then the child work on `develop`.

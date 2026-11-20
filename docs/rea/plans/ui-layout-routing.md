@@ -29,8 +29,7 @@ ui-addon-refurbish), and `overflow: clip` on the tab content for the add-on summ
 `src/router/subSystemRouter.js`, `src/views/AddOn.vue`, one new empty view for the two empty tabs,
 `tests/unit/layouts/DefaultLayout.test.js`, `tests/unit/views/addOn/AddOn.test.js`, one new router
 test. Not touched: `Payment.vue`, `ValidationResult.vue`, their sub-folders, `stores/addOn.js`,
-`composables/useAddOnEditor.js` (unless step 3's wording ruling needs a message argument), nothing in
-the shell, nothing under `nginx/` (`try_files $uri $uri/ /index.html`, `nginx/default.conf.template:31`,
+`composables/useAddOnEditor.js`, nothing in the shell, nothing under `nginx/` (`try_files $uri $uri/ /index.html`, `nginx/default.conf.template:31`,
 already serves any path).
 
 ## Style
@@ -75,9 +74,9 @@ sub-components stay in `src/views/<view>/`. `vue/multi-word-component-names` is 
    (`src/composables/useAddOnEditor.js:49-60`) already is the dirty check, the `ElMessageBox.confirm`
    and the `discard()` on confirm, returning `false` on cancel — the same thing `confirmLeaveAddOn` does
    (`DefaultLayout.vue:88-110`) and what `AddOnQueryPanel.vue:129` calls before switching 醫令. One
-   confirm, one wording; the layout's variant (「…並離開？」, 放棄並離開 / 留在加成設定) is dropped
-   for the composable's (「是否放棄變更？」, 放棄變更 / 留在原設定) unless the owner wants the longer
-   text, in which case `confirmDiscard` takes an optional message. The route guard also covers
+   confirm, one wording — ruling (owner, 2026-11-20): the layout's variant (「…並離開？」, 放棄並離開 /
+   留在加成設定) is dropped for the composable's (「是否放棄變更？」, 放棄變更 / 留在原設定), shared
+   by both situations; `confirmDiscard` takes no message argument. The route guard also covers
    browser back and a typed URL, which the tab hook never did; the `beforeunload` listener
    (`AddOn.vue:167-173`) stays for reload and close. `dirty-change` (`:104,122`) and `defineExpose`
    (`:176`) are then unused: remove both.
