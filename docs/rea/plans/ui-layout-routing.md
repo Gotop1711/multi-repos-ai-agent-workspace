@@ -112,6 +112,7 @@ sub-components stay in `src/views/<view>/`. `vue/multi-word-component-names` is 
 `DefaultLayout.vue` imports no view; every view is reached only through a child route of `/`;
 `/`, `/payment`, `/add-on` and `/validation-result` all render inside the frame; leaving 加成 with
 unsaved changes asks the same question by route guard, from a tab click, browser back or a typed
-URL; the 申報資料上傳 drawer still opens from the right aside on every tab; suite, lint and build
+URL; the 申報資料上傳 drawer still opens from the right aside on every tab (plan
+ui-upload-drawer-payment-only then moves it to 支付標準); suite, lint and build
 pass; rea-ui › Layout, add-on › The page (the `dirty-change` / `discardBoardChanges` contract line)
 and validation-result › What the screen is (the pane line) cite the shipped commit.

@@ -18,6 +18,9 @@ rebuilt 加成 page have landed since — re-read `REA_UI` and bring the plan up
   plan federation-remote (draft) re-based on this one — Goal, steps 3 and 4 name the shared child
   routes and the drawer the frame carries; shipped plans' historical lines left.
 
+- Owner (in session): the 申報資料上傳 drawer should show on 支付標準 only — plan
+  ui-upload-drawer-payment-only opened as draft, sequenced after this one; button placement open.
+
 ## Decisions & pitfalls
 - Element Plus 2.11.2 commits its current tab only after `beforeLeave` resolves non-false
   (`tabs.mjs:67-81`), so the route guard needs no mirror in the layout; `@tab-change` would desync.
