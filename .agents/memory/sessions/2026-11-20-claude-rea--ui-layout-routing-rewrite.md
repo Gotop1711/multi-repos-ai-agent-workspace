@@ -1,34 +1,32 @@
 # 2026-11-20 | claude | rea | ui-layout-routing-rewrite
 
 ## Task
-Owner: plan ui-layout-routing was written 2026-11-02 against `04016d3`; the 檢核結果 tab and the
-rebuilt 加成 page have landed since — re-read `REA_UI` and bring the plan up to date.
+Owner: plan ui-layout-routing (2026-11-02, against `04016d3`) is stale — re-read `REA_UI`, update it;
+then, signed the same day, ship it on `feature-layout-routing-refactor`.
 
 ## Done
-- Re-read `develop@bd068c8`: layout, router, `AddOn.vue`, `stores/addOn.js`, `useAddOnEditor.js`,
-  `ValidationResult.vue`, `Payment.vue` state, the three tests, nginx, eslint, auto-imports.
-- Plan rewritten in place (still draft, unsigned): five child routes (檢核結果 added), route `name` =
-  pane name so no `meta`; the layout's drawer stays; `:before-leave` drives `router.push` and returns
-  `!failure`; the guard is `onBeforeRouteLeave(() => editor.confirmDiscard())` — the composable already
-  has the confirm the layout duplicated; `KeepAlive` recommended with the evidence of what each page
-  keeps locally; two placeholder views became one `EmptyTab.vue`; a Style section; tests re-homed.
-
-- Related docs reviewed on the owner's ask: rea-ui › Layout, validation-result, add-on,
-  nhia-frontend-standard, index still state today's facts and need no change until the plan ships;
-  plan federation-remote (draft) re-based on this one — Goal, steps 3 and 4 name the shared child
-  routes and the drawer the frame carries; shipped plans' historical lines left.
-
-- Owner (in session): the 申報資料上傳 drawer should show on 支付標準 only — plan
-  ui-upload-drawer-payment-only opened as draft, sequenced after this one; button placement open.
+- Plan rewritten against `develop@bd068c8`: five child routes (檢核結果 added), route `name` = pane
+  name (no `meta`), `:before-leave` → `router.push`, guard = `editor.confirmDiscard()`, one
+  `EmptyTab.vue`, Style section, tests re-homed. Owner's rulings in session: first page only at
+  start + KeepAlive for every page shown; one confirm wording (the composable's).
+- Related docs: plan federation-remote re-based on this one; plan ui-upload-drawer-payment-only
+  opened (drawer → 支付標準 only, after this; button placement open). Other docs stated today's facts.
+- Shipped as one commit `REA_UI@9e92dba` (local, over `bd068c8`): router, layout, AddOn guard,
+  `EmptyTab.vue`, `subSystemRouter.js` reuse, tests + `tests/unit/router/index.test.js`. vitest 53 /
+  998 pass, lint 0 errors (5 pre-existing max-len warnings, `MainSetting.vue`), build OK. No browser
+  check. Plan `Shipped:`; rea-ui › Layout, add-on, validation-result, nhia-frontend-standard, index.
 
 ## Decisions & pitfalls
 - Element Plus 2.11.2 commits its current tab only after `beforeLeave` resolves non-false
-  (`tabs.mjs:67-81`), so the route guard needs no mirror in the layout; `@tab-change` would desync.
-- vue-router 4.5.1's `onBeforeRouteLeave` is keep-alive aware (`vue-router.mjs:2024-2025`) and only
-  warns without a route record — the add-on test must mount under a memory router.
+  (`tabs.mjs:67-81`), so the layout needs no second guard — but its `modelValue` watch (`:118`) runs
+  `beforeLeave` too: after back / typed URL the hook is called for the route already current, and a
+  plain push fails as a duplicate. `navigateTo` returns `true` first when `name === route.name`.
+- vue-router 4.5.1 `onBeforeRouteLeave` is keep-alive aware (`vue-router.mjs:2024-2025`) and only
+  warns without a route record — the add-on test mounts under a memory router.
+- `class` on `<component :is>` under `KeepAlive` falls through to multi-root pages; `px-1` wraps instead.
 - `git log -- DefaultLayout.vue` hides `b2eb084` (the `overflow: clip` line); `--full-history` shows it.
-- Ruled in session (owner): mount only the first page at start, KeepAlive every page once shown —
-  written into step 4; one confirm wording, the composable's, shared by both situations — step 3.
 
 ## TODO
-- Owner: review and sign the plan; then the child work on `develop`.
+- Owner: `npm run dev`, click the five tabs, back button, typed `/add-on` with unsaved 加成 changes;
+  merge `feature-layout-routing-refactor` into `develop`; `Verified:`.
+- Then plan ui-upload-drawer-payment-only.

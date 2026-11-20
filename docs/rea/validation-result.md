@@ -20,8 +20,11 @@ demo rows today, because no kernel endpoint returns a result yet. Cited at `REA_
   (`3cb65b7`, 2026-10-22).
 
 ## What the screen is
-- The fifth `el-tab-pane` of the frame, label 檢核結果, name `validationResult`, rendering
-  `views/ValidationResult.vue` (`layouts/DefaultLayout.vue:43-49,81`). Ruling (owner, 2026-10-20):
+- The fifth tab of the frame, label 檢核結果, name `validationResult`: since `REA_UI@9e92dba`
+  (`feature-layout-routing-refactor`, plan ui-layout-routing) the child route `/validation-result`
+  of `/`, rendering `views/ValidationResult.vue` under the layout's `<KeepAlive>`
+  (`src/router/index.js:14-18`); until `bd068c8` the view embedded in the pane
+  (`layouts/DefaultLayout.vue:43-49,81`). Ruling (owner, 2026-10-20):
   no 示意 label, section hint or explanatory note on the screen; the demo nature is in the data only.
 - Scope form: 院所代號 `HOSP_ID`, 費用年月 `FEE_YM` (a month picker matched against the claim's `FeeYm`
   year-month — ruling, owner, 2026-10-22, after a day as 申報年月 `APPL_DATE`; the label is plain

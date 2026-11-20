@@ -28,8 +28,9 @@ The owner's, in session 2026-09-21. They fix how `REA_UI` is read against this r
   instead: its own layout and router (`REA_UI@5721638 src/router/index.js:5-12`,
   `src/layouts/DefaultLayout.vue`) behind its own nginx; the federation plugin is a dependency
   (`package.json:33`) that `vite.config.js` never loads; and `src/router/subSystemRouter.js`, the file
-  the regulation has a subsystem expose, is there from the first commit (`f7a2f0f`), lists the Payment
-  view only, and is imported nowhere. Converting it is plan federation-remote.
+  the regulation has a subsystem expose, is there from the first commit (`f7a2f0f`), listed the Payment
+  view only until `bd068c8` and since `9e92dba` reuses the five child routes of `index.js` — still
+  imported nowhere. Converting it is plan federation-remote.
 - **The BFF is written in Node.js** (2026-09-21), which brings 附件五 into force for it (module bff).
 
 ## Architecture (R L618–667, L1058–1207)
@@ -61,7 +62,8 @@ The owner's, in session 2026-09-21. They fix how `REA_UI` is read against this r
   `subSystem`, whose `children` are `SubSystemRouter` — plus a `/:catchAll(.*)` 404. The subsystem's
   array (`R.p52`) likewise puts `App.vue` on `path: ''` with the page as a child. So `layouts/ — 頁面布局`
   (R L639, L651) means a wrapper that renders child routes, never a route's own page; how `REA_UI`'s
-  `DefaultLayout.vue` departs from this is rea-ui › Layout and plan ui-layout-routing.
+  `DefaultLayout.vue` departed from this until `bd068c8`, and follows it since `REA_UI@9e92dba`
+  (`feature-layout-routing-refactor`, plan ui-layout-routing), is rea-ui › Layout.
 - Under NHIA's deployment a Vue app is served by nginx on 8000 under its route path, not at `/`: the template has
   `listen 8000`, `location /IHKE3000/ { alias /usr/share/nginx/html/; try_files … /index.html; }` and an
   `HTTPRoute` with `PathPrefix /IHKE3000/` to the service `hi0-ihkwc-web-svc:8000` (`R.p258`; the

@@ -24,8 +24,10 @@ Three resizable panes (`views/addOn/AddOnBoard.vue`, `el-splitter`, Element Plus
 - Dialogs: `AddOnCalcDialog` (group: name, op, cap, members), `AddOnCopyDialog` (clone / attach,
   覆蓋 / 併入 / 略過, suffix names; disabled until the rule set is saved), `AddOnJsonDialog`.
 - `views/AddOn.vue` is the tab shell: top bar (診療項目, 規則生效, 已儲存 / 尚未儲存, 共用 N 個醫令,
-  取消 / 清空 / 複製… / JSON / 儲存), creates the editor (`provide`), emits `dirty-change`, exposes
-  `discardBoardChanges` — the contract `DefaultLayout.vue:8,36-41` relies on, unchanged.
+  取消 / 清空 / 複製… / JSON / 儲存), creates the editor (`provide`) and, since `REA_UI@9e92dba`
+  (`feature-layout-routing-refactor`, plan ui-layout-routing), guards leaving the page itself:
+  `onBeforeRouteLeave(() => editor.confirmDiscard())` (`AddOn.vue:171`) — the `dirty-change` emit and
+  the exposed `discardBoardChanges` the layout used until `bd068c8` are gone.
 
 ## State and domain
 - `stores/addOn.js`: `order` (the `OrderCodeListItem` row), `ruleSet`, the saved snapshot (`dirty` is a JSON

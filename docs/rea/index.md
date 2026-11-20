@@ -54,7 +54,7 @@ Ruling (owner, 2026-11-19): the ui follows the kernel's `demo` only — one bran
 - [rea-proto-data-creator-acceptance](plans/rea-proto-data-creator-acceptance.md) — draft: the owner's list — the acceptance run on the Azure host that ends in the setup plan's `Verified:`, the remote, 205/206 on every 醫令 (recorded), and the six rule kinds without rules (303–307, 401)
 - [reference-groups](plans/reference-groups.md) — shipped `REA_UI@82908a2`, `@7bfff25`: the 2026-09-29 `Reference` shape round-trips, 203's `Disabled` dates unpickable
 - [rea-proto-data-creator-kernel](plans/rea-proto-data-creator-kernel.md) — shipped `REA_PROTO_DATA_CREATOR@b059b56`: `--target kernel`; awaits the owner's post of `r203.json`
-- [ui-layout-routing](plans/ui-layout-routing.md) — draft: `DefaultLayout.vue` is a tabbed page, not a layout, and `/payment` bypasses it; make the tabs child routes under a real layout
+- [ui-layout-routing](plans/ui-layout-routing.md) — shipped `REA_UI@9e92dba` on `feature-layout-routing-refactor`: the five tabs are child routes of `/` under a real layout, the 加成 guard a route guard; awaits the owner's check and merge
 - [hospital-data-upload](plans/hospital-data-upload.md) — shipped `REA_UI@652f853`…`@bdd28ec`, re-wired at `@442ef39`: CSV rows → `POST /api/v1/ValidationJob`
 - [ui-scope-option-flags](plans/ui-scope-option-flags.md) — draft: 檢核範圍 dropdowns ignore the kernel's option `Disabled` (類別 04 群組 saves untranslatable); mock still the 2026-09-17 shape 
 - [ui-202-employment-type](plans/ui-202-employment-type.md) — draft: 202 專兼任 + 專任查核對象

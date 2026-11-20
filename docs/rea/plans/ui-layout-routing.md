@@ -1,6 +1,9 @@
 # rea — ui-layout-routing: the tab frame becomes a layout, the tabs become routes
 
-Status: draft
+Status: shipped
+Writes: REA_UI (feature-layout-routing-refactor)
+Signed: gotop1711 — 2026-11-20
+Shipped: 2026-11-20 — REA_UI@9e92dba (feature-layout-routing-refactor, local, over develop@bd068c8)
 
 ## Goal
 `src/layouts/DefaultLayout.vue` is not a layout. It has no `<router-view>` or `<slot>`; it is the
@@ -25,7 +28,7 @@ ui-addon-refurbish), and `overflow: clip` on the tab content for the add-on summ
 `DefaultLayout.vue:130-133`). None of them touched the router; the defect is the same.
 
 ## Writes
-`REA_UI (develop)`: `src/layouts/DefaultLayout.vue`, `src/router/index.js`,
+`REA_UI (feature-layout-routing-refactor)`: `src/layouts/DefaultLayout.vue`, `src/router/index.js`,
 `src/router/subSystemRouter.js`, `src/views/AddOn.vue`, one new empty view for the two empty tabs,
 `tests/unit/layouts/DefaultLayout.test.js`, `tests/unit/views/addOn/AddOn.test.js`, one new router
 test. Not touched: `Payment.vue`, `ValidationResult.vue`, their sub-folders, `stores/addOn.js`,
@@ -69,7 +72,10 @@ sub-components stay in `src/views/<view>/`. `vue/multi-word-component-names` is 
    (`node_modules/element-plus/es/components/tabs/src/tabs.mjs:67-81`; `:118` re-syncs from
    `modelValue`), and `router.push` resolves `undefined` on success and a `NavigationFailure` when a
    guard returns `false` — so a cancelled route guard leaves the tab strip where it was, with no
-   second guard in the layout. `@tab-change` is not used: it fires after the switch.
+   second guard in the layout. `@tab-change` is not used: it fires after the switch. Found while
+   shipping: the `modelValue` watch (`tabs.mjs:118`) runs `beforeLeave` too, so after browser back or a
+   typed URL the hook is called for the route already current; it returns `true` when `name ===
+   route.name` before pushing, else the push would fail as a duplicate and the strip stay behind.
 3. Guard: `AddOn.vue` registers `onBeforeRouteLeave(() => editor.confirmDiscard())`. `confirmDiscard`
    (`src/composables/useAddOnEditor.js:49-60`) already is the dirty check, the `ElMessageBox.confirm`
    and the `discard()` on confirm, returning `false` on cancel — the same thing `confirmLeaveAddOn` does
