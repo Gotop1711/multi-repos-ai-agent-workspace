@@ -2,7 +2,7 @@
 
 ## Task
 Owner: REA_UI has moved — does plan ui-upload-drawer-payment-only (draft, against `bd068c8`) need
-adjusting? Assessment only; no document changed but this log.
+adjusting? Then, on the owner's answers, amend it.
 
 ## Done
 - `develop@e7e7cb7` merges `feature-layout-routing-refactor` as `69d952b` — same tree as the
@@ -19,7 +19,10 @@ adjusting? Assessment only; no document changed but this log.
 - Unchanged since `bd068c8`, citations hold: `Payment.vue` (top bar is `:3-78`, the plan's `3-100`
   was loose), `HospitalDataUploadPanel.vue:158,160`, its test, `ValidationResult.vue:498`.
   `tests/unit/views/payment/` has only `SaveDialog.test.js` — the new drawer case is a new file.
-- Owner's open point stands: button in the top bar's right group or at the top of the body.
+- Owner's answers (in session): button at the top of the page body before 查詢條件; branch
+  `feature-upload-drawer-payment-only` cut from `develop@e7e7cb7` (equal, verified); drawer left open
+  stays open on return (KeepAlive default). Plan rewritten against `e7e7cb7`: `Writes:` names the
+  branch, placement fixed, test files named, Style section, dev-check step; index hook. Draft still.
 
 ## Decisions & pitfalls
 - A `Shipped:` sha can leave `develop` under a different sha after a rebase-merge; compare trees
@@ -28,5 +31,5 @@ adjusting? Assessment only; no document changed but this log.
   cites the drawer at `:53-69,84 @442ef39`. Those move with the routing plan's `Verified:`.
 
 ## TODO
-- Owner: say the word and the plan is amended as above against `develop@e7e7cb7`; choose the
-  button's place; `Verified:` on ui-layout-routing (merged `e7e7cb7`) then its docs re-cite.
+- Owner: `Signed:` on ui-upload-drawer-payment-only, then the work lands on the feature branch;
+  `Verified:` on ui-layout-routing (merged `e7e7cb7`) then its docs re-cite.
