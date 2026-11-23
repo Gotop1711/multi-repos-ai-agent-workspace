@@ -1,7 +1,9 @@
 # rea — ui-upload-drawer-payment-only: the 申報資料上傳 drawer belongs to the 支付標準 page
 
-Status: draft
+Status: shipped
 Writes: REA_UI (feature-upload-drawer-payment-only)
+Signed: gotop1711 — 2026-11-23
+Shipped: 2026-11-23 — REA_UI@147c44d (feature-upload-drawer-payment-only, local, over develop@e7e7cb7)
 
 ## Goal
 The 申報資料上傳 drawer opens from every tab today: the `Upload` button and the `<el-drawer>` around
@@ -51,6 +53,9 @@ selector in the layout test serves the new Payment test too.
 3. Tests: `DefaultLayout.test.js:54` asserts the button is absent; `Payment.test.js` mounts the page
    (stubbing its dialogs and the panel as the layout test stubs views), asserts the button renders
    and a click opens the drawer. `npx vitest run`, `npm run lint`, `npm run build`.
+   Steps 1-3 landed as one commit `147c44d`: button `Payment.vue:81-88`, drawer `:89-99`, imports
+   `:459,463`, `isUploadDrawerVisible` `:490`; aside `DefaultLayout.vue:42`; vitest 54 / 999, lint 0
+   errors (5 pre-existing `MainSetting.vue` max-len warnings), build OK. Step 4 is the owner's.
 4. `npm run dev`: the drawer opens on 支付標準 only, uploads a CSV, and the 檢核結果 page lists the
    jobs; switch tab with the drawer open and back — it is still open (accepted above).
 

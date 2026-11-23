@@ -50,7 +50,8 @@ Job status: `GET /api/v1/ValidationJob?$filter=Id eq '<id>'` — the only read e
    in the draft, with `size` set; nothing else in the layout (plan ui-layout-routing owns the rest).
    As landed at `442ef39`: the aside's `Upload` button toggles a local `isRightDrawerVisible`, the
    layout's own `<el-drawer>` (title 申報資料上傳, `rtl`, 40%, `destroy-on-close`) wraps the panel and
-   closes on its `close` emit (`DefaultLayout.vue:53-69,84`).
+   closes on its `close` emit (`DefaultLayout.vue:53-69,84` at `e7e7cb7`). Since `147c44d` (plan
+   ui-upload-drawer-payment-only) the same block sits on the 支付標準 page (`Payment.vue:81-99`).
 `npm run lint`, `npx vitest run` green at every commit.
 
 ## Done when
