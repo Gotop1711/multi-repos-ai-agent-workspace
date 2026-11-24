@@ -1,11 +1,12 @@
 # rea — ui-addon-refurbish: the 加成 page rebuilt to the owner's design spec (three panes, conditions + tiers, enumerated totals, AddOnConfig API)
 
 Writes: REA_UI (feature-addOn-refurbish)
-Status: shipped
+Status: verified
 Signed: gotop1711 — 2026-11-19
 Shipped: 2026-11-19 — REA_UI@8ae17c1 (feature-addOn-refurbish) — local, the owner pushes
 Amended: 2026-11-19 — rebased onto develop@e64940f on the owner's word (`git rebase develop`); REA_UI@450dafe replaces 8ae17c1, tree against develop unchanged
 Amended: 2026-11-19 — rebased onto develop@b7a9839 (the Payment-snapshot revert) on the owner's word; REA_UI@8242685 replaces 450dafe; 醫令查詢 and 複製 read `getOrderCodeList` through the new `useOrderCodeSearch` since `usePayItemSearch` is gone; demo PayItem rows dropped
+Verified: gotop1711 - 2026-11-24
 
 ## Goal
 The owner's design document (加成設定 Add-On Board 設計規格, 2026-11-18) and its single-file HTML
