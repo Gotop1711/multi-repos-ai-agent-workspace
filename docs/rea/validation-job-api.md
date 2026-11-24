@@ -80,3 +80,53 @@ older equivalent (`ValidationJob/Batch`, CSV upload) is declare-verify › Part 
   Until then the 檢核結果 page shows nothing for any 院所 + 費用年月 holding one pre-2026-11-12 job;
   `$select` is refused on this GET and a page fails whole, so the ui's only stopgap is to add
   `CreatedAt ge 2026-11-12T00:00:00+08:00` to its filter and so never list the older jobs.
+
+## The worker — one job at a time, and what "stuck Pending" means
+Cited at `REA_kernel@623250f` (`demo`), paths under `src/`. The image on the intranet site is
+hand-carried; which commit it holds is not known here.
+- One ETL process hosts one `ClaimValidationWorker` and one `JobRecoveryWorker`
+  (`ETL/NHI.ETL.ClaimValidator/Program.cs:46`, `:55`). The worker's loop is serial: dequeue one
+  job, run it to the end, mark it, dequeue the next (`Workers/ValidationJobWorkerBase.cs:36-75`).
+  Nothing bounds a job's run time, so every later job waits behind the one in hand.
+- Dequeue: the oldest `Pending` job with `RetryCount < MaxRetry`, set `Processing` with
+  `LockedBy` = the container's host name and `LockedAt`
+  (`Service/NHI.Service.DTO.ClaimValidator/Implementation/V1/ValidationJobSL.cs:35-46`; sort
+  `CreatedAt` ascending, `Service/NHI.Service.DAO.ClaimValidator/Implementation/V1/ValidationJobSL.cs:121-125`).
+  A thrown job is `Pending` again with `RetryCount` + 1 and `ErrorMessage`, `Abandoned` at
+  `MaxRetry` (DTO `:62-87`). Defaults: `LockTimeoutSeconds` 600, `MaxRetry` 3,
+  `WorkerIntervalSeconds` 5 (`ETL/NHI.ETL.ClaimValidator/appsettings.json:11-15`).
+- Recovery: every 5 s the oldest `Processing` job whose `LockedAt` is over 600 s old is set back
+  to `Pending`, lock cleared, `RetryCount` untouched (DTO `:89-101`,
+  `Workers/JobRecoveryWorker.cs:27-35`). It rewrites the document only — the worker is not
+  cancelled and stays inside that job. So a job shown `Pending` with history
+  Pending → Processing → Pending, `RetryCount` 0 and no `ErrorMessage` is the job the worker is
+  still running (or hung in); it is the head of the queue, not a waiting job. When the run ends
+  the worker writes `Done` by `_id` whatever the status then is (DAO `:153-156`).
+- What a job costs: one Oracle query for the batch's distinct (醫令, date) pairs
+  (`Service/NHI.Service.DTO.ClaimValidator/Implementation/V1/ClaimDataSL.cs:86-121`), then per
+  pair a claim query, the fill queries and the rules (`Workers/ClaimValidationWorker.cs:103-150`).
+  Results reach `claim_results` only every 50,000 rows and at the end (`:29`, `:218-219`, `:153`),
+  so a running job of fewer rows shows none. No Oracle command timeout is set
+  (`Program.cs:32-37`; ODP.NET's default is no limit — from its documentation, not tested here):
+  a query that never returns holds the worker for ever.
+- The log, per job: `取得 Job <id>，開始執行`, then `Job <id> 執行完成` or `執行失敗`
+  (`ValidationJobWorkerBase.cs:50`, `:61`, `:65`), `[DATA][JOB] Action=StatusTransition …`
+  (`:82-84`; `Reason=LockTimeout` from recovery, `JobRecoveryWorker.cs:40`), and at the end only
+  `[PERF][JOB] … JobTotalSeconds … OracleCommands=<every SQL text>`
+  (`Diagnostics/JobPerformanceDiagnostics.cs:48-51`). Nothing is logged while a job runs short of
+  a 50,000-row flush (`ClaimValidationWorker.cs:462`).
+- Seen on the intranet site (owner's screenshots in session, 2026-11-24, not ingested): 15,298
+  whole-tree jobs created 15:01:41 (+08:00), run by the container `nhi-claimvalidator-etl-demo`
+  (`WorkerId` its host name). Its log, UTC: three small batches `Done` in 2.3 s, 1.9 s (130 rows,
+  146 Oracle commands) and 10.7 s (1,453 rows, 891 commands); then a 住院 batch (`HospDataType`
+  22) dequeued 07:02:59, `Reason=LockTimeout` at 07:13:02, and `已寫入 50000 筆` at 07:25:39,
+  07:31:24, 07:35:27, 07:59:29 — 200,000 rows in 56 min, about 59 rows/s, the job running and the
+  store saying `Pending` (the recovered shape above). Slow, not hung; every other job waits
+  behind it. The older `nhi-claimvalidator-etl` container logged nothing that afternoon, so it
+  does not read this queue (inferred: it would have taken the recovered job at 07:13).
+- What follows from the code while such a job runs (inferred, not tested): a restart, or a second
+  ETL container, starts the job again from its first row — it is `Pending` and the oldest — and
+  two workers would then run it at once; `ETL__LockTimeoutSeconds` above the longest job's run
+  time is what makes more than one container safe. The diagnostics keep every Oracle command's
+  SQL text of a job in memory until it ends (`Diagnostics/JobPerformanceDiagnostics.cs:87-95`,
+  `:143`), about one command per one to two rows in the small jobs above.
