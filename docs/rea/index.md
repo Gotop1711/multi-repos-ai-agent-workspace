@@ -62,5 +62,5 @@ Ruling (owner, 2026-11-19): the ui follows the kernel's `demo` only — one bran
 - [ui-validation-result-fee-ym](plans/ui-validation-result-fee-ym.md) — shipped `3cb65b7`
 - [ui-api-upstream](plans/ui-api-upstream.md) — shipped, deployed: `/api` upstream a run-time value, `:8081` → `demo` kernel
 - [ui-upload-drawer-payment-only](plans/ui-upload-drawer-payment-only.md) — shipped `REA_UI@147c44d` on `feature-upload-drawer-payment-only`: the 申報資料上傳 button and drawer are on the 支付標準 page only, before 查詢條件 (owner, 2026-11-20/23); awaits the owner's dev check, merge and `Verified:`
-- [ui-addon-department-options](plans/ui-addon-department-options.md) — signed: 加成's 就醫科別 gets all 50 kernel codes; applied on `feature-addOn-extra`, awaits the owner's commit
+- [ui-addon-department-options](plans/ui-addon-department-options.md) — shipped `REA_UI@d6c9f9c`: 加成's 就醫科別 has all 50 kernel codes
 - [ui-addon-level-evaluation](plans/ui-addon-level-evaluation.md) — draft: 加成小計 ignores 層級別 (a 00105B rule set reads 87.0% where no case passes 70)

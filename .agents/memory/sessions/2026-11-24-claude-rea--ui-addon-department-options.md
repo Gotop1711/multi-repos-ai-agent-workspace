@@ -12,14 +12,14 @@ Then: plan ui-addon-department-options signed (`feature-addOn-extra`) — implem
   second defect: 加成小計 87.0% 最高 adds a 醫學中心／區域醫院 item to a 地區醫院 one — the evaluator
   never reads 層級別. Plan ui-addon-level-evaluation (draft; the owner is still weighing it).
 - Both tried first on a disposable copy (`.agents/scratch/2026-11-24-ui-addon`, its own git).
-- Signed plan, step 1 applied in the child's working tree on `feature-addOn-extra` (= `develop@f07ae93`,
-  the owner's rebase): vitest 56 files / 1019 tests, lint 0 errors. Not committed (below).
+- Signed plan, step 1 applied on `feature-addOn-extra` (= `develop@f07ae93`, the owner's rebase):
+  vitest 56 / 1019, lint 0 errors; the owner committed `REA_UI@d6c9f9c` (blobs = tested), `Shipped:`.
 - add-on › Known limits: the option-list gaps, the evaluator's blind fields, the 360 cut.
 
 ## Decisions & pitfalls
 - Before `Signed:` the harness refused the child edit (and a `curl` of the demo kernel's options
   endpoint); after it the edit went through but `git commit` in the child was refused again, as on
-  2026-11-19 — the commit stays the owner's, so no `Shipped:` yet.
+  2026-11-19 — the owner committed; `Shipped:` added after comparing the blobs.
 - The owner named an existing, merged branch (`origin` gone) and had already rebased it onto
   `develop`; the plan's body branch was rewritten to match the signed `Writes:`.
 - A copy under `.agents/scratch/` with `node_modules` symlinked runs vitest and eslint as the child
@@ -28,8 +28,8 @@ Then: plan ui-addon-department-options signed (`feature-addOn-extra`) — implem
   list membership fixed it (864 → 72 cases). 日 and 費用 keep per-value samples (tier maps).
 
 ## TODO
-- Owner: commit the two files on `feature-addOn-extra` (message in the plan's step 1); the agent
-  then adds `Shipped:` and re-cites add-on › Known limits. Then `npm run dev` per Done when.
+- Owner: `npm run dev` per the plan's Done when; merge `feature-addOn-extra` into `develop`;
+  `Verified:` on ui-addon-department-options; add-on › Known limits then re-cites `develop`.
 - Owner: plan ui-addon-level-evaluation — sign, amend or abandon; 醫令類別 / 處方調劑方式 short
   lists (add-on › Known limits) — plan or leave.
 - add-on's body is cited at `REA_UI@8242685`; `develop@f07ae93` merges `5e23e52` — a re-cite is due.

@@ -1,8 +1,9 @@
 # rea — ui-addon-department-options: the 加成 tab offers every 就醫科別 the kernel's code table has
 
-Status: signed
+Status: shipped
 Writes: REA_UI (feature-addOn-extra)
 Signed: gotop1711 — 2026-11-24
+Shipped: 2026-11-24 — REA_UI@d6c9f9c (feature-addOn-extra, local, over develop@f07ae93)
 
 ## Goal
 Owner's instruction, 2026-11-24, on a colleague's report (a table, shown in session; the rule set it
@@ -77,8 +78,8 @@ drift unnoticed (DRY by assertion — `src/` may not import `mock/`).
 Step 1 applied, 2026-11-24, after `Signed:`, to the child's working tree on `feature-addOn-extra` at
 `f07ae93` (`dictionary.js` modified, `dictionary.test.js` new): `npx vitest run` 56 files / 1019
 tests pass, `npm run lint` 0 errors (its 5 `max-len` warnings are `MainSetting.vue`'s, there before;
-the two changed files lint clean). The harness refused the agent's `git commit` in the child, so the
-commit is the owner's, with the message above; `Shipped:` follows its sha.
+the two changed files lint clean). The harness refused the agent's `git commit` in the child; the
+owner committed it as `d6c9f9c` (the message above, the two files, blobs identical to those tested).
 
 ## Done when
 `npm run dev` with `VITE_USE_MOCK=true`, 加成 tab, any order code, a sub-item with 其他條件 › 就醫科別:
