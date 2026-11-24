@@ -85,7 +85,11 @@ extra code anywhere): 就醫科別 34 of 50 (`:85-93` / `L660-714`, the kernel's
 `L207`; `A`–`F` absent, `6`, `8`, `G` with shortened labels); 層級別 4 of 4 (`:49` / `L97`).
 The evaluator, and so 加成小計 and its case list, reads of the 其他條件 only 年齡 and 就醫科別
 (`evaluate.js:69-86` at `@f07ae93`): a 層級別, 案件分類 or other condition never restricts a case, so two
-sub-items that differ only by 層級別 both count; and `canCoexist` compares two 就醫科別 lists without
+sub-items that differ only by 層級別 both count — a colleague's 00105B rule set reads 加成小計 87.0%
+最高, A001 17 (醫學中心／區域醫院) + A003 40 (地區醫院) + D001 20 + E001 10, where no case passes 70
+(`rea-ui/sources/2026-11-24-addon-00105b-rule-set.png.p1.jpg@1153ab78b298`, reproduced by
+`summarizeRuleSet`; plan ui-addon-level-evaluation). The summary's case list is cut, not widened, past
+360 combinations: later fields lose samples (`:263-269`). And `canCoexist` compares two 就醫科別 lists without
 their `op` (`:379-390`), so an 包含 list and a 不包含 list of the same 科別 read as able to co-exist
 and two disjoint ones as exclusive. Ruling (owner, 2026-11-20): the old plans add-on-api and add-on-api-contract,
 written for the retired `localStorage` document, are abandoned; a backend for 加成 starts from the

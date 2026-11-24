@@ -1,34 +1,33 @@
 # 2026-11-24 | claude | rea | ui-addon-department-options
 
 ## Task
-Owner, on a colleague's screenshot: the 加成 tab cannot express five 科別 (內分泌科, 感染科, 胸腔暨重症加護,
-老人醫學科, 脊椎骨科), so they fall to a rule set's 其餘科別 sub-item — it needs fixing.
+Owner, on a colleague's table and then the page behind it: the 加成 tab cannot express five 科別
+(內分泌科, 感染科, 胸腔暨重症加護, 老人醫學科, 脊椎骨科), so they fall to 其餘科別 — it needs fixing.
 
 ## Done
 - Cause: the add-on's compiled-in `DEPARTMENT_OPTIONS` (`REA_UI@f07ae93`) has 34 of the 50 codes of
-  the kernel's `PXX/997`; the rule editor's mock in the same repo and `REA_kernel@623250f
-  docs/codes/101.md` agree on the 50. 層級別 is complete and already multi-select — the report's first
-  line needs no change.
-- Plan ui-addon-department-options (draft): the 50-entry list, a drift test, Style; index hook.
-- add-on › Known limits: the measured gaps of the four table-backed lists (醫令類別 16/22, 處方調劑方式
-  9/15 too), that the evaluator reads only 年齡 and 就醫科別 of the 其他條件, and that `canCoexist`
-  ignores a 就醫科別 condition's `op`.
-- No child write stands; baseline `npx vitest run` on `develop@f07ae93`: 55 files / 1016 tests.
+  the kernel's `PXX/997`. Plan ui-addon-department-options (draft): the 50-entry list, a drift test.
+- The page screenshot, ingested (`rea-ui/sources/2026-11-24-addon-00105b-rule-set.png`), shows a
+  second defect: 加成小計 87.0% 最高 adds a 醫學中心／區域醫院 item to a 地區醫院 one — the evaluator
+  never reads 層級別. Plan ui-addon-level-evaluation (draft): `multi` conditions restrict a case.
+- Both tried on a disposable copy of the ui (`.agents/scratch/2026-11-24-ui-addon`, its own git):
+  56 files / 1019 tests, then 1023; the rule set reads 70 / 0; all ten seed summaries unchanged.
+- add-on › Known limits: the option-list gaps, the evaluator's blind fields, the 360 cut.
 
 ## Decisions & pitfalls
 - The harness refused the edit of `dictionary.js` before `Signed:` (and a `curl` of the demo kernel's
-  options endpoint). A test file written in the same turn did land; removed again so the child is
-  clean — the whole change waits for the signature, as the gate says.
-- Complete the copy rather than fetch `OptionsApi`: the add-on has no backend and reads its
-  dictionary synchronously; a test equal to the rule mock's list is the DRY the layout allows.
-- Only 就醫科別 is in the plan — the asked question. 醫令類別 / 處方調劑方式 gaps and the two evaluator
-  findings are in the module, not planned.
-- zsh aborts a `grep` line on an unquoted `--include=*.md` (`no matches found`); quote globs.
+  options endpoint). A test file written in the same turn did land; removed, the child is clean.
+- A copy under `.agents/scratch/` with `node_modules` symlinked runs vitest and eslint as the child
+  does; plain `node` imports `src/utils/addOn/*.js` directly (relative imports, `.js` suffixes).
+- Adding 層級別 as one more sampled field overran `MAX_COMBOS`: the cut dropped the 年齡 ≥ 5 cases and
+  最低 read 20. Sampling one value per list membership fixed it (864 → 72 cases).
+- Per-value sampling must stay for 日 and 費用: their tier maps give each value its own 成數.
+- My first expected sums listed 10 (the night item alone) — impossible, 其餘科別 always joins it.
+- No Chrome tool in this session; the simulation is the evaluator run on the rebuilt rule set.
 
 ## TODO
-- Owner: add `Writes: REA_UI (<branch>)` and `Signed:` to the plan (branch name proposed there);
-  then the agent applies step 1, runs the tests and adds `Shipped:`.
-- Owner: decide whether 醫令類別 / 處方調劑方式 are completed the same way, and whether 層級別 should
-  count in 加成小計 (a plan each, if yes).
+- Owner: `Writes:` + `Signed:` on either plan (branch names proposed in each); the agent then
+  applies it, runs the tests and adds `Shipped:`. They share no file.
+- Owner: 醫令類別 / 處方調劑方式 lists are short the same way (add-on › Known limits) — plan or leave.
 - add-on's body is cited at `REA_UI@8242685`; `develop@f07ae93` merges `5e23e52` (多組資格, 病房別,
-  加成小計, the 組合 dialog; the repo's `docs/addon-board-design.md` §14–16) — a re-cite is due.
+  加成小計, the 組合 dialog) — a re-cite is due.

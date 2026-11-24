@@ -3,10 +3,13 @@
 Status: draft
 
 ## Goal
-Owner's instruction, 2026-11-24, on a colleague's report (a screenshot in session, not ingested): five
+Owner's instruction, 2026-11-24, on a colleague's report (a table, shown in session; the rule set it
+is about: `docs/rea/rea-ui/sources/2026-11-24-addon-00105b-rule-set.png.md@3387b7e929e7`, its picture
+`….p1.jpg@1153ab78b298`): five
 科別 cannot be picked in a 加成 sub-item's 就醫科別 condition — 內分泌科, 感染科, 胸腔暨重症加護, 老人醫學科
-(內科 in the 支付標準's grouping) and 脊椎骨科 (外科). A rule set that gives 內科 and 外科 their own 成數 and
-every other 科別 a lower one therefore sends these five to the 其餘科別 sub-item at every 層級.
+(內科 in the 支付標準's grouping) and 脊椎骨科 (外科). That rule set (00105B) gives 內科 7 at 醫學中心／區域醫院
+(A002) and 30 at 地區醫院 (A004), 婦兒外科 17 (A001) and 40 (A003), and every other 科別 at 地區醫院 15 by a
+不包含 list (A005): the five fall to A005's 15 at 地區醫院 and to nothing at the other two 層級.
 
 Cause, at `REA_UI@f07ae93` (`develop` = `origin/develop`): the condition's options are the compiled-in
 `DEPARTMENT_OPTIONS` (`src/utils/addOn/dictionary.js:85-93`, wired at `:128-130`) — 34 codes. The
@@ -25,7 +28,8 @@ and the rule editor's list part again. Nothing else changes: the stored document
 the other option lists stay as they are (add-on › Known limits holds what was seen there).
 
 The report's other line — 醫學中心 and 區域醫院 in one sub-item — needs no change: 層級別 is already a
-multi-select with all four of the kernel's values (`dictionary.js:49,105`).
+multi-select with all four of the kernel's values (`dictionary.js:49,105`), and A001 / A002 use it so.
+The same picture's 加成小計 87.0% is a second defect, not this plan's: plan ui-addon-level-evaluation.
 
 ## Writes
 `REA_UI (feature-addOn-department-options)`, branched from `develop@f07ae93`. One commit. Nothing in
@@ -68,8 +72,13 @@ drift unnoticed (DRY by assertion — `src/` may not import `mock/`).
 2. `npx vitest run` (55 files / 1016 tests before the change), `npm run lint`; `Shipped:` line; add-on
    › Known limits re-cited.
 
+Tried in session on a disposable copy of `f07ae93` outside the child, the list taken from this file:
+`npx vitest run` 56 files / 1019 tests pass, `npm run lint` 0 errors (the 5 `max-len` warnings of
+`MainSetting.vue` are there before the change).
+
 ## Done when
 `npm run dev` with `VITE_USE_MOCK=true`, 加成 tab, any order code, a sub-item with 其他條件 › 就醫科別:
 the dropdown lists 50 科別, among them 內分泌科, 感染科, 胸腔暨重症加護, 老人醫學科 and 脊椎骨科; picking
-them shows their names on the sub-item card. The colleague's rule set, re-opened, takes the five into
-its 內科 and 外科 sub-items (and into the 其餘科別 sub-item's 不包含 list). Tests pass, lint clean.
+them shows their names on the sub-item card. The colleague's rule set, re-opened, takes 內分泌科, 感染科,
+胸腔暨重症加護 and 老人醫學科 into A002 and A004, 脊椎骨科 into A001 and A003, and all five into A005's
+不包含 list. Tests pass, lint clean.
