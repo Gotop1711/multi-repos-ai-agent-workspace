@@ -80,7 +80,8 @@ route is a backend decision. The 其他條件 option lists are compiled-in copie
 (`REA_UI@f07ae93 src/utils/addOn/dictionary.js` against `REA_kernel@623250f docs/codes/101.md`, no
 extra code anywhere): 就醫科別 34 of 50 (`:85-93` / `L660-714`, the kernel's own source being
 `PXXT_CODE` `PXX/997`, `…/Codes/V1.0/_101.cs:855-858`) — 內分泌科 `AG`, 感染科 `AH`, 胸腔暨重症加護 `AJ`,
-老人醫學科 `AK`, 脊椎骨科 `HA` and eleven more cannot be picked (plan ui-addon-department-options);
+老人醫學科 `AK`, 脊椎骨科 `HA` and eleven more cannot be picked (plan ui-addon-department-options gives all 50,
+applied on `feature-addOn-extra`, uncommitted);
 醫令類別 16 of 22 (`:72-79` / `L160`; `E`, `F`, `G`, `H`, `Y`, `Z` absent); 處方調劑方式 9 of 15 (`:80-84` /
 `L207`; `A`–`F` absent, `6`, `8`, `G` with shortened labels); 層級別 4 of 4 (`:49` / `L97`).
 The evaluator, and so 加成小計 and its case list, reads of the 其他條件 only 年齡 and 就醫科別

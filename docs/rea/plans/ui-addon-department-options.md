@@ -1,6 +1,8 @@
 # rea — ui-addon-department-options: the 加成 tab offers every 就醫科別 the kernel's code table has
 
-Status: draft
+Status: signed
+Writes: REA_UI (feature-addOn-extra)
+Signed: gotop1711 — 2026-11-24
 
 ## Goal
 Owner's instruction, 2026-11-24, on a colleague's report (a table, shown in session; the rule set it
@@ -32,8 +34,8 @@ multi-select with all four of the kernel's values (`dictionary.js:49,105`), and 
 The same picture's 加成小計 87.0% is a second defect, not this plan's: plan ui-addon-level-evaluation.
 
 ## Writes
-`REA_UI (feature-addOn-department-options)`, branched from `develop@f07ae93`. One commit. Nothing in
-`REA_kernel`.
+`REA_UI (feature-addOn-extra)` — the owner's branch, rebased by the owner onto `develop@f07ae93` on
+2026-11-24 (its `origin` branch gone, merged as that commit). One commit. Nothing in `REA_kernel`.
 
 ## Style
 Conform to the file as it is: the list stays a compiled-in `[value, label]` array in
@@ -72,9 +74,11 @@ drift unnoticed (DRY by assertion — `src/` may not import `mock/`).
 2. `npx vitest run` (55 files / 1016 tests before the change), `npm run lint`; `Shipped:` line; add-on
    › Known limits re-cited.
 
-Tried in session on a disposable copy of `f07ae93` outside the child, the list taken from this file:
-`npx vitest run` 56 files / 1019 tests pass, `npm run lint` 0 errors (the 5 `max-len` warnings of
-`MainSetting.vue` are there before the change).
+Step 1 applied, 2026-11-24, after `Signed:`, to the child's working tree on `feature-addOn-extra` at
+`f07ae93` (`dictionary.js` modified, `dictionary.test.js` new): `npx vitest run` 56 files / 1019
+tests pass, `npm run lint` 0 errors (its 5 `max-len` warnings are `MainSetting.vue`'s, there before;
+the two changed files lint clean). The harness refused the agent's `git commit` in the child, so the
+commit is the owner's, with the message above; `Shipped:` follows its sha.
 
 ## Done when
 `npm run dev` with `VITE_USE_MOCK=true`, 加成 tab, any order code, a sub-item with 其他條件 › 就醫科別:

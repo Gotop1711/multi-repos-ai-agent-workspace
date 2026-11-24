@@ -3,31 +3,33 @@
 ## Task
 Owner, on a colleague's table and then the page behind it: the 加成 tab cannot express five 科別
 (內分泌科, 感染科, 胸腔暨重症加護, 老人醫學科, 脊椎骨科), so they fall to 其餘科別 — it needs fixing.
+Then: plan ui-addon-department-options signed (`feature-addOn-extra`) — implement it.
 
 ## Done
 - Cause: the add-on's compiled-in `DEPARTMENT_OPTIONS` (`REA_UI@f07ae93`) has 34 of the 50 codes of
-  the kernel's `PXX/997`. Plan ui-addon-department-options (draft): the 50-entry list, a drift test.
+  the kernel's `PXX/997`. Plan ui-addon-department-options: the 50-entry list, a drift test.
 - The page screenshot, ingested (`rea-ui/sources/2026-11-24-addon-00105b-rule-set.png`), shows a
   second defect: 加成小計 87.0% 最高 adds a 醫學中心／區域醫院 item to a 地區醫院 one — the evaluator
-  never reads 層級別. Plan ui-addon-level-evaluation (draft): `multi` conditions restrict a case.
-- Both tried on a disposable copy of the ui (`.agents/scratch/2026-11-24-ui-addon`, its own git):
-  56 files / 1019 tests, then 1023; the rule set reads 70 / 0; all ten seed summaries unchanged.
+  never reads 層級別. Plan ui-addon-level-evaluation (draft; the owner is still weighing it).
+- Both tried first on a disposable copy (`.agents/scratch/2026-11-24-ui-addon`, its own git).
+- Signed plan, step 1 applied in the child's working tree on `feature-addOn-extra` (= `develop@f07ae93`,
+  the owner's rebase): vitest 56 files / 1019 tests, lint 0 errors. Not committed (below).
 - add-on › Known limits: the option-list gaps, the evaluator's blind fields, the 360 cut.
 
 ## Decisions & pitfalls
-- The harness refused the edit of `dictionary.js` before `Signed:` (and a `curl` of the demo kernel's
-  options endpoint). A test file written in the same turn did land; removed, the child is clean.
+- Before `Signed:` the harness refused the child edit (and a `curl` of the demo kernel's options
+  endpoint); after it the edit went through but `git commit` in the child was refused again, as on
+  2026-11-19 — the commit stays the owner's, so no `Shipped:` yet.
+- The owner named an existing, merged branch (`origin` gone) and had already rebased it onto
+  `develop`; the plan's body branch was rewritten to match the signed `Writes:`.
 - A copy under `.agents/scratch/` with `node_modules` symlinked runs vitest and eslint as the child
-  does; plain `node` imports `src/utils/addOn/*.js` directly (relative imports, `.js` suffixes).
-- Adding 層級別 as one more sampled field overran `MAX_COMBOS`: the cut dropped the 年齡 ≥ 5 cases and
-  最低 read 20. Sampling one value per list membership fixed it (864 → 72 cases).
-- Per-value sampling must stay for 日 and 費用: their tier maps give each value its own 成數.
-- My first expected sums listed 10 (the night item alone) — impossible, 其餘科別 always joins it.
-- No Chrome tool in this session; the simulation is the evaluator run on the rebuilt rule set.
+  does; plain `node` imports `src/utils/addOn/*.js` directly.
+- Adding 層級別 as one more sampled field overran `MAX_COMBOS` (最低 read 20); sampling one value per
+  list membership fixed it (864 → 72 cases). 日 and 費用 keep per-value samples (tier maps).
 
 ## TODO
-- Owner: `Writes:` + `Signed:` on either plan (branch names proposed in each); the agent then
-  applies it, runs the tests and adds `Shipped:`. They share no file.
-- Owner: 醫令類別 / 處方調劑方式 lists are short the same way (add-on › Known limits) — plan or leave.
-- add-on's body is cited at `REA_UI@8242685`; `develop@f07ae93` merges `5e23e52` (多組資格, 病房別,
-  加成小計, the 組合 dialog) — a re-cite is due.
+- Owner: commit the two files on `feature-addOn-extra` (message in the plan's step 1); the agent
+  then adds `Shipped:` and re-cites add-on › Known limits. Then `npm run dev` per Done when.
+- Owner: plan ui-addon-level-evaluation — sign, amend or abandon; 醫令類別 / 處方調劑方式 short
+  lists (add-on › Known limits) — plan or leave.
+- add-on's body is cited at `REA_UI@8242685`; `develop@f07ae93` merges `5e23e52` — a re-cite is due.
