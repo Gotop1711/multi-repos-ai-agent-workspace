@@ -1,0 +1,75 @@
+# rea — ui-addon-department-options: the 加成 tab offers every 就醫科別 the kernel's code table has
+
+Status: draft
+
+## Goal
+Owner's instruction, 2026-11-24, on a colleague's report (a screenshot in session, not ingested): five
+科別 cannot be picked in a 加成 sub-item's 就醫科別 condition — 內分泌科, 感染科, 胸腔暨重症加護, 老人醫學科
+(內科 in the 支付標準's grouping) and 脊椎骨科 (外科). A rule set that gives 內科 and 外科 their own 成數 and
+every other 科別 a lower one therefore sends these five to the 其餘科別 sub-item at every 層級.
+
+Cause, at `REA_UI@f07ae93` (`develop` = `origin/develop`): the condition's options are the compiled-in
+`DEPARTMENT_OPTIONS` (`src/utils/addOn/dictionary.js:85-93`, wired at `:128-130`) — 34 codes. The
+kernel's 就醫科別 is the code table `PXXT_CODE` `PXX/997` (`REA_kernel@623250f`
+`src/Service/NHI.Service.DTO.ClaimValidator/Specification/V1/Codes/V1.0/_101.cs:855-858`), whose 50
+codes are listed in `REA_kernel@623250f docs/codes/101.md:660-714` and, identically, in the ui's own
+rule-editor mock (`REA_UI@f07ae93 mock/rulesData.js:323-350`). The sixteen the add-on lacks: `00` 不分科,
+`82` 放射線科, `83` 病理科, `84` 核醫科, `2A` 結核科, `2B` 洗腎科, `AG` 內分泌科, `AH` 感染科, `AI` 潛醫科,
+`AJ` 胸腔暨重症加護, `AK` 老人醫學科, `FA` 放射診斷科, `FB` 放射腫瘤科, `GA` 口腔顏面外科, `HA` 脊椎骨科,
+`TB` 肺結核. No code is extra and no shared label differs. The live table was not read (the probe of
+the demo kernel's `GET /api/v1/Options/PxxtCode/PXX/997` was refused in session); the two in-tree
+lists are the evidence.
+
+When this ships the add-on's list is those 50 codes, same labels, same order, and a test fails if it
+and the rule editor's list part again. Nothing else changes: the stored document, the evaluator and
+the other option lists stay as they are (add-on › Known limits holds what was seen there).
+
+The report's other line — 醫學中心 and 區域醫院 in one sub-item — needs no change: 層級別 is already a
+multi-select with all four of the kernel's values (`dictionary.js:49,105`).
+
+## Writes
+`REA_UI (feature-addOn-department-options)`, branched from `develop@f07ae93`. One commit. Nothing in
+`REA_kernel`.
+
+## Style
+Conform to the file as it is: the list stays a compiled-in `[value, label]` array in
+`src/utils/addOn/dictionary.js` (pure constants shared by the views, the summary text, the evaluator
+and the mock), 100-column lines. No fetch of the kernel's options endpoint, no new module: the add-on
+has no backend yet and its dictionary is read synchronously (YAGNI). The one new test mirrors the
+source path (`tests/unit/utils/addOn/dictionary.test.js`) and reads the rule mock the way
+`tests/unit/utils/rule/ruleSchemaUtils.test.js:2` does, so the two copies in the repository cannot
+drift unnoticed (DRY by assertion — `src/` may not import `mock/`).
+
+## Steps
+1. `fix(add-on): 就醫科別補齊 kernel 代碼檔 PXX/997 的 50 個科別` — `src/utils/addOn/dictionary.js:85-93`
+   becomes, under a one-line comment naming the source:
+   ```js
+   // 就醫科別：與規則編輯器同一份代碼（kernel 代碼檔 PXX/997），順序相同
+   export const DEPARTMENT_OPTIONS = [
+     ['00', '不分科'], ['01', '家醫科'], ['02', '內科'], ['03', '外科'], ['04', '小兒科'],
+     ['05', '婦產科'], ['06', '骨科'], ['07', '神經外科'], ['08', '泌尿科'], ['09', '耳鼻喉科'],
+     ['10', '眼科'], ['11', '皮膚科'], ['12', '神經科'], ['13', '精神科'], ['14', '復健科'],
+     ['15', '整形外科'], ['22', '急診醫學科'], ['23', '職業醫學科'], ['40', '牙科'], ['60', '中醫科'],
+     ['81', '麻醉科'], ['82', '放射線科'], ['83', '病理科'], ['84', '核醫科'], ['2A', '結核科'],
+     ['2B', '洗腎科'], ['AA', '消化內科'], ['AB', '心臟血管內科'], ['AC', '胸腔內科'],
+     ['AD', '腎臟內科'], ['AE', '風濕免疫科'], ['AF', '血液腫瘤科'], ['AG', '內分泌科'],
+     ['AH', '感染科'], ['AI', '潛醫科'], ['AJ', '胸腔暨重症加護'], ['AK', '老人醫學科'],
+     ['BA', '直腸外科'], ['BB', '心臟血管外科'], ['BC', '胸腔外科'], ['BD', '消化外科'],
+     ['CA', '小兒外科'], ['CB', '新生兒科'], ['DA', '疼痛科'], ['EA', '居家照護'],
+     ['FA', '放射診斷科'], ['FB', '放射腫瘤科'], ['GA', '口腔顏面外科'], ['HA', '脊椎骨科'],
+     ['TB', '肺結核']
+   ];
+   ```
+   New `tests/unit/utils/addOn/dictionary.test.js`, three cases: `DEPARTMENT_OPTIONS` equals the
+   `[value, label]` pairs of the rule mock's `departmentOptions` (code 101 → condition `department`);
+   the five reported codes carry their labels (`AG`, `AH`, `AJ`, `AK`, `HA`); a rule set of 內科 30
+   (`in [02, AG, AH, AJ, AK]`) and 其餘科別 15 (`notIn` the same list) gives 30 for `AG` and 15 for
+   `10` through `evaluateRuleSet`.
+2. `npx vitest run` (55 files / 1016 tests before the change), `npm run lint`; `Shipped:` line; add-on
+   › Known limits re-cited.
+
+## Done when
+`npm run dev` with `VITE_USE_MOCK=true`, 加成 tab, any order code, a sub-item with 其他條件 › 就醫科別:
+the dropdown lists 50 科別, among them 內分泌科, 感染科, 胸腔暨重症加護, 老人醫學科 and 脊椎骨科; picking
+them shows their names on the sub-item card. The colleague's rule set, re-opened, takes the five into
+its 內科 and 外科 sub-items (and into the 其餘科別 sub-item's 不包含 list). Tests pass, lint clean.

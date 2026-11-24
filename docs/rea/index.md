@@ -62,3 +62,4 @@ Ruling (owner, 2026-11-19): the ui follows the kernel's `demo` only — one bran
 - [ui-validation-result-fee-ym](plans/ui-validation-result-fee-ym.md) — shipped `3cb65b7`
 - [ui-api-upstream](plans/ui-api-upstream.md) — shipped, deployed: `/api` upstream a run-time value, `:8081` → `demo` kernel
 - [ui-upload-drawer-payment-only](plans/ui-upload-drawer-payment-only.md) — shipped `REA_UI@147c44d` on `feature-upload-drawer-payment-only`: the 申報資料上傳 button and drawer are on the 支付標準 page only, before 查詢條件 (owner, 2026-11-20/23); awaits the owner's dev check, merge and `Verified:`
+- [ui-addon-department-options](plans/ui-addon-department-options.md) — draft: the 加成 tab's 就醫科別 offers 34 of the kernel's 50 codes (內分泌科, 感染科, 胸腔暨重症加護, 老人醫學科, 脊椎骨科 among the missing); complete the list, a test ties it to the rule editor's

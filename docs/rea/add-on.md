@@ -76,6 +76,17 @@ the seed codes (83037C checked 2026-11-19).
 ## Known limits
 `getAddOnConfigs` issues one GET per listed code (9 per query page, 10 per copy page) — a batch
 route is a backend decision. The 其他條件 option lists are compiled-in copies, not the kernel's
-`options` endpoints. Ruling (owner, 2026-11-20): the old plans add-on-api and add-on-api-contract,
+`options` endpoints, and three of the four table-backed ones are short of the kernel's lists
+(`REA_UI@f07ae93 src/utils/addOn/dictionary.js` against `REA_kernel@623250f docs/codes/101.md`, no
+extra code anywhere): 就醫科別 34 of 50 (`:85-93` / `L660-714`, the kernel's own source being
+`PXXT_CODE` `PXX/997`, `…/Codes/V1.0/_101.cs:855-858`) — 內分泌科 `AG`, 感染科 `AH`, 胸腔暨重症加護 `AJ`,
+老人醫學科 `AK`, 脊椎骨科 `HA` and eleven more cannot be picked (plan ui-addon-department-options);
+醫令類別 16 of 22 (`:72-79` / `L160`; `E`, `F`, `G`, `H`, `Y`, `Z` absent); 處方調劑方式 9 of 15 (`:80-84` /
+`L207`; `A`–`F` absent, `6`, `8`, `G` with shortened labels); 層級別 4 of 4 (`:49` / `L97`).
+The evaluator, and so 加成小計 and its case list, reads of the 其他條件 only 年齡 and 就醫科別
+(`evaluate.js:69-86` at `@f07ae93`): a 層級別, 案件分類 or other condition never restricts a case, so two
+sub-items that differ only by 層級別 both count; and `canCoexist` compares two 就醫科別 lists without
+their `op` (`:379-390`), so an 包含 list and a 不包含 list of the same 科別 read as able to co-exist
+and two disjoint ones as exclusive. Ruling (owner, 2026-11-20): the old plans add-on-api and add-on-api-contract,
 written for the retired `localStorage` document, are abandoned; a backend for 加成 starts from the
 contract above (`git log` keeps both plans).
