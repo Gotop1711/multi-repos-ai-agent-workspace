@@ -61,5 +61,4 @@ Ruling (owner, 2026-11-19): the ui follows the kernel's `demo` only — one bran
 - [ui-no-prototype-references](plans/ui-no-prototype-references.md) — draft: no prototype mentions
 - [ui-validation-result-fee-ym](plans/ui-validation-result-fee-ym.md) — shipped `3cb65b7`
 - [ui-api-upstream](plans/ui-api-upstream.md) — shipped, deployed: `/api` upstream a run-time value, `:8081` → `demo` kernel
-- [ui-addon-refurbish](plans/ui-addon-refurbish.md) — shipped: the 加成 page rebuilt to the design document, `REA_UI@8242685` on `feature-addOn-refurbish` 
 - [ui-upload-drawer-payment-only](plans/ui-upload-drawer-payment-only.md) — shipped `REA_UI@147c44d` on `feature-upload-drawer-payment-only`: the 申報資料上傳 button and drawer are on the 支付標準 page only, before 查詢條件 (owner, 2026-11-20/23); awaits the owner's dev check, merge and `Verified:`
