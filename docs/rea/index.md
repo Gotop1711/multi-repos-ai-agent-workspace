@@ -64,5 +64,5 @@ Ruling (owner, 2026-11-19): the ui follows the kernel's `demo` only — one bran
 - [ui-upload-drawer-payment-only](plans/ui-upload-drawer-payment-only.md) — shipped `REA_UI@147c44d` on `feature-upload-drawer-payment-only`: the 申報資料上傳 button and drawer are on the 支付標準 page only, before 查詢條件 (owner, 2026-11-20/23); awaits the owner's dev check, merge and `Verified:`
 - [ui-addon-department-options](plans/ui-addon-department-options.md) — shipped `REA_UI@d6c9f9c`: 加成's 就醫科別 has all 50 kernel codes
 - [ui-addon-level-evaluation](plans/ui-addon-level-evaluation.md) — draft: 加成小計 ignores 層級別 (a 00105B rule set reads 87.0% where no case passes 70)
-- [ui-addon-kernel-api](plans/ui-addon-kernel-api.md) — draft: 加成 on the `AddOnConfig` spec
+- [ui-addon-kernel-api](plans/ui-addon-kernel-api.md) — shipped `11ce8e0`: 加成 on `AddOnConfig`
 - [ui-addon-daytiers-case](plans/ui-addon-daytiers-case.md) — blocked: the `dayTiers` exception

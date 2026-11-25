@@ -1,12 +1,15 @@
 # rea — ui-addon-kernel-api: the 加成 tab loads from and saves to the kernel's AddOnConfig
 
-Status: draft
+Status: shipped
+Writes: REA_UI (feature-addOn-extra)
+Signed: gotop1711 — 2026-11-25
+Shipped: 2026-11-25 — REA_UI@9c880c7, REA_UI@11ce8e0 (feature-addOn-extra, over 9180866; not pushed)
 
 ## Goal
 The system architect's contract for the 加成 backend (owner, 2026-11-25; three pages, ingested:
 `docs/rea/sources/2026-11-25-addon-config-spec.md.md@6bd4e8c34496` = O,
-`…/2026-11-25-addon-config-backend-api-spec.md.md@3730a0ecfd9c` = B,
-`…/2026-11-25-addon-config-frontend-spec.md.md@6af96dc9d563` = F). This phase the ui changes its API
+`docs/rea/sources/2026-11-25-addon-config-backend-api-spec.md.md@3730a0ecfd9c` = B,
+`docs/rea/sources/2026-11-25-addon-config-frontend-spec.md.md@6af96dc9d563` = F). This phase the ui changes its API
 wiring only (F L15): F1 the PascalCase pass covers `AddOnConfig`, F2 loading reads
 `GET /api/v1/AddOnConfig/{OrderCode}/Current`, F4 saving is `POST /api/v1/AddOnConfig` with a
 one-element array, F5 an `ApiErrorResponse` message reaches the screen, F9 the 複製… button is hidden

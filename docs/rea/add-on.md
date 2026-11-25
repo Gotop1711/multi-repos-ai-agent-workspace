@@ -68,20 +68,34 @@ outside `interceptors.js`'s PascalCase list (`:14-15`), so the body is sent as i
 camelize pass is the identity on these keys (plan ui-addon-kernel-api changes both).
 
 ## API and mock
-`GET /api/v1/AddOnConfig?OrderCode=` (404 → `getAddOnConfig` returns `data: null`), `PUT
-/api/v1/AddOnConfig/:id` (id = the stored id or, for a new set, the order code; stale `revision` →
-409, `validateRuleSet` failure → 422 with `errors`; success bumps `revision`), `POST
-/api/v1/AddOnConfig/:id/copy` `{ targetOrderCodes, mode: clone|attach, options { handling,
-suffixNames } }` → `{ copied, skipped }`; the mock also answers `POST /api/v1/AddOnValidate` and
-`/api/v1/AddOnEvaluate` `{ orderCode, case }` (`mock/addOnApi.js`, `createAddOnApi`, in-memory,
-seeded by `mock/addOnData.js` — rule sets for ten real order codes, `mock/index.js`). The seeds'
-rates are illustrative, marked 示範值 in their notes. Unchanged at `@2843adf` (`index.ts`,
-`addOnApi.js` last changed `8242685`); `mock/index.js:231-238` passes the request body through
-unconverted. 醫令查詢 under the mock reads `mock/payItemData.js` (rea-ui › Run / test).
+At `REA_UI@11ce8e0` (`feature-addOn-extra`, plan ui-addon-kernel-api, 2026-11-25) the page speaks the
+architect's contract (› The kernel contract): `GET /api/v1/AddOnConfig/{OrderCode}/Current` (404 →
+`getAddOnConfig` returns `data: null`, `api/modules/addOn/index.ts:13-25`), `POST /api/v1/AddOnConfig`
+with `[ruleSet]`, the answer's first element becoming the store's rule set (`index.ts:37-43`; stale
+`revision` → 409, failed check → 400). The kernel's `ApiErrorResponse` has no `message`, so
+`formatErrorResponseV1` falls back to `errors[0].message`, then `title` (`api/request.js:98-106`; for
+every endpoint, a framework `ProblemDetails` now shows its `title`). `AddOnConfig` is a kernel path for
+the PascalCase pass (`api/interceptors.js:14-16`) with one exception: the keys of `dayTiers` go verbatim
+(`:19-21,26`; `caseTransform.js:39-60,78-79`; the ruling, › The kernel contract). The 複製… button is
+hidden (`views/AddOn.vue:62,111`, `copyEnabled = false`: no `/copy` this phase); `copyAddOnConfig`
+(`index.ts:45-50`) and `AddOnCopyDialog` stay, unreachable. `AddOnRuleSet` carries the server's
+`createdAt` / `updatedAt` (`types.ts:83-85`). After a save the end date reads 「… 至 -」: no
+`effectiveEnd` comes back (F7, next phase).
+
+The mock (`mock/addOnApi.js`, `createAddOnApi`, in-memory, seeded by `mock/addOnData.js` — rule sets
+for ten real order codes, rates illustrative, marked 示範值) answers the same: `/Current` (`:72-75`); the
+batch `POST` (`:77-106`: an empty or invalid batch → 400 「加成設定未通過檢查」 with `{ code, path,
+message }` errors, a stale `revision` → 409 「加成設定版本衝突」, success stores `id ?? orderCode`,
+`revision + 1`, `createdAt` / `updatedAt`, drops `effectiveEnd`, answers the array in order); errors as
+`{ traceId, status, title, errors }` (`:9-11`). `mock/index.js:233-236` camelizes the body first, as the
+RuleSet route does. It keeps `POST …/{id}/copy`, `…/{id}/validate`, `/api/v1/AddOnValidate` and
+`/api/v1/AddOnEvaluate` `{ orderCode, case }`. 醫令查詢 under the mock reads `mock/payItemData.js`
+(rea-ui › Run / test).
 
 ## The kernel contract (specified 2026-11-25, not built)
 The system architect's three pages (owner, 2026-11-25): `sources/2026-11-25-addon-config-spec.md.md@6bd4e8c34496`
-(O), `…-backend-api-spec.md.md@3730a0ecfd9c` (B), `…-frontend-spec.md.md@6af96dc9d563` (F); a
+(O), `sources/2026-11-25-addon-config-backend-api-spec.md.md@3730a0ecfd9c` (B),
+`sources/2026-11-25-addon-config-frontend-spec.md.md@6af96dc9d563` (F); a
 reference until the kernel's code exists, which goes on the kernel's `demo` (owner, 2026-11-25).
 Five endpoints, bare PascalCase JSON, nulls not output, `DateOnly` dates, timestamps +08:00, no auth
 (B L15-27):
@@ -115,7 +129,7 @@ Five endpoints, bare PascalCase JSON, nulls not output, `DateOnly` dates, timest
   check 2026-11-25). Ruling (owner, 2026-11-25): the keys of `dayTiers` go verbatim (`weekend`, the
   `Day` value they price; B L13 stores keys as received), the ui's one exception, so a kernel 試算
   looking a day up by exact key finds it. The exception goes once that 試算 exists and compares ignoring
-  case: plan ui-addon-daytiers-case. Until plan ui-addon-kernel-api ships, nothing is sent at all.
+  case: plan ui-addon-daytiers-case. Shipped 2026-11-25, `REA_UI@9c880c7` (› API and mock).
 
 ## Known limits
 `getAddOnConfigs` issues one GET per listed code (9 per query page, 10 per copy page) — a batch
