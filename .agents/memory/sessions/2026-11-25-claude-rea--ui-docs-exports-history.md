@@ -12,7 +12,8 @@ local agent, so delete and ignore? Then, agreed with 99: delete both, ignore bot
   generator; `exports/*.html` are `build-export.mjs` output (`:14`); `exports/*.md` is an older copy.
 - Plan ui-remove-docs-exports: drafted, signed on `develop` (owner), `Amended:` to match; shipped
   `REA_UI@9180866` on local `develop` over `2843adf` — 4 files gone, `/docs/` `/exports/` ignored
-  (`.gitignore:44-46`); vitest 57 / 1037, lint 0 errors, build OK. Not pushed.
+  (`.gitignore:44-46`); vitest 57 / 1037, lint 0 errors, build OK. Owner pushed `develop` and
+  verified (`Verified:` dash fixed to ` — `, `Status:` set); `plan done`.
 
 ## Decisions & pitfalls
 - Not ingested: `ingest` refuses a file inside `projects/` (a child's document is cited
@@ -24,10 +25,10 @@ local agent, so delete and ignore? Then, agreed with 99: delete both, ignore bot
   hook saved no line — macOS `fold -w 100` did not count as estimated; measure with `fold` itself.
 - First draft said `5e23e52` reached `develop` in `66aaf3b`; it was already there (`f07ae93`).
 - zsh: `$C:exports/…` applies the `:e` modifier — write `${C}:path` in git object names.
-
 - rea-ui index sits at its cap (100): the ignore is not restated there — `.gitignore:44` and the
   commit say it.
 
 ## TODO
-- Owner: push `develop` (`9180866`), then `Verified:`.
-- 99: keep a copy of the spec before pulling the removal (plan › Consequence).
+- 99: keep a copy of the spec before pulling `9180866` — the pull deletes it from his tree.
+- Plan ui-addon-level-evaluation L40: re-cite to `REA_UI@5e23e52 docs/addon-board-design.md:386`
+  when that plan is taken up (the file is gone from `develop`).
