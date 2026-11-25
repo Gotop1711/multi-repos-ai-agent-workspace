@@ -40,7 +40,7 @@ Ruling (owner, 2026-11-19): the ui follows the kernel's `demo` only — one bran
 - [rea-proto](rea-proto/index.md) — `REA_PROTO` (read-only): the template defining the desired forms
 - [rea-proto-be](rea-proto-be/index.md) — `REA_PROTO_BE` (read-only, no upstream): `NhiDeclareVerify` — run, what each mode needs, entry points, storage, who calls it
 - [rea-proto-data-creator](rea-proto-data-creator/index.md) — `REA_PROTO_DATA_CREATOR` (write, no upstream): Node.js; 15 採集規則 → one body file per rule kind, kernel or prototype
-- [rea-proto-payment-snapshot](rea-proto-payment-snapshot/index.md) — the frozen Payment service on App Platform (plan payment-snapshot, verified 2026-11-16); no consumer since 2026-11-18 (ui-deployment › The pipeline)
+- [rea-proto-payment-snapshot](rea-proto-payment-snapshot/index.md) — the frozen Payment service on App Platform; no consumer since 2026-11-18 (ui-deployment › The pipeline)
 
 ## Plans
 - [306-main-setting](plans/306-main-setting.md) — shipped `REA_UI@8281dbb`: the 306 entry (five defects of an unmapped 主設定); awaits the owner's check
@@ -65,3 +65,4 @@ Ruling (owner, 2026-11-19): the ui follows the kernel's `demo` only — one bran
 - [ui-addon-department-options](plans/ui-addon-department-options.md) — shipped `REA_UI@d6c9f9c`: 加成's 就醫科別 has all 50 kernel codes
 - [ui-addon-level-evaluation](plans/ui-addon-level-evaluation.md) — draft: 加成小計 ignores 層級別 (a 00105B rule set reads 87.0% where no case passes 70)
 - [ui-addon-kernel-api](plans/ui-addon-kernel-api.md) — draft: 加成 on the `AddOnConfig` spec
+- [ui-remove-docs-exports](plans/ui-remove-docs-exports.md) — verified `REA_UI@9180866`
