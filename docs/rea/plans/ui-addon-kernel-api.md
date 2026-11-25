@@ -58,8 +58,10 @@ What F leaves out, found in the same code:
 
 ## Writes
 `REA_UI (feature-addOn-extra)` — the owner's choice (2026-11-25): the branch of plan
-ui-addon-department-options, already merged (`66aaf3b`), whose tip is `2843adf` = `develop` =
-`origin/develop`. Two commits on it. Nothing in `REA_kernel` (read-only).
+ui-addon-department-options, already merged (`66aaf3b`), whose tip is `9180866` = `develop` =
+`origin/develop` (over `2843adf` it removes `docs/` and `exports/` only: `src`, `tests` and `mock` are
+identical, so the `@2843adf` citations above hold). Two commits on it. Nothing in `REA_kernel`
+(read-only).
 
 ## Style
 Conform to what is there: the API module stays a thin wrapper over `request.js`, the fallback sits in
@@ -73,6 +75,21 @@ copy dialog stays in the code, unreachable).
 1. `feat(add-on): 加成設定改接 kernel AddOnConfig（/Current、POST 陣列、ApiErrorResponse）`
    - `src/api/interceptors.js:8` adds `AddOnConfig` to the comment's list; `:14-15` becomes
      `/^\/api\/v1\/(RuleSchema|RuleSet|[Oo]ptions|ValidationJob|ClaimResult|PayItem|AddOnConfig)(\/|\?|$)/`.
+   - Ruling 3 (below): `src/api/caseTransform.js:38-54` `deepTransformKeys` takes a fourth argument
+     `verbatimKeys`; when `verbatimKeys` names `lcFirst(key)` and the value is a plain object, the
+     result gets `{ ...value }` instead of the recursion; `deepPascalizeKeys(input, valueKeys = null,
+     verbatimKeys = null)` passes it through (`deepCamelizeKeys` unchanged: `lcFirst` leaves a
+     lower-case code as it is, so there is nothing to undo on the way back); the header comment (`:4-8`)
+     gains 「verbatimKeys 指定的 key，其物件值的 key 原樣保留（dict key 本身是代碼值時）」. In
+     `interceptors.js`, after `FIELD_VALUE_KEYS` (`:17`):
+     ```js
+     // dayTiers 的 key 是日別代碼，須與 scope.day 的值同形（weekend），送出時不轉大小寫；
+     // 待 kernel 的 AddOnEvaluate 試算以忽略大小寫比對 DayTiers 時，連同 verbatimKeys 一併移除。
+     const VERBATIM_KEYS = ['dayTiers'];
+     ```
+     and `:22` becomes `deepPascalizeKeys(config.data, FIELD_VALUE_KEYS, VERBATIM_KEYS)`. Only
+     `dayTiers`: `feeTiers` keys are digits the pass never touches, and `params` keys are field names,
+     PascalCase by the kernel's convention (B L81).
    - `src/api/modules/addOn/index.ts`: `getAddOnConfig` asks
      `` `${ADD_ON_CONFIG_URL}/${encodeURIComponent(orderCode)}/Current` `` with `{}` params, comment
      「取醫令的現行設定（共用醫令任一個皆可）；查無（404）不是錯誤，回 data null」; `saveAddOnConfig`
@@ -111,7 +128,10 @@ copy dialog stays in the code, unreachable).
      set is stored with `id = id ?? orderCode`, `revision + 1`, `createdAt` kept or now, `updatedAt` now,
      no `effectiveEnd`, and the array is returned in request order.
    - Tests: `tests/unit/api/interceptors.test.js` after `:46-50`, an AddOnConfig case (array body,
-     `params` keys and `field` values PascalCased); `tests/unit/api/modules/request.test.js` after
+     `params` keys and `field` values PascalCased, `dayTiers: { weekend: 20 }` sent as
+     `DayTiers: { weekend: 20 }`); `tests/unit/api/caseTransform.test.js` after `:142-156`, a
+     `verbatimKeys` case (the named key's object keeps its keys, its siblings convert, a non-object
+     value under the name is untouched); `tests/unit/api/modules/request.test.js` after
      `:181-201`, an `ApiErrorResponse` case (→ `errors[0].message`) and a `ValidationProblemDetails`
      case (→ `title`); new `tests/unit/api/modules/addOn.test.js` — the `/Current` URL, 404 → `data: null`,
      `POST` of `[ruleSet]` returning `data[0]`, a 409 passed through; `tests/unit/mock/addOnApi.test.js`
@@ -136,14 +156,14 @@ copy dialog stays in the code, unreachable).
    target branch has (`demo@623250f ClaimValidatorDbContext.cs:40-46`).
 2. The owner relays to the architect that `develop` stores RuleSet through the MongoDB driver since
    2026-11-20 (add-on › The kernel contract), so 「比照 RuleSet」 changes meaning once `demo` takes it.
-3. Open — the `DayTiers` key case (gap 3). One `item` of the mock's P8447C (`mock/addOnData.js:157-158`)
-   leaves the ui as `Day: ["weekend", "holiday", "disaster"]` with `DayTiers: { "Weekend": 20,
-   "Holiday": 20, "Disaster": 30 }` and is stored so; O L31 asks for no case change. The ui's own
-   evaluator looks a case's day up in `dayTiers` by exact key (`evaluate.js:59-61,66`); a kernel
-   試算 doing the same finds nothing. `feeTiers` keys are digits and `params` keys are names
-   (`LevelOptions`, as B L81), so only `dayTiers` splits. Either (a) the pass stays as F1 has it and
-   the kernel matches `DayTiers` keys ignoring case when it computes, or (b) step 1 also makes
-   `deepPascalizeKeys` leave the keys of `dayTiers` / `feeTiers` as they are (one named list beside
-   `FIELD_VALUE_KEYS`; only the add-on has such keys; nothing to undo on the way back, `lcFirst` of
-   `weekend` being `weekend`), and the stored key equals the value. The owner decides, with the
-   architect.
+3. Ruling (owner, 2026-11-25) — the `DayTiers` key case (gap 3). Unchanged, one `item` of the mock's
+   P8447C (`mock/addOnData.js:157-158`) leaves the ui as `Day: ["weekend", "holiday", "disaster"]`
+   with `DayTiers: { "Weekend": 20, "Holiday": 20, "Disaster": 30 }` and is stored so (B L13: keys
+   stored as received); the ui's own evaluator looks a case's day up in `dayTiers` by exact key
+   (`evaluate.js:59-61,66`), and a kernel 試算 doing the same would find nothing. Nothing this phase
+   reads it: the kernel's structure check copies `validate.js` (B L228-241), which never compares `day`
+   values with `dayTiers` keys, and 試算 is 「不做」 (O L31). Decided: the ui sends `dayTiers` keys
+   verbatim (step 1, `VERBATIM_KEYS`), so the stored key equals the value and the kernel's future 試算
+   has nothing to remember. The exception is temporary by design: once that 試算 exists and compares
+   ignoring case, plan ui-addon-daytiers-case removes it; the code comment says so. `feeTiers` keys are
+   digits and `params` keys are names (`LevelOptions`, B L81), so `dayTiers` is the only entry.

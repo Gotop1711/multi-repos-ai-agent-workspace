@@ -109,11 +109,13 @@ Five endpoints, bare PascalCase JSON, nulls not output, `DateOnly` dates, timest
   `Context/ClaimValidatorMongoDb.cs`, `Logic` a BSON document, `DateOnly` an ISO string, a driver
   transaction; its EF context keeps `ValidationJobs` / `ClaimResults` only (`ClaimValidatorDbContext.cs:13-14`;
   `README.md:122-147`).
-- On the wire, once the ui's pass covers the path: every key's first letter upper-cased, the keys of
-  `dayTiers` (`weekend` → `Weekend`) and `params` (`levelOptions` → `LevelOptions`) included, and
-  `field` values (`level` → `Level`, as B L81); other values untouched (`api/caseTransform.js:38-54`).
-  Lossless back (ten of ten mock sets identical, script check 2026-11-25), but a stored `DayTiers` key
-  then differs in case from the `Day` value it prices. The ui's side: plan ui-addon-kernel-api.
+- On the wire, once the ui's pass covers the path: every key's first letter upper-cased, `params` keys
+  (`levelOptions` → `LevelOptions`) included, and `field` values (`level` → `Level`, as B L81); other
+  values untouched (`api/caseTransform.js:38-54`). Lossless back (ten of ten mock sets identical, script
+  check 2026-11-25). Ruling (owner, 2026-11-25): the keys of `dayTiers` go verbatim (`weekend`, the
+  `Day` value they price; B L13 stores keys as received), the ui's one exception, so a kernel 試算
+  looking a day up by exact key finds it. The exception goes once that 試算 exists and compares ignoring
+  case: plan ui-addon-daytiers-case. Until plan ui-addon-kernel-api ships, nothing is sent at all.
 
 ## Known limits
 `getAddOnConfigs` issues one GET per listed code (9 per query page, 10 per copy page) — a batch

@@ -2,36 +2,32 @@
 
 ## Task
 Owner: the 加成 API spec is out — three pages from the system architect (AddOn Config, Backend API,
-Frontend), attached in session. Then the owner's answers: AddOnConfig goes on the kernel's `demo`;
-the owner relays the EF/driver split; branch `feature-addOn-extra`; explain the `DayTiers` case again.
+Frontend). Then the answers: AddOnConfig on the kernel's `demo`; the owner relays the EF/driver split;
+branch `feature-addOn-extra`; the `DayTiers` case explained again, then ruled (b) with a dated exit.
 
 ## Done
 - Ingested the three pages verbatim (`sources/2026-11-25-addon-config{,-backend-api,-frontend}-spec.md.md`).
-- Checked the Frontend page against `REA_UI@2843adf` (`develop`): F1, F2, F4, F5, F9 all describe
-  the code as it is. Gaps: under F1 the mock gets a PascalCase body (`mock/index.js:233` does not
-  camelize, the RuleSet route does at `:137`); F5 must check `errors` is an array (a
-  `ValidationProblemDetails` has an object); `dayTiers` keys go out upper-cased (`Weekend`) while
-  `scope.day` stays `weekend`.
-- A script over the ten mock rule sets: every key is in the spec's types; a PascalCase round trip
-  returns them unchanged.
-- Kernel fetched: no AddOn code on any branch. `develop@200cb47` moved RuleSet from EF to the MongoDB
-  driver (`1041c01`, 2026-11-20); `demo@623250f` still has EF, and the spec's storage copies EF.
-- add-on: › The kernel contract (new), › The document re-cited at `@2843adf` (qualifiers, bed,
-  standalone, subtotalPercent), › API and mock; plan ui-addon-kernel-api (draft) with the exact
-  changes, tests and three questions; index hooks. Answers written into the plan (Writes body,
-  › Rulings and the open question) and add-on › The kernel contract (target branch).
+- Checked the Frontend page against `REA_UI@2843adf`: F1, F2, F4, F5, F9 describe the code as it is.
+  Gaps: the mock gets a PascalCase body under F1 (`mock/index.js:233`); F5 must check `errors` is an
+  array (`ValidationProblemDetails` has an object); `dayTiers` keys would go out as `Weekend` while
+  `scope.day` stays `weekend`. Ten mock sets: every key in the spec's types, round trip lossless.
+- Kernel: no AddOn code anywhere; `develop@200cb47` has RuleSet on the MongoDB driver, `demo@623250f` EF.
+- add-on: › The kernel contract (new; target `demo`; `dayTiers` keys verbatim with the exit), › The
+  document re-cited at `@2843adf`, › API and mock. Plan ui-addon-kernel-api (draft): the exact changes
+  and tests; ruling 3 → step 1 (`verbatimKeys` in `caseTransform.js`, `VERBATIM_KEYS = ['dayTiers']`
+  with the exit in its comment, two tests); Writes `feature-addOn-extra` = `develop` = `9180866`, `src`
+  unchanged over `2843adf`. Plan ui-addon-daytiers-case (draft, blocked on kernel AddOnEvaluate
+  code): the removal, or `Abandoned: — decided: keep` if the kernel matches exactly. Index hooks.
 
 ## Decisions & pitfalls
-- The plan builds against a rewritten mock: nothing in the kernel to test against. The spec counts
-  as a reference until kernel code exists; differences then become `Amended:` lines.
-- `check` folds at 100 **bytes** (`fold -w 100`): a CJK character costs 3. The index sat at 120, so
-  the new plan line needed the add-on hook cut below 100 bytes.
-- No child write; the round-trip script lives in `.agents/scratch/2026-11-25-addon-check/`.
-- The first draft said option (b) touches every kernel path. It does not: only the add-on has keys
-  named `dayTiers` / `feeTiers`. Corrected in the plan.
+- Built against a rewritten mock: no kernel to test against. The spec is the reference until kernel
+  code exists; differences then become `Amended:` lines.
+- Option (b) touches only the add-on payload, not every kernel path (first draft wrong). `feeTiers`
+  dropped from the list: its keys are digits the pass never touches.
+- A future task lives in a blocked draft plan, listed in the index read every session; a log's TODO is
+  read for three sessions, then gone. The fact itself goes in the module.
 
 ## TODO
-- Owner: decide the `DayTiers` key case with the architect, (a) or (b) (plan › question 3);
-  then add `Writes: REA_UI (feature-addOn-extra)` and `Signed:` to the header.
-- add-on › The page / › State and domain still cite `@8242685`; `5e23e52` changed the evaluator
-  (standalone, subtotalPercent). A re-cite is due.
+- Owner: `Writes: REA_UI (feature-addOn-extra)` and `Signed:` on plan ui-addon-kernel-api; then the
+  child changes. Tell the architect the `DayTiers` keys arrive lower-case (B L13 already stores as is).
+- add-on › The page / › State and domain still cite `@8242685`; `5e23e52` changed the evaluator.
