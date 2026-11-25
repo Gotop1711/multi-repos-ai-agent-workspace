@@ -4,8 +4,9 @@ The 加成 (add-on) tab: for one order code, a rule set of surcharge sub-items �
 plus one 成數 — combined by groups into one total, persisted through `/api/v1/AddOnConfig`. Rebuilt
 2026-11-19 to the owner's design document (plan ui-addon-refurbish, verified 2026-11-24, then removed); cited at `REA_UI@8242685`
 (`feature-addOn-refurbish` over `develop@b7a9839`, merged as `develop@8a4c23e`; paths under `src/`; the order-code search re-pointed at `develop@bd068c8`). No kernel endpoint
-exists yet (`REA_kernel@880ea6f`, `grep -ri addon` empty): outside `VITE_USE_MOCK=true` every call
-404s and the page shows an empty rule set per code.
+exists yet on any branch (`REA_kernel` fetched 2026-11-25 — `demo@623250f`, `develop@200cb47`, the
+`demo-*` branches; `git log --all -- '*AddOn*'` empty): outside `VITE_USE_MOCK=true` every call 404s
+and the page shows an empty rule set per code. The architect's contract for one: › The kernel contract.
 
 ## The page
 Three resizable panes (`views/addOn/AddOnBoard.vue`, `el-splitter`, Element Plus 2.11.2):
@@ -52,14 +53,19 @@ Three resizable panes (`views/addOn/AddOnBoard.vue`, `el-splitter`, Element Plus
   30 / 20 / 0, 92207B 30 → 20, 00218B 15 + 5 (`tests/unit/utils/addOn/evaluate.test.js`).
 
 ## The document (= the API payload, camelCase)
+At `REA_UI@2843adf` (`develop`; `api/modules/addOn/types.ts:4-93`, last changed `5e23e52`):
 `{ id, orderCode, orderCodes[], effectiveFrom, effectiveEnd, revision, totalSetting { tourPercent,
-capAfterPercent }, groups[{ id, name, op: max|min|sum, cap }], items[] }`; an item is `{ id, code,
-category, name, groupId|null, sortOrder, percent, tierAxis: age|day|fee|null, scope { day[], time
-{ from, to, crossDay }|null, regions[], visit[], fee[], spec[], adv[] }, dayTiers?, feeTiers? }`
-(`api/modules/addOn/types.ts`). `dayTiers` / `feeTiers` are `{ value: percent }` maps — values not
-listed do not apply; an age condition in `adv` carries `tiers[{ tierId, opMin, min, opMax, max,
-unit, percent }]`. The AddOn paths are deliberately outside `interceptors.js`'s PascalCase list, so
-the body is sent as is; the response camelize pass is the identity on these keys.
+capAfterPercent, subtotalPercent }, groups[{ id, name, op: max|min|sum, cap }], items[] }`; an item
+is `{ id, code, category, name, groupId|null, standalone?, sortOrder, percent, tierAxis:
+age|day|fee|null, qualifiers[{ id, scope }], scope?, dayTiers?, feeTiers? }`, a scope `{ day[], time
+{ from, to, crossDay }|null, regions[], visit[], fee[], spec[], bed[], adv[] }`. A scope's dimensions
+all apply; an item applies when any of its qualifiers does; a lone `scope` is older data, read as one
+qualifier (`utils/addOn/ruleSet.js:43-56`); `standalone` counts a grouped item once more on its own;
+`subtotalPercent` multiplies the combined total, 100 = none (`types.ts:56-90`). `dayTiers` /
+`feeTiers` are `{ value: percent }` maps — values not listed do not apply; an age condition in `adv`
+carries `tiers[{ tierId, opMin, min, opMax, max, unit, percent }]`. The AddOn paths are deliberately
+outside `interceptors.js`'s PascalCase list (`:14-15`), so the body is sent as is; the response
+camelize pass is the identity on these keys (plan ui-addon-kernel-api changes both).
 
 ## API and mock
 `GET /api/v1/AddOnConfig?OrderCode=` (404 → `getAddOnConfig` returns `data: null`), `PUT
@@ -69,9 +75,44 @@ the body is sent as is; the response camelize pass is the identity on these keys
 suffixNames } }` → `{ copied, skipped }`; the mock also answers `POST /api/v1/AddOnValidate` and
 `/api/v1/AddOnEvaluate` `{ orderCode, case }` (`mock/addOnApi.js`, `createAddOnApi`, in-memory,
 seeded by `mock/addOnData.js` — rule sets for ten real order codes, `mock/index.js`). The seeds'
-rates are illustrative, marked 示範值 in their notes. The mock does not serve 醫令查詢: under
-`VITE_USE_MOCK=true` too, `/api/v1/Payment/` goes through the vite proxy to the snapshot, which has
-the seed codes (83037C checked 2026-11-19).
+rates are illustrative, marked 示範值 in their notes. Unchanged at `@2843adf` (`index.ts`,
+`addOnApi.js` last changed `8242685`); `mock/index.js:231-238` passes the request body through
+unconverted. 醫令查詢 under the mock reads `mock/payItemData.js` (rea-ui › Run / test).
+
+## The kernel contract (specified 2026-11-25, not built)
+The system architect's three pages (owner, 2026-11-25): `sources/2026-11-25-addon-config-spec.md.md@6bd4e8c34496`
+(O), `…-backend-api-spec.md.md@3730a0ecfd9c` (B), `…-frontend-spec.md.md@6af96dc9d563` (F); a
+reference until the kernel's code exists. Five endpoints, bare PascalCase JSON, nulls not output,
+`DateOnly` dates, timestamps +08:00, no auth (B L15-27):
+- `POST /api/v1/AddOnConfig` — an array of sets (≤ 100, all or nothing; the ui sends one); `Id` null
+  and `Revision` 0 for a new set; answers the saved current versions in request order: `Id` (=
+  `OrderCode` when new), `Revision + 1`, `CreatedAt`, `UpdatedAt`, no `EffectiveEnd` (B L33-109).
+  An unknown key at any depth → 400; `EffectiveEnd` / `CreatedAt` / `UpdatedAt` are taken and
+  ignored (B L53-55). The ui's keys and the ten mock sets' keys all appear in B's types (L215-232).
+- `GET …/{OrderCode}/Current` — the editor's load, any shared code, 404 = not set;
+  `GET …/{OrderCode}/Effective?EffectiveDate=` — point-in-time, for later evaluation; `GET
+  /api/v1/AddOnConfig` — OData over every version ($top 50 by default, ≤ 200); `GET …/{Id}/Revisions`
+  — one snapshot per successful save, newest first, `[]` when none (B L140-213).
+- Versions keyed `{Id, EffectiveFrom}`: the same start date overwrites (keeps `CreatedAt`), a later one
+  closes the current version the day before, an earlier one → 400; a stale `Revision` → 409; an order
+  code already in another current set → 400 (B L124-132, O L70-84). The ui never edits the start date
+  (O L41), so each save overwrites.
+- Errors 400 / 404 / 409 are `ApiErrorResponse { TraceId, Status, Title, Errors[{ Code, Name, Path,
+  Message }] }`; a body the JSON layer rejects stays a `ValidationProblemDetails` (B L255-274). Not
+  this phase: copy, validate, evaluate, restore, who saved (O L36-44).
+- Storage as B writes it: `add_on_configs` and `add_on_config_revisions` in one transaction through
+  `ClaimValidatorDbContext`, 「比照 RuleSet」 (B L278-301, L326). The two kernel branches store RuleSet
+  differently: `demo@623250f` through EF, `Logic` a JSON string
+  (`src/Model/NHI.Model.ClaimValidator/Context/ClaimValidatorDbContext.cs:40-46`); `develop@200cb47`,
+  since `1041c01` (merged `ee82c8f`, 2026-11-20), through the MongoDB driver —
+  `Context/ClaimValidatorMongoDb.cs`, `Logic` a BSON document, `DateOnly` an ISO string, a driver
+  transaction; its EF context keeps `ValidationJobs` / `ClaimResults` only (`ClaimValidatorDbContext.cs:13-14`;
+  `README.md:122-147`).
+- On the wire, once the ui's pass covers the path: every key's first letter upper-cased, the keys of
+  `dayTiers` (`weekend` → `Weekend`) and `params` (`levelOptions` → `LevelOptions`) included, and
+  `field` values (`level` → `Level`, as B L81); other values untouched (`api/caseTransform.js:38-54`).
+  Lossless back (ten of ten mock sets identical, script check 2026-11-25), but a stored `DayTiers` key
+  then differs in case from the `Day` value it prices. The ui's side: plan ui-addon-kernel-api.
 
 ## Known limits
 `getAddOnConfigs` issues one GET per listed code (9 per query page, 10 per copy page) — a batch

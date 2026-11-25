@@ -31,7 +31,7 @@ Ruling (owner, 2026-11-19): the ui follows the kernel's `demo` only — one bran
 - [validation-job-api](validation-job-api.md) — the kernel's `POST`/`GET /api/v1/ValidationJob`: the `ClaimBatchKey` body, the `[{ id }]` answer, the OData read and its 500 on jobs written before 2026-11-12 (`demo`, open); `ClaimResult`; the serial worker and the recovered-`Pending` job
 - [validation-result](validation-result.md) — the 檢核結果 tab: what it shows of a kernel `ClaimResult`, that it runs on four demo rows, and what no endpoint serves yet
 - [translator](translator.md) — the kernel's translator: which codes (201, 203, 204, 301) and conditions (twelve of thirteen) translate, what the ETL needs filled, what an untranslated row does
-- [add-on](add-on.md) — the 加成 tab rebuilt 2026-11-19: three panes, conditions + tiers, groups, `AddOnConfig` API (mock only)
+- [add-on](add-on.md) — the 加成 tab: panes, tiers, groups; `AddOnConfig` spec, mock only
 - [payitem-api](payitem-api.md) — the kernel's `GET /api/v1/PayItem` (`demo`, 2026-11-04): a bare array of `PayItem`, 50 by default, `$top` ≤ 200, no `$count`, no rule dates; key by key against the old `Detail/Get` row and the kernel team's spec; served on the intranet demo site only
 
 ## Repositories
@@ -64,3 +64,4 @@ Ruling (owner, 2026-11-19): the ui follows the kernel's `demo` only — one bran
 - [ui-upload-drawer-payment-only](plans/ui-upload-drawer-payment-only.md) — shipped `REA_UI@147c44d` on `feature-upload-drawer-payment-only`: the 申報資料上傳 button and drawer are on the 支付標準 page only, before 查詢條件 (owner, 2026-11-20/23); awaits the owner's dev check, merge and `Verified:`
 - [ui-addon-department-options](plans/ui-addon-department-options.md) — shipped `REA_UI@d6c9f9c`: 加成's 就醫科別 has all 50 kernel codes
 - [ui-addon-level-evaluation](plans/ui-addon-level-evaluation.md) — draft: 加成小計 ignores 層級別 (a 00105B rule set reads 87.0% where no case passes 70)
+- [ui-addon-kernel-api](plans/ui-addon-kernel-api.md) — draft: 加成 on the `AddOnConfig` spec
