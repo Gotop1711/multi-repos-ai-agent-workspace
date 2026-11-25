@@ -2,7 +2,8 @@
 
 ## Task
 Owner: the 加成 API spec is out — three pages from the system architect (AddOn Config, Backend API,
-Frontend), attached in session.
+Frontend), attached in session. Then the owner's answers: AddOnConfig goes on the kernel's `demo`;
+the owner relays the EF/driver split; branch `feature-addOn-extra`; explain the `DayTiers` case again.
 
 ## Done
 - Ingested the three pages verbatim (`sources/2026-11-25-addon-config{,-backend-api,-frontend}-spec.md.md`).
@@ -17,7 +18,8 @@ Frontend), attached in session.
   driver (`1041c01`, 2026-11-20); `demo@623250f` still has EF, and the spec's storage copies EF.
 - add-on: › The kernel contract (new), › The document re-cited at `@2843adf` (qualifiers, bed,
   standalone, subtotalPercent), › API and mock; plan ui-addon-kernel-api (draft) with the exact
-  changes, tests and three questions; index hooks.
+  changes, tests and three questions; index hooks. Answers written into the plan (Writes body,
+  › Rulings and the open question) and add-on › The kernel contract (target branch).
 
 ## Decisions & pitfalls
 - The plan builds against a rewritten mock: nothing in the kernel to test against. The spec counts
@@ -25,9 +27,11 @@ Frontend), attached in session.
 - `check` folds at 100 **bytes** (`fold -w 100`): a CJK character costs 3. The index sat at 120, so
   the new plan line needed the add-on hook cut below 100 bytes.
 - No child write; the round-trip script lives in `.agents/scratch/2026-11-25-addon-check/`.
+- The first draft said option (b) touches every kernel path. It does not: only the add-on has keys
+  named `dayTiers` / `feeTiers`. Corrected in the plan.
 
 ## TODO
-- Owner: answer the plan's questions (the kernel branch for AddOnConfig; relay the EF/driver split to
-  the architect; the `DayTiers` key case), name the branch, sign.
+- Owner: decide the `DayTiers` key case with the architect, (a) or (b) (plan › question 3);
+  then add `Writes: REA_UI (feature-addOn-extra)` and `Signed:` to the header.
 - add-on › The page / › State and domain still cite `@8242685`; `5e23e52` changed the evaluator
   (standalone, subtotalPercent). A re-cite is due.

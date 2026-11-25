@@ -82,8 +82,9 @@ unconverted. 醫令查詢 under the mock reads `mock/payItemData.js` (rea-ui ›
 ## The kernel contract (specified 2026-11-25, not built)
 The system architect's three pages (owner, 2026-11-25): `sources/2026-11-25-addon-config-spec.md.md@6bd4e8c34496`
 (O), `…-backend-api-spec.md.md@3730a0ecfd9c` (B), `…-frontend-spec.md.md@6af96dc9d563` (F); a
-reference until the kernel's code exists. Five endpoints, bare PascalCase JSON, nulls not output,
-`DateOnly` dates, timestamps +08:00, no auth (B L15-27):
+reference until the kernel's code exists, which goes on the kernel's `demo` (owner, 2026-11-25).
+Five endpoints, bare PascalCase JSON, nulls not output, `DateOnly` dates, timestamps +08:00, no auth
+(B L15-27):
 - `POST /api/v1/AddOnConfig` — an array of sets (≤ 100, all or nothing; the ui sends one); `Id` null
   and `Revision` 0 for a new set; answers the saved current versions in request order: `Id` (=
   `OrderCode` when new), `Revision + 1`, `CreatedAt`, `UpdatedAt`, no `EffectiveEnd` (B L33-109).

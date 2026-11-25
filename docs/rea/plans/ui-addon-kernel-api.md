@@ -57,8 +57,9 @@ What F leaves out, found in the same code:
    `Day` values case-insensitively. A question for the owner, below.
 
 ## Writes
-`REA_UI`, a branch off `develop@2843adf` — proposed `feature-addOn-kernel-api`; the owner names it at
-signing. Two commits. Nothing in `REA_kernel` (read-only).
+`REA_UI (feature-addOn-extra)` — the owner's choice (2026-11-25): the branch of plan
+ui-addon-department-options, already merged (`66aaf3b`), whose tip is `2843adf` = `develop` =
+`origin/develop`. Two commits on it. Nothing in `REA_kernel` (read-only).
 
 ## Style
 Conform to what is there: the API module stays a thin wrapper over `request.js`, the fallback sits in
@@ -129,14 +130,20 @@ copy dialog stays in the code, unreachable).
 - When a kernel build serves AddOnConfig: F's 本期 acceptance list (F L66-73) on the page against it,
   after its code is read and this plan amended where it differs. `Verified:` waits for that.
 
-## Questions before signing
-1. Which kernel branch will carry AddOnConfig, and so where the ui can reach it? The ui follows the
-   kernel's `demo` only (ruling 2026-11-19, index); `develop@200cb47` has 20 commits `demo@623250f`
-   lacks and `demo` 97 that `develop` lacks. B does not say.
-2. B's storage copies the EF form of `RuleSet` (`ClaimValidatorDbContext`, `OwnsOne`, a JSON-string
-   `HasConversion`, an EF concurrency token, B L278-300, L326) — what `demo` still does. On
-   `develop` the RuleSet left EF for the MongoDB driver on 2026-11-20 (add-on › The kernel contract):
-   「比照 RuleSet」 names two designs. A point to relay to the architect; the ui contract is the same.
-3. The `DayTiers` key case (gap 3): leave the pass as F1 has it and tell the architect (recommended —
-   nothing in the kernel reads the document this phase), or keep the dictionary keys verbatim, a
-   `caseTransform` change that touches every kernel path's pass.
+## Rulings and the open question
+1. Ruling (owner, 2026-11-25): AddOnConfig goes on the kernel's `demo`, the branch the ui already
+   follows (ruling 2026-11-19, index). So B's EF form of `RuleSet` (B L278-300, L326) is the one its
+   target branch has (`demo@623250f ClaimValidatorDbContext.cs:40-46`).
+2. The owner relays to the architect that `develop` stores RuleSet through the MongoDB driver since
+   2026-11-20 (add-on › The kernel contract), so 「比照 RuleSet」 changes meaning once `demo` takes it.
+3. Open — the `DayTiers` key case (gap 3). One `item` of the mock's P8447C (`mock/addOnData.js:157-158`)
+   leaves the ui as `Day: ["weekend", "holiday", "disaster"]` with `DayTiers: { "Weekend": 20,
+   "Holiday": 20, "Disaster": 30 }` and is stored so; O L31 asks for no case change. The ui's own
+   evaluator looks a case's day up in `dayTiers` by exact key (`evaluate.js:59-61,66`); a kernel
+   試算 doing the same finds nothing. `feeTiers` keys are digits and `params` keys are names
+   (`LevelOptions`, as B L81), so only `dayTiers` splits. Either (a) the pass stays as F1 has it and
+   the kernel matches `DayTiers` keys ignoring case when it computes, or (b) step 1 also makes
+   `deepPascalizeKeys` leave the keys of `dayTiers` / `feeTiers` as they are (one named list beside
+   `FIELD_VALUE_KEYS`; only the add-on has such keys; nothing to undo on the way back, `lcFirst` of
+   `weekend` being `weekend`), and the stored key equals the value. The owner decides, with the
+   architect.
