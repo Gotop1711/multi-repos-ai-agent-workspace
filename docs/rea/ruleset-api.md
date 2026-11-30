@@ -108,6 +108,13 @@ translates; scope-conditions › 7).
   (`:85-89`; DAO `Implementation/V1/RuleSetSL.cs:31-47`). `LogicExpression`, `Codes`, `Conditions`
   are filled (`:128-131`) and the latest translator run — `NotSupportedException` leaves
   `TranslatedRules` null (`:133-145`; rea-kernel › Save translates).
+- **A translator's refusal of a value is a 500, not `ErrorResults`.** `CreateRuleSet` catches only
+  `NotSupportedException` around `Translate` (`REA_kernel@45d27c0` `…/Implementation/V1/RuleSetSL.cs:139-151`);
+  a translator that throws `ArgumentException` for a `Main` it will not take — 305's row rules, 205/206's
+  `HospScope`, 306's empty list (rule-codes) — reaches `GlobalExceptionHandler`: status 500,
+  `ProblemDetails` whose `Detail` is the message only in Development, else 「系統處理失敗，請聯絡管理人員。」
+  (`src/API/NHI.API.ClaimValidator/ExceptionHandling/GlobalExceptionHandler.cs:20-34`). Such a rule
+  has to be stopped in the form.
 - **A row without `TranslatedRules` is not checkable.** The ETL worker loads the effective row for an
   order code and date and deserializes `TranslatedRules`; blank, it throws「缺少 TranslatedRules」
   (`src/ETL/NHI.ETL.ClaimValidator/Workers/ClaimValidationWorker.cs:226-252`); the loop around it turns
