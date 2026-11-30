@@ -44,7 +44,6 @@ Ruling (owner, 2026-11-19): the ui follows the kernel's `demo` only — one bran
 
 ## Plans
 - [translated-rule-names](plans/translated-rule-names.md) — draft: a named leaf's engine rule names no longer match the kernel's own result parser (a request) 
-- [ui-map-orphans](plans/ui-map-orphans.md) — draft: nine UI-map keys name no served field; four are untracked (201 參考日期, 307 widths, 檢核範圍's 前 N 碼)
 - [ruleset-unread-fields](plans/ruleset-unread-fields.md) — draft: five top-level fields and the leaf `Name` go unread; leave, `$select`, or drop `TranslatedRules` (a kernel request) 
 - [bff](plans/bff.md) — draft: a separate BFF project between the ui and its two backends; the owner names the repository and the stack first
 - [ui-design-conformance](plans/ui-design-conformance.md) — draft: assess, then fix, the ui's screens against 附件二; after the BFF
