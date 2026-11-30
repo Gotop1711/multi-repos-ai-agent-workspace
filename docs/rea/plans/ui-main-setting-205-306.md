@@ -4,6 +4,8 @@ Status: shipped
 Writes: REA_UI (debug-ui_205-206-305-306-main-setting)
 Signed: gotop1711 — 2026-11-30
 Shipped: 2026-11-30 — REA_UI@5bad34c (debug-ui_205-206-305-306-main-setting, over develop@7c7e480; not pushed)
+Amended: 2026-11-30 — owner: also the first two of "Not in this plan" — a top-level code list goes out trimmed and without blank cells; the read view and the saved note print a 多組 row's code list and dropdown readably
+Shipped: 2026-11-30 — REA_UI@83707f6 (the amendment, over 5bad34c, which the owner pushed; 83707f6 not pushed)
 
 ## Goal
 Owner, 2026-11-30: the rule dialog is wrong for four codes on `:8081`, with a colleague's front-end
@@ -104,6 +106,28 @@ All line numbers `L<n>` are S's; "as written" means the code block there, verbat
 Landed as `5bad34c` (9 files, +764 −369): vitest 58 files / 1072 (was 1048), lint 0 errors /
 24 warnings, build OK. Step 3's second long line became a `kept` constant and `kept.map(…)`.
 
+## Amendment (owner, 2026-11-30) — on top of `5bad34c`, which the owner has pushed
+9. **`src/utils/common.js`** — `trimStringList(list)`: each string trimmed, blank ones dropped.
+   `GroupAddInput`'s `toOutputGroup` calls it in place of its own two lines.
+10. **`src/utils/rule/ruleNodeUtils.js`** (`buildMainPayloadBySchema`) — a `textAdd` field's array
+    goes through `trimStringList` when the `Main` is built. The cells on screen are untouched
+    (`TextAddInput` needs its blank cell to type into); what changes is the request. This is every
+    code's save path: 304's three lists and 309's `skipAreaValues` are cleaned too. 檢核範圍 lists go
+    another way (`condition.params`) and are not touched.
+11. **`src/utils/rule/inputTypeConfig.js`** — `renderSubFieldValue(tpl, value)`: a `groupAdd`
+    sub-field's value through `renderByType` for its own type (a dropdown its option's label, a code
+    list joined by 「、」); `renderByType.groupAdd` (the saved note) and `RuleShows.vue:659` (the read
+    view) call it where they printed `String(val)`. Text and number sub-fields print as before, so
+    307 and 309 read the same.
+12. Tests beside each: `ruleNodeUtils.test.js`, `inputTypeConfig.test.js`, `RuleShows.test.js`;
+    vitest, lint, build as Step 7. One commit.
+
+Landed as `83707f6` (9 files, +119 −9; `tests/unit/utils/common.test.js` is new): vitest 59 files /
+1079, lint 0 errors / 24 warnings, build OK. A 305 rule now reads
+`00101B、00102B申報後7日內不得申報本項` in the read view and
+`[已申報項目代碼: 00101B、00102B, 期間: 7, 期間單位: 日]` in the note; 306 `['00101B', '', ' 00102B ']`
+goes out `['00101B', '00102B']`.
+
 ## Tried before signing
 Steps 1-5 were applied to a copy of `REA_UI@7c7e480` under `.agents/scratch/` (disposable, not the
 child) on 2026-11-30:
@@ -120,18 +144,14 @@ child) on 2026-11-30:
   `['']` — hence Step 4's form item; with it both fail, `['A', '']` passes.
 
 ## Not in this plan — seen, the owner's call
-- **A blank or space-padded cell of a top-level code list is sent as typed** (306 `['A', '']`,
-  `[' 00102B ']`); S cleans only the lists inside a `groupAdd` row. The kernel's 306 translator keeps
-  codes as given (`Translator/V1.1/RuleSetTranslator._306.cs:31`), so a padded code is stored and
-  never matches. Cleaning it means touching the save path every code shares.
-- **The read view and the saved note print the new rows raw**: `RuleShows.vue:638-661` joins a row
-  as `00101B,00102B申報後7D內不得申報本項` (the unit's value, not 日), `inputTypeConfig.js:38-52`
-  as `[已申報項目代碼: 00101B,00102B, 期間: 7, 期間單位: D]`.
 - **A 305 row prints the served labels too**: `已申報項目代碼 [..] 申報後 期間 [ ] 期間單位 [日]
   內不得申報本項` — `GroupAddInput.vue:53-58` prints a label where there is no `prefixText`; S §5
-  (L604) writes the sentence without them.
-- The served `Period` `Max 730` is not read by `GroupAddInput` (`:239-254`: `compareField` and
-  `maxLength` only); `periodLimit` covers it, from the map.
+  (L604) writes the sentence without them. Left as is (owner, 2026-11-30: the other two first).
+- The served `Period` `Max 730` is not read by `GroupAddInput` (`compareField` and `maxLength`
+  only); `periodLimit` covers it, from the map.
+- A 檢核範圍 code list is not cleaned by the amendment — it is saved through `condition.params`,
+  not `Main`.
+- A note stored before `83707f6` keeps its old text until the rule is saved again.
 
 ## Done when
 The owner, on the branch with `VITE_USE_MOCK=true npm run dev`, then against the `demo` kernel:
@@ -142,3 +162,6 @@ The owner, on the branch with `VITE_USE_MOCK=true npm run dev`, then against the
   the field and accepted after switching to 日; the kernel answers 200, not 500.
 - 306: 需同時併報項目 takes codes; none typed is refused in the form.
 - Another `groupAdd` code (307 or 309) and another dropdown code (303) open and save as before.
+- The amendment: a 306 rule saved with a cell left blank and a code typed with a trailing space
+  goes out as clean codes (network tab); a saved 305 rule's card reads 日 / 月 / 年 and 「、」between
+  codes; a 307 or 309 rule's card reads as before.
