@@ -130,9 +130,9 @@ rule-codes。被多個子群組共用的欄位只有一個值，只列一次。
 | 位置（`ruleUIConfig.ts`） | REA_UI 的名字 | kernel 實際 | 追蹤於 |
 |---|---|---|---|
 | 105 主設定 `:94` | `mainSetting` | `Note` → `note` | rule-codes |
-| 201 參考欄位 `:105` | `referenceDates` | `458e663` 起 201 無 `ReferenceFields` | ui-map-orphans |
-| 307 `subFieldWidths` `:379`, `:384` | `prefixLength`, `monthUnit` | 僅四個 `Range*` 子欄位 | ui-map-orphans |
-| 檢核範圍四條件 `:459`, `:477`, `:496`, `:548` | `prefixRange`（03 起訖區塊） | 無此欄位；`prefixLen` 自 `REA_kernel@667734c` 起對應 `PrefixLen`（02 開頭區塊），已非孤兒 | ui-map-orphans |
+| 201 參考欄位 `:105` | `referenceDates` | `458e663` 起 201 無 `ReferenceFields` | — |
+| 307 `subFieldWidths` `:379`, `:384` | `prefixLength`, `monthUnit` | 僅四個 `Range*` 子欄位 | — |
+| 檢核範圍四條件 `:459`, `:477`, `:496`, `:548` | `prefixRange`（03 起訖區塊） | 無此欄位；`prefixLen` 自 `REA_kernel@667734c` 起對應 `PrefixLen`（02 開頭區塊），已非孤兒 | — |
 
 ### 只存在於 REA_UI 的名字：子群組 id
 

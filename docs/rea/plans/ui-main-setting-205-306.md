@@ -1,6 +1,9 @@
 # rea — ui-main-setting-205-306: 205 / 206 / 305 / 306 主設定 follow the fields the kernel serves
 
-Status: draft
+Status: shipped
+Writes: REA_UI (debug-ui_205-206-305-306-main-setting)
+Signed: gotop1711 — 2026-11-30
+Shipped: 2026-11-30 — REA_UI@5bad34c (debug-ui_205-206-305-306-main-setting, over develop@7c7e480; not pushed)
 
 ## Goal
 Owner, 2026-11-30: the rule dialog is wrong for four codes on `:8081`, with a colleague's front-end
@@ -29,7 +32,7 @@ No branch on `origin` carries any of it — `feature-210000-field-adjust` (merge
 
 ## Writes
 `REA_UI` — a new branch off `develop@7c7e480`; the owner names it in `Writes:` at signing (suggested:
-`fix-main-setting-205-306`). Eight files: `src/utils/rule/ruleUIConfig.ts`,
+`fix-main-setting-205-306`). Nine files: `src/utils/rule/ruleUIConfig.ts`,
 `src/utils/rule/ruleSchemaUtils.js`, `src/components/rules/GroupAddInput.vue`,
 `src/views/rules/MainSetting.vue`, `mock/rulesData.js`, and the four test files of Step 6. Nothing in
 `REA_kernel`.
@@ -96,8 +99,10 @@ All line numbers `L<n>` are S's; "as written" means the code block there, verbat
    top-level `textAdd` renders inside a form item whose `prop` is the field id.
 7. `npx vitest run` (58 files, all green), `npm run lint` (0 errors, 24 warnings — unchanged),
    `npm run build`.
-8. One commit: `fix(rule): 205/206/305/306 主設定改依 kernel RuleSchema 現行欄位`. If the commit is
-   refused to the agent, the change stays in the working tree for the owner to commit.
+8. One commit: `fix(rule): 205/206/305/306 主設定改依 kernel RuleSchema 現行欄位`.
+
+Landed as `5bad34c` (9 files, +764 −369): vitest 58 files / 1072 (was 1048), lint 0 errors /
+24 warnings, build OK. Step 3's second long line became a `kept` constant and `kept.map(…)`.
 
 ## Tried before signing
 Steps 1-5 were applied to a copy of `REA_UI@7c7e480` under `.agents/scratch/` (disposable, not the

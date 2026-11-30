@@ -1,9 +1,10 @@
 # rea — 306-main-setting
 
-Status: shipped
+Status: abandoned
 Writes: REA_UI (debug-ui)
 Signed: gotop1711 — 2026-09-16
 Shipped: 2026-09-16 — REA_UI@8281dbb (debug-ui, unpushed)
+Abandoned: 2026-11-30 — owner: moot — the kernel replaced 306's six fields with `AssociatedCodes` (`07acd35`, 2026-11-04); `8281dbb`'s entry was rewritten by plan ui-main-setting-205-306 (`REA_UI@5bad34c`)
 
 ## Goal
 306 需同時併報項目 has no `mainSettingUIMap` entry, so its 主設定 falls through to the schema defaults and three of its five defects block data entry outright (the editor's rendering against the prototype's three options, cited per shot in rule-codes). When this ships, 306 renders as 305 does: one 主診斷代碼類別 dropdown with one sub-row beneath it, and the save payload carries only the chosen mode's fields.

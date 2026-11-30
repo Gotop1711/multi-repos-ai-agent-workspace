@@ -117,7 +117,7 @@
 - **輸入的代碼沒有任何對照表。** kernel 的選項服務 `IOptionSL` 只有 Options controller 一個使用者，沒有 validator
   拿 `PXXT_CODE` 或其他表檢查存入的值（`REA_kernel@458e663` 全 `src` 搜尋）。
 - ui 的 02 區塊早就命名了 `prefixLen`（`ruleUIConfig.ts:458`, `:476`, `:495`, `:547`）；`667734c` 起 kernel 服務
-  `PrefixLen`，所以它現在渲染為數字框。03 區塊的 `prefixRange` 仍無對應欄位，不渲染（plan ui-map-orphans）。
+  `PrefixLen`，所以它現在渲染為數字框。03 區塊的 `prefixRange` 仍無對應欄位，不渲染（field-map）。
 
 ### D 型 — 最末層本身寫死（年齡、僅機械手臂輔助手術、診療之部位的群組）
 

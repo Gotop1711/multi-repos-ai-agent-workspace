@@ -66,4 +66,4 @@ Ruling (owner, 2026-11-19): the ui follows the kernel's `demo` only — one bran
 - [ui-addon-level-evaluation](plans/ui-addon-level-evaluation.md) — draft: 加成小計 ignores 層級別 (a 00105B rule set reads 87.0% where no case passes 70)
 - [ui-addon-kernel-api](plans/ui-addon-kernel-api.md) — shipped `11ce8e0`: 加成 on `AddOnConfig`
 - [ui-addon-daytiers-case](plans/ui-addon-daytiers-case.md) — blocked: the `dayTiers` exception
-- [ui-main-setting-205-306](plans/ui-main-setting-205-306.md) — draft: stale 205/206/305/306 forms
+- [ui-main-setting-205-306](plans/ui-main-setting-205-306.md) — shipped `5bad34c`: 205/206/305/306

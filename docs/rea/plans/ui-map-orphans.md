@@ -1,6 +1,7 @@
 # rea — ui-map-orphans: every UI-map key names a field the kernel serves
 
-Status: draft
+Status: abandoned
+Abandoned: 2026-11-30 — owner's word; no ruling per key — the keys still naming no served field stay listed in field-map and rule-editor › Field names
 
 ## Goal
 Nine keys in `REA_UI@411c809 src/utils/rule/ruleUIConfig.ts` name no field in the served schema, and
