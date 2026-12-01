@@ -1,6 +1,9 @@
 # rea — ui-layout-wide-css: the layout's wide mode is one class, and no rule serves a button that left
 
-Status: draft
+Status: shipped
+Writes: REA_UI (develop)
+Signed: gotop1711 — 2026-12-01
+Shipped: 2026-12-01 — REA_UI@eb1d3ea (develop, over a39d606; pushed by the owner — origin/develop = eb1d3ea)
 
 ## Goal
 `DefaultLayout.vue` says "wide" twice and still styles for a button it no longer has
@@ -76,11 +79,12 @@ that replace them; the template keeps `el-container`, both asides and their clas
    ```
 3. `DefaultLayout.test.js:84,89,94`: the three `.container-wide` assertions go; the `.wide-mode`
    ones beside them (`:83,88,93`) already say which pages are wide.
-4. `npx vitest run`, `npm run lint`, `npm run build`. One commit on `develop`, not pushed:
+4. `npx vitest run`, `npm run lint`, `npm run build`. One commit on `develop`:
    `refactor(layout): 寬版只用 wide-mode 一個 class，移除為上傳按鈕保留的側欄樣式`.
-   Tried before signing on a copy of `a39d606` under `.agents/scratch/` (steps 1-3 applied, the
-   child untouched): vitest 60 files / 1089 passed; lint 0 errors, 942 warnings, none in the two
-   files (937 are `68bcf48`'s 檢核結果 views, 5 `MainSetting.vue`); build OK.
+   Steps 1-4 landed as `eb1d3ea` (tried first on a scratch copy of `a39d606`, same numbers):
+   `el-main` `DefaultLayout.vue:5`, spacers `:66-69`, wide mode `:71-80`; test `:81-92`. vitest 60
+   files / 1089 passed; lint 0 errors, 942 warnings, none in the two files (937 are `68bcf48`'s
+   檢核結果 views, 5 `MainSetting.vue`); build OK. Step 5 is the owner's.
 5. Owner, `npm run dev`: Done when.
 
 ## Not in this plan
