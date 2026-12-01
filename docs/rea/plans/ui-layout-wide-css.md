@@ -34,8 +34,8 @@ Inferred, not run in a browser: `min-width: 0` on the main column is already the
 automatic minimum size as a flex item is 0; nothing in `src/` overrides `.el-main`.
 
 ## Writes
-`REA_UI (feature-layout-wide-css)`, cut from `develop@a39d606`: `src/layouts/DefaultLayout.vue`,
-`tests/unit/layouts/DefaultLayout.test.js`. No other file names `container-wide`, `wide-mode`,
+`REA_UI (develop)` — directly on `develop`, at `a39d606` = `origin/develop`, no feature branch (owner,
+2026-12-01, in session): `src/layouts/DefaultLayout.vue`, `tests/unit/layouts/DefaultLayout.test.js`. No other file names `container-wide`, `wide-mode`,
 `aside-left` or `aside-right` (grep over `src/`, `tests/`, `mock/`).
 
 ## Style
@@ -76,7 +76,11 @@ that replace them; the template keeps `el-container`, both asides and their clas
    ```
 3. `DefaultLayout.test.js:84,89,94`: the three `.container-wide` assertions go; the `.wide-mode`
    ones beside them (`:83,88,93`) already say which pages are wide.
-4. `npx vitest run`, `npm run lint`, `npm run build`. One commit.
+4. `npx vitest run`, `npm run lint`, `npm run build`. One commit on `develop`, not pushed:
+   `refactor(layout): 寬版只用 wide-mode 一個 class，移除為上傳按鈕保留的側欄樣式`.
+   Tried before signing on a copy of `a39d606` under `.agents/scratch/` (steps 1-3 applied, the
+   child untouched): vitest 60 files / 1089 passed; lint 0 errors, 942 warnings, none in the two
+   files (937 are `68bcf48`'s 檢核結果 views, 5 `MainSetting.vue`); build OK.
 5. Owner, `npm run dev`: Done when.
 
 ## Not in this plan
