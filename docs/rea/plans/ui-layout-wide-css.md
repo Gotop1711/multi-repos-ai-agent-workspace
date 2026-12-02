@@ -1,9 +1,10 @@
 # rea — ui-layout-wide-css: the layout's wide mode is one class, and no rule serves a button that left
 
-Status: shipped
+Status: verified
 Writes: REA_UI (develop)
 Signed: gotop1711 — 2026-12-01
 Shipped: 2026-12-01 — REA_UI@eb1d3ea (develop, over a39d606; pushed by the owner — origin/develop = eb1d3ea)
+Verified: gotop1711 — 2026-12-02
 
 ## Goal
 `DefaultLayout.vue` says "wide" twice and still styles for a button it no longer has
