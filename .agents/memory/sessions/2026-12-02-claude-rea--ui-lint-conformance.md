@@ -26,11 +26,15 @@ from the regulation, no architect; `.ts` left; the `lint:fix` changes a new comm
   `npm install` and all four child commits went through.
 - A `cd projects/ui && …` moves the shell's folder; every call starts with an absolute `cd`.
 - Not widened to the other whitelist rows (`vitest`, `vite` …): the question was lint.
+- Owner asked afterwards what else was read. 附件六 had been read as text only; its eight sample
+  pictures were looked at after shipping. They agree with the Prettier options, and show
+  `console.error` in a 正確 `catch` — the line `412a40f` removed. In ui-lint as open.
 
 ## TODO
 - Owner: look at 檢核結果 (both views) and a rule dialog in a browser; push `develop`; `Verified:`.
 - Owner: steps 1–2 are two commits — squash if ruling 1 meant one (plan › Not as first signed).
 - Owner: open branches will conflict with `e974cf2`; rebase them and run `npm run format`.
+- Owner: allow `console.error` in `no-console` and restore the removed line, or leave (ui-lint).
 - Owner, another task's line: nhia-regulation › The five-character subsystem code says `REA_UI`
   "already follows" 肆's file naming with `Payment.vue` — 肆 asks kebab-case files (R L675).
 - Owner: push `rea` when ready.

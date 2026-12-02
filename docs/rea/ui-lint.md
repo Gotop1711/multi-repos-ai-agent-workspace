@@ -30,6 +30,12 @@ lint, the format check, the tests and the build were run.
   `async`/`await` over promise chains (L8477); JSDoc on public functions (L8484–8485); ES modules
   (L8498); no `eval()` (L8513). 肆 二 adds kebab-case file names, PascalCase components, camelCase
   variables and methods (R L675–677).
+- **附件六's samples are pictures only** (`R.p349`–`R.p356`, each a 正確 block against a 錯誤 one),
+  and say what its text does not: a multi-line object ends without a trailing comma (`R.p351`,
+  `R.p352`); a string holding a single quote takes double quotes (`R.p350`); a one-parameter arrow
+  function is written `n => n * 2`, `response => response.json()` (`R.p351`, `R.p353`) but once
+  `(fn) => {` (`R.p355`); and both 正確 error-handling samples call `console.error(…)` in the
+  `catch` before rethrowing (`R.p353`).
 - **The whitelist bounds the packages**: `eslint <=9.39.1`, `@eslint/js <=9.39.1`,
   `eslint-plugin-vue <=10.6.0`, `vue-eslint-parser <=10.2.0`, `globals <=16.4.0`, `prettier <=3.6.2`,
   `eslint-config-prettier <=10.1.8`, `eslint-plugin-prettier <=5.5.4`, `@vue/eslint-config-prettier
@@ -59,7 +65,8 @@ ESLint alone, 9.39.3, sixteen deprecated core formatting rules and 942 warnings.
 - **Prettier 3.6.2.** `.prettierrc.json:1-8`: `singleQuote`, `semi`, `printWidth` 100,
   `trailingComma` `none`, `arrowParens` `avoid`, `singleAttributePerLine` — what the deleted ESLint
   rules asked, so 附件六's 2 spaces, semicolons and single quotes hold (the 2 spaces and LF come from
-  `.editorconfig:1-8`). The last key keeps one attribute per line as `vue/max-attributes-per-line`
+  `.editorconfig:1-8`), and the options agree with its pictured samples but for the one `(fn) =>`.
+  The last key keeps one attribute per line as `vue/max-attributes-per-line`
   did; without it the first format would have deleted 1,774 more lines of `src/` (measured on a
   scratch copy). Scripts `format` / `format:check` = `prettier --write|--check src tests mock`
   (`package.json:18-19`); `.prettierignore` leaves out the two generated `.d.ts`.
@@ -98,5 +105,11 @@ A new template that separates inline elements by a space on one line is exposed 
   is W's ceiling and the options are the ui's reading of that sentence (owner, 2026-12-02: implement
   from the regulation, do not ask the architect).
 - **Not asked, left**: the `.ts` files are formatted but not linted (ruling above).
+- **Open — `no-console` against 附件六's sample.** The ui's rule, from its first commit, warns on any
+  `console` call and fails it under `NODE_ENV=production` (`eslint.config.js:107`); `412a40f`
+  removed the one live call for it, `console.error('跨批次查詢失敗', error)` in `CrossBatchQuery.vue`'s
+  `catch` (the on-screen message stays, the error object is no longer logged). The appendix's 正確
+  samples log exactly there (`R.p353`). The removal was made before those pictures were looked at;
+  whether the rule should allow `console.error` and the line return is the owner's.
 - Not seen in a browser: any screen since the four commits; the parse above is the evidence that
   nothing renders differently.
