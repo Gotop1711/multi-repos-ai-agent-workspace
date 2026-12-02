@@ -65,4 +65,3 @@ Ruling (owner, 2026-11-19): the ui follows the kernel's `demo` only — one bran
 - [ui-addon-kernel-api](plans/ui-addon-kernel-api.md) — shipped `11ce8e0`: 加成 on `AddOnConfig`
 - [ui-addon-daytiers-case](plans/ui-addon-daytiers-case.md) — blocked: the `dayTiers` exception
 - [ui-main-setting-205-306](plans/ui-main-setting-205-306.md) — shipped `5bad34c`, `83707f6`: 205/206/305/306
-- [ui-layout-wide-css](plans/ui-layout-wide-css.md) — shipped `REA_UI@eb1d3ea` on `develop`: the layout says "wide" once (`wide-mode`), no aside rule serves the upload button that left in `147c44d` (加成 / 檢核結果 +48px)
