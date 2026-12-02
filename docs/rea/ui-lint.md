@@ -4,7 +4,7 @@ What the NHIA regulation asks of a front-end project's lint and formatting, and 
 `R` = `docs/rea/sources/2026-09-21-nhia-his3-dev-standard-v2-full-p1-367.pdf.md@b3e81e38baa5` (`R
 L<n>` a line, `R.p<N>` the picture of PDF page N, looked at); `W` =
 `docs/rea/sources/2026-09-18-nhia-his3-library-whitelist.md.md@e97c76a4c25f`. The ui is read at
-`REA_UI@e974cf2` (local `develop`, four commits over `origin/develop@eb1d3ea`, 2026-12-02), where
+`REA_UI@b73cf2f` (local `develop`, one commit over `origin/develop@e974cf2`, 2026-12-02), where
 lint, the format check, the tests and the build were run.
 
 ## What is asked
@@ -46,22 +46,22 @@ lint, the format check, the tests and the build were run.
   L8167, L8344–8347): the BFF's matter (bff), not the ui's.
 
 ## What REA_UI has
-Since plan ui-lint-conformance (`e5ea8ae`, `412a40f`, `3fcb5ad`, `e974cf2`); before it the ui had
+Since plan ui-lint-conformance (`e5ea8ae`, `412a40f`, `3fcb5ad`, `e974cf2`, `b73cf2f`); before it the ui had
 ESLint alone, 9.39.3, sixteen deprecated core formatting rules and 942 warnings.
 - **ESLint 9, flat config.** `eslint.config.js:8-11` is `@eslint/js` recommended, `eslint-plugin-vue`'s
   `flat/recommended`, then `eslint-config-prettier/flat`, which switches off every rule Prettier
-  owns (39 `vue/*` ones among them); the ui's own rules follow it (`:24-134`), so that `curly`
+  owns (39 `vue/*` ones among them); the ui's own rules follow it (`:24-136`), so that `curly`
   (`:31`), which the Prettier config also zeroes, stays on. Scripts `lint` = `eslint ./src`,
   `lint:fix` (`package.json:16-17`).
 - **The rules are 附件六's, as far as core ESLint holds them**: `no-var`, `prefer-const` (`:27-28`),
   `camelcase` (`:35-43`), `func-style` declaration (`:61`), `prefer-arrow-callback` (`:64`),
   `object-shorthand` (`:68`), `prefer-destructuring` as a warning (`:71-80`), no empty `catch`
-  (`:89`), `no-eval` (`:96-97`), `vue/component-api-style` for the Composition API (`:146`). Indent,
+  (`:89`), `no-eval` (`:96-97`), `vue/component-api-style` for the Composition API (`:149`). Indent,
   semicolons and quotes are Prettier's now. Held by no rule: `UPPER_SNAKE_CASE` (`camelcase` lets it
   pass, does not ask for it), the is/has/can prefix, `async`/`await` over chains, JSDoc, kebab-case
   file names — the `.vue` files are PascalCase (`src/views/Payment.vue`), and
-  `vue/match-component-file-name` (`:139-145`) only compares a declared `name`. Five `vue/*` naming
-  rules are switched off (`:147-151`).
+  `vue/match-component-file-name` (`:142-148`) only compares a declared `name`. Five `vue/*` naming
+  rules are switched off (`:150-154`).
 - **Prettier 3.6.2.** `.prettierrc.json:1-8`: `singleQuote`, `semi`, `printWidth` 100,
   `trailingComma` `none`, `arrowParens` `avoid`, `singleAttributePerLine` — what the deleted ESLint
   rules asked, so 附件六's 2 spaces, semicolons and single quotes hold (the 2 spaces and LF come from
@@ -77,7 +77,7 @@ ESLint alone, 9.39.3, sixteen deprecated core formatting rules and 942 warnings.
 - **Coverage.** ESLint lints 76 files of `src/`: 37 `.vue`, 39 `.js`. Its 14 `.ts` files are
   skipped — no config block matches `.ts`, and W admits no TypeScript parser; ruling (owner,
   2026-12-02): not asked for. Prettier covers all 159 files of `src/`, `tests/`, `mock/` but the two
-  generated ones, the `.ts` included. `vite.config.js` is ignored (`eslint.config.js:159`).
+  generated ones, the `.ts` included. `vite.config.js` is ignored (`eslint.config.js:162`).
 - **Auto-import globals** reach the config from a committed, generated `.eslintrc-auto-import.json`
   through `.eslint-auto-import.js` (`eslint.config.js:6,21`; written by `vite.config.js:40-44`).
 - **The pipeline** runs `npm run lint` and `npm run format:check` in `unit-test`, on a merge
@@ -105,11 +105,10 @@ A new template that separates inline elements by a space on one line is exposed 
   is W's ceiling and the options are the ui's reading of that sentence (owner, 2026-12-02: implement
   from the regulation, do not ask the architect).
 - **Not asked, left**: the `.ts` files are formatted but not linted (ruling above).
-- **Open — `no-console` against 附件六's sample.** The ui's rule, from its first commit, warns on any
-  `console` call and fails it under `NODE_ENV=production` (`eslint.config.js:107`); `412a40f`
-  removed the one live call for it, `console.error('跨批次查詢失敗', error)` in `CrossBatchQuery.vue`'s
-  `catch` (the on-screen message stays, the error object is no longer logged). The appendix's 正確
-  samples log exactly there (`R.p353`). The removal was made before those pictures were looked at;
-  whether the rule should allow `console.error` and the line return is the owner's.
-- Not seen in a browser: any screen since the four commits; the parse above is the evidence that
+- **`no-console` allows `console.error`** (`eslint.config.js:107-110`; owner, 2026-12-02): the
+  appendix's 正確 samples log in the `catch` (`R.p353`). The ui's rule, from its first commit, had
+  warned on every `console` call (an error under `NODE_ENV=production`), and `412a40f` removed the
+  one live call for it — `console.error('跨批次查詢失敗', error)` in `CrossBatchQuery.vue`'s `catch` —
+  before those pictures had been looked at; `b73cf2f` puts the line back and opens the rule.
+- Not seen in a browser here: any screen since these commits; the parse above is the evidence that
   nothing renders differently.

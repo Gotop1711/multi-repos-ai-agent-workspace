@@ -10,7 +10,8 @@ from the regulation, no architect; `.ts` left; the `lint:fix` changes a new comm
   best practice, no rule set, no Prettier version; the whitelist gives the ceilings. Module ui-lint.
 - Plan ui-lint-conformance: drafted, signed by the owner, `Amended:`, `Shipped:` — four commits on
   REA_UI's local `develop` over `eb1d3ea`: `e5ea8ae` pin, `412a40f` warnings 942 → 0, `3fcb5ad`
-  Prettier config, `e974cf2` format (134 files). vitest 60 / 1089, build, lint, format check clean.
+  Prettier config, `e974cf2` format (134 files) — pushed by the owner — then `b73cf2f` (local),
+  `no-console` allowing `console.error`. vitest 60 / 1089, build, lint, format check clean.
 - Docs re-cited: rea-ui › Run / test, ui-deployment › The pipeline (`format:check`), the index.
 
 ## Decisions & pitfalls
@@ -27,14 +28,13 @@ from the regulation, no architect; `.ts` left; the `lint:fix` changes a new comm
 - A `cd projects/ui && …` moves the shell's folder; every call starts with an absolute `cd`.
 - Not widened to the other whitelist rows (`vitest`, `vite` …): the question was lint.
 - Owner asked afterwards what else was read. 附件六 had been read as text only; its eight sample
-  pictures were looked at after shipping. They agree with the Prettier options, and show
-  `console.error` in a 正確 `catch` — the line `412a40f` removed. In ui-lint as open.
+  pictures, looked at after shipping, agree with the Prettier options and show `console.error`
+  in a 正確 `catch` — the line `412a40f` removed. Owner: allow it, restore: `b73cf2f`, a new
+  commit, since `e974cf2` was already on `origin/develop` (checked before choosing not to fold).
 
 ## TODO
-- Owner: look at 檢核結果 (both views) and a rule dialog in a browser; push `develop`; `Verified:`.
-- Owner: steps 1–2 are two commits — squash if ruling 1 meant one (plan › Not as first signed).
+- Owner: look at 檢核結果 (both views) and a rule dialog in a browser; push `b73cf2f`; `Verified:`.
 - Owner: open branches will conflict with `e974cf2`; rebase them and run `npm run format`.
-- Owner: allow `console.error` in `no-console` and restore the removed line, or leave (ui-lint).
 - Owner, another task's line: nhia-regulation › The five-character subsystem code says `REA_UI`
   "already follows" 肆's file naming with `Payment.vue` — 肆 asks kebab-case files (R L675).
 - Owner: push `rea` when ready.

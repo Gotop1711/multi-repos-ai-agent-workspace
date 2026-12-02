@@ -66,5 +66,5 @@ Ruling (owner, 2026-11-19): the ui follows the kernel's `demo` only — one bran
 - [ui-addon-kernel-api](plans/ui-addon-kernel-api.md) — shipped `11ce8e0`: 加成 on `AddOnConfig`
 - [ui-addon-daytiers-case](plans/ui-addon-daytiers-case.md) — blocked: the `dayTiers` exception
 - [ui-main-setting-205-306](plans/ui-main-setting-205-306.md) — shipped `5bad34c`, `83707f6`: 205/206/305/306
-- [ui-lint-conformance](plans/ui-lint-conformance.md) — shipped `e974cf2` (local): eslint pin, Prettier
+- [ui-lint-conformance](plans/ui-lint-conformance.md) — shipped `b73cf2f` (local): eslint pin, Prettier
 - [ui-210000-oth-modules](plans/ui-210000-oth-modules.md) — draft: 群組且／或, 核減代碼, 排版
