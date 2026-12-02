@@ -113,7 +113,7 @@ The owner's, in session 2026-09-21. They fix how `REA_UI` is read against this r
   length and system-limit errors are distinguished (R L866–872).
 
 ## Tooling, tests, security (R L873–943)
-- ESLint (`eslint-plugin-vue`) with Prettier; Pinia for state; Vue Router with dynamic `import()`;
+- ESLint (`eslint-plugin-vue`) with Prettier — recommended, not on the mandatory list (ui-lint); Pinia for state; Vue Router with dynamic `import()`;
   `v-memo`; import only the components used (R L874–889). Tests: the document's own unit-test chapter,
   not in this excerpt (R L906).
 - Environment: Node.js v23.6.1, Vue 3 v3.5.13 + Vite 6.0.0, VS Code; no package installed without the
