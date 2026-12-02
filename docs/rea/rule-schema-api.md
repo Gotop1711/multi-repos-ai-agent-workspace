@@ -25,6 +25,14 @@ Who renders what from it: rule-editor; the 檢核範圍 menus in particular: sco
 - **One entry exists today**: `Version "1.0"`, `EffectiveDate 2026-01-01`, twenty codes hard-coded
   in order 101–106, 201–206, 301–307, 401 (`src/Service/…/Specification/V1/RuleSchemaRegistry.cs:8-39`).
   A second version is a source edit, and the array is how it would arrive.
+- **The root carries no capability flag.** `RuleSchema` is `Version`, `EffectiveDate`, `Codes` and nothing
+  else at `REA_kernel@45d27c0` (`demo`; `src/Model/NHI.Model.ClaimValidator/POCO/V1/Rules/RuleSchema.cs:6-22`).
+  A front-end spec of 2026-12-02 has the ui read two root booleans, `supportsGroupErrorCode` and
+  `supportsNestedGroups` (intended, `docs/rea/rea-ui/sources/2026-12-02-210000-oth1-40-frontend-spec.md.md@d0d6127fc557` L33, L360, L277); no branch
+  of `origin` has them, nor the fields that spec's §5–§9 call 後端新增 (`git ls-remote` equal to the local refs
+  and a grep of every branch, 2026-12-02). A new root key would reach the ui's store without a change:
+  `normalizeSchemaIds` spreads the root (`REA_UI@e974cf2 src/api/modules/rules/index.ts:129-152`). Plan
+  ui-210000-oth-modules keys its new controls on the two flags.
 - **The ui picks the newest by date, not the one in force.** `pickLatestSchema` sorts by
   `effectiveDate` descending, ties broken by `version`, and takes the first
   (`src/api/modules/rules/index.ts:34-43`, `:141-158`); nothing compares the date with today, so a
