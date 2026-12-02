@@ -31,8 +31,8 @@ Who renders what from it: rule-editor; the 檢核範圍 menus in particular: sco
   `supportsNestedGroups` (intended, `docs/rea/rea-ui/sources/2026-12-02-210000-oth1-40-frontend-spec.md.md@d0d6127fc557` L33, L360, L277); no branch
   of `origin` has them, nor the fields that spec's §5–§9 call 後端新增 (`git ls-remote` equal to the local refs
   and a grep of every branch, 2026-12-02). A new root key would reach the ui's store without a change:
-  `normalizeSchemaIds` spreads the root (`REA_UI@e974cf2 src/api/modules/rules/index.ts:129-152`). Plan
-  ui-210000-oth-modules keys its new controls on the two flags.
+  `normalizeSchemaIds` spreads the root (`REA_UI@e974cf2 src/api/modules/rules/index.ts:129-152`). 
+  `REA_UI@81e8b8d` reads both (rule-editor › The leaf envelope).
 - **The ui picks the newest by date, not the one in force.** `pickLatestSchema` sorts by
   `effectiveDate` descending, ties broken by `version`, and takes the first
   (`src/api/modules/rules/index.ts:34-43`, `:141-158`); nothing compares the date with today, so a

@@ -1,6 +1,9 @@
 # rea — ui-210000-oth-modules: same-code groups joined by 且／或, a per-group 核減代碼, the new fields of 101 / 103 / 203 / 305, and the 主設定 row layout
 
-Status: draft
+Status: shipped
+Writes: REA_UI (feature-210000-OTH_1-40-into-rule-modules)
+Signed: gotop1711 — 2026-12-02
+Shipped: 2026-12-02 — REA_UI@81e8b8d (feature-210000-OTH_1-40-into-rule-modules, over develop@b73cf2f; not pushed)
 
 ## Goal
 Owner, 2026-12-02: a new requirement for `REA_UI`, with a colleague's front-end spec (S =
@@ -120,6 +123,12 @@ so the code is this plan's (Tried before signing). Line numbers are `REA_UI@e974
     `stores/ruleEditor`, `RuleEditorDialog`, `RuleShows`, `MainSetting`, `GroupAddInput` tests.
 13. `npx vitest run`, `npm run lint`, `npm run format:check`, `npm run build`.
 14. One commit: `feat(rule): 同模組群組可選且／或、群組核減代碼、101/103/203/305 新欄位與主設定同列排版`.
+
+Landed as `81e8b8d` (22 files, +1878 −588) on the owner's branch, cut from `develop@b73cf2f` — one
+commit past this plan's base, touching `eslint.config.js` and `CrossBatchQuery.vue` only, so the
+trial diff applied unchanged: vitest 60 files / 1149, `npm run lint` 0 errors / 0 warnings,
+`npm run format:check` clean, `npm run build` OK, all run in the child. The mock is untouched and it
+is one commit, as signed. Not pushed; not seen in a browser.
 
 ## Where the change is not as S has it
 - **`inputTypeConfig.js` is not touched** (S L69, L637). Its only `prefixText` is in
