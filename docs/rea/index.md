@@ -20,7 +20,7 @@ Ruling (owner, 2026-11-19): the ui follows the kernel's `demo` only — one bran
 - [terms](terms.md) — vocabulary rulings: the prototype's blank-style labels, the 類別 option order
 - [field-map](field-map.md) — every dialog field enumerated, kernel name against ui name, and the names with no counterpart
 - [ruleset-api](ruleset-api.md) — the `RuleSet` round trip: the row `GET` returns, what the ui reads of it and never reads, the dev store's provenance and quirks 
-- [rule-schema-api](rule-schema-api.md) — the `GET /api/v1/RuleSchema` contract: the envelope, every object and key, how to read the swagger page, what the kernel fills in and what the ui ignores
+- [rule-schema-api](rule-schema-api.md) — the `GET /api/v1/RuleSchema` contract itself: the envelope, every object and key, how to read the swagger page and its example, what the kernel fills in and what the ui ignores
 - [nhia-frontend-standard](nhia-frontend-standard.md) — the NHIA front-end rule the ui must meet: BFF-only API, Element Plus, Module Federation, the validate module, colours and layout
 - [scope-conditions](scope-conditions.md) — 檢核範圍: each of the thirteen conditions as first level → helper menus → end level, and which layer is hard-coded, from `PXXT_CODE`, or typed
 - [bff](bff.md) — the BFF the regulation requires and the ui lacks: the rules, today's direct nginx proxying to two backends, the target, open questions
@@ -67,4 +67,4 @@ Ruling (owner, 2026-11-19): the ui follows the kernel's `demo` only — one bran
 - [ui-addon-daytiers-case](plans/ui-addon-daytiers-case.md) — blocked: the `dayTiers` exception
 - [ui-main-setting-205-306](plans/ui-main-setting-205-306.md) — shipped `5bad34c`, `83707f6`: 205/206/305/306
 - [ui-lint-conformance](plans/ui-lint-conformance.md) — shipped `b73cf2f` (local): eslint pin, Prettier
-- [ui-210000-oth-modules](plans/ui-210000-oth-modules.md) — shipped `81e8b8d`: 群組且／或, 排版
+- [ui-210000-oth-modules](plans/ui-210000-oth-modules.md) — shipped `REA_UI@81e8b8d` (local): 同模組群組 且／或 (merge or read-only at load), 群組核減代碼, the 101/103/203/305 entries, 主設定 inline rows; the kernel half is in no branch; awaits the owner's look in a browser

@@ -28,12 +28,12 @@ matching document at a claude.ai artifact link. Then: the plan is signed.
   single quotes or a quoted heredoc.
 - The owner signed without ruling on the mock or the commit split: done as the plan states —
   mock untouched, one commit. The child commit went through this time.
-- `fold -w 100` counts CJK by bytes; the index is at its cap, so rule-schema-api's line lost two clauses.
+- The index sat at its 120-line cap; the owner then had it raised to 180 (`main@c7a1027`, pushed;
+  the workspace log), `rea` rebased onto it, the two index lines cut to fit restored.
 
 ## TODO
 - Owner: look at it in a browser (plan › Done when) — nothing of the layout, the join select or
   the 核減代碼 input has been seen; push the branch, merge; `Verified:`.
 - Owner: the kernel document, shared or exported — §5–§9's field ids rest on the front-end spec
   alone until a kernel branch has them; the mock, once they are known.
-- Owner: the index is at its 120-line cap; the next plan needs a cut or a raised cap.
 - Owner: push `rea` when ready.
