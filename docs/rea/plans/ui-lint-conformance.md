@@ -1,56 +1,64 @@
 # rea — ui-lint-conformance: the ui's lint packages inside the whitelist, its warnings gone, and a ruling on Prettier
 
-Status: draft
+Status: shipped
+Writes: REA_UI (develop)
+Signed: gotop1711 — 2026-12-02
+Amended: 2026-12-02 — the owner's four rulings: pin `eslint` to 9.39.1, `lint:fix` and the remaining warnings, commit; Prettier now, from the regulation and the whitelist, the architect not asked; the `.ts` files left unlinted; the lint fixes a new commit over `68bcf48`, which is not rewritten
+Shipped: 2026-12-02 — REA_UI@e5ea8ae, REA_UI@412a40f, REA_UI@3fcb5ad, REA_UI@e974cf2
 
 ## Goal
-ui-lint › Against the regulation reads `REA_UI@eb1d3ea` as meeting the regulation's ESLint
-recommendation and missing two things: `eslint` and `@eslint/js` are locked at 9.39.3 where the
-whitelist stops at 9.39.1, and there is no Prettier, which 肆 四 2 recommends and 肆 八 does not
-mandate. Beside the regulation, 942 warnings stand and 14 `.ts` files are never linted. When this
-ships, the two packages are inside the whitelist and `npm run lint` prints nothing; Prettier and
-the `.ts` files are settled by the owner's rulings below, each written into ui-lint.
+At `REA_UI@eb1d3ea` the ui met the regulation's ESLint recommendation and missed two things:
+`eslint` and `@eslint/js` were locked at 9.39.3 where the whitelist stops at 9.39.1, and there was
+no Prettier, which 肆 四 2 recommends. Beside the regulation, 942 warnings stood. Now the lint and
+format packages sit at the whitelist's ceilings, Prettier formats `src/`, `tests/` and `mock/` with
+the options the old ESLint rules asked, and `npm run lint` and `npm run format:check` are clean
+(ui-lint).
 
-## Rulings wanted before signing
-1. **`eslint` 9.39.3 against the whitelist's 9.39.1.** Pin down (step 1), or have the architect
-   raise the row. Recommended: pin — nothing in `eslint.config.js` needs a release newer than
-   9.39.1 (inferred from the file; not tried).
-2. **Prettier.** Adopt it, or rule that ESLint's own formatting rules stand. The regulation gives no
-   Prettier configuration, so one written here is a guess at what the shell's team uses; and the
-   first run reformats most of `src/` in one commit, across every open branch (how many files: not
-   measured — fetching `prettier` for a dry run was refused in the drafting session). Recommended:
-   ask the architect whether the shell project carries an ESLint/Prettier configuration to copy,
-   and adopt Prettier with that, at the Federation conversion (plan federation-remote); until then
-   the ruling is "ESLint formatting stands". Steps 3–4 apply only if the ruling is to adopt now.
-3. **The `.ts` files.** Linting them needs `typescript-eslint`, which the whitelist does not carry.
-   Recommended: ask the architect for it; not in this plan until granted.
-4. **The two 檢核結果 views.** `lint:fix` rewrites the templates of `ValidationResult.vue` and
-   `CrossBatchQuery.vue` (Julian's `68bcf48`): step 2, on the owner's word that their author agrees.
+## Rulings (owner, 2026-12-02)
+1. `eslint` and `@eslint/js` go down to 9.39.1; run `lint` and `lint:fix`, fix what is left, commit.
+2. Prettier is implemented from what the regulation and the whitelist say, without asking the
+   architect. The regulation names no version and no options, only 「與 ESLint 一致」 (ui-lint › What
+   is asked): so the whitelist's ceiling, 3.6.2, and the options the ESLint rules already asked.
+3. The `.ts` files stay unlinted; `typescript-eslint` is not requested.
+4. The `lint:fix` changes to the two 檢核結果 views are a new commit; `68bcf48` is not rewritten.
 
 ## Writes
-`REA_UI (develop)`. Configuration and formatting only; no logic.
+`REA_UI (develop)`. Configuration and formatting only — and one `console.error` removed.
 
 ## Style
-The repository's own: one flat `eslint.config.js`, no new config file unless ruling 2 adopts
-Prettier; a version pin and a formatting pass are separate commits, so the second reads as
-whitespace alone.
+The repository's own: one flat `eslint.config.js`; a version pin, a lint pass, a configuration and
+a formatting pass are four commits, so the last reads as whitespace alone.
 
 ## Steps
-1. `package.json:32,40` — `"@eslint/js": "9.39.1"`, `"eslint": "9.39.1"` (exact: `^` or `~` admits
-   9.39.3 again); `npm install`; `npm run lint` reports what it did before; `npx vitest run`; `npm
-   run build`. Commit `chore: eslint 9.39.1 — the library whitelist's ceiling`.
-2. `npm run lint:fix` (819 of the 942 warnings), then the rest by hand: 77 `max-len` and what a fix
-   cannot reach of the template rules in the two views, the `no-console` line. `npm run lint` prints
-   no warning; `npx vitest run`. Commit `style: lint warnings in the 檢核結果 views`.
-3. *(ruling 2 = adopt)* `prettier` (≤ 3.6.2) and `eslint-config-prettier` (≤ 10.1.8) as dev
-   dependencies; `.prettierrc.json` — the shell's file if there is one, else `{ "singleQuote": true,
-   "semi": true, "printWidth": 100, "trailingComma": "none", "arrowParens": "avoid" }`, which is
-   what `eslint.config.js:28-116` asks today; `eslint-config-prettier` last in `eslint.config.js`
-   and the sixteen deprecated formatting rules deleted from it; scripts `format`, `format:check`;
-   `npm run format:check` beside `npm run lint` in `.gitlab-ci.yml:86`.
-4. *(ruling 2 = adopt)* `npm run format` over `src/`, `tests/`, `mock/`: one commit, nothing else
-   in it.
+1. `e5ea8ae` `chore: eslint 與 @eslint/js 固定為 9.39.1` — `package.json`, exact versions (a `^` or
+   `~` admits 9.39.3 again), and the lock. Lint unchanged at 0 errors / 942 warnings.
+2. `412a40f` `style: 清除 lint 警告（942 → 0）` — `npm run lint:fix` (892 warnings in
+   `ValidationResult.vue`, `CrossBatchQuery.vue`); 49 lines over 100 columns wrapped by hand in
+   those two, `MainSetting.vue` and `crossBatchDataSource.js`, a template line broken only inside a
+   tag, inside `{{ }}`, between two elements or at a space already there; the `console.error` in
+   `CrossBatchQuery.vue`'s `catch` removed (`no-console`; the on-screen message stays), as no other
+   file of `src/` logs.
+3. `3fcb5ad` `chore: 導入 Prettier 3.6.2` — `prettier` 3.6.2 and `eslint-config-prettier` 10.1.8,
+   exact; `.prettierrc.json`; `.prettierignore` (the two generated `.d.ts`); `eslint.config.js`
+   takes `eslint-config-prettier/flat` before the ui's rules and loses the fifteen formatting rules
+   it switches off (`spaced-comment` and `curly` stay); scripts `format`, `format:check`;
+   `.gitlab-ci.yml:87` runs `npm run format:check`. `npm install -E` also sorted two dependency
+   keys and added the file's final newline.
+4. `e974cf2` `style: 以 Prettier 格式化 src、tests、mock` — `npm run format`, 134 files, +8,756 /
+   −4,240; three pagers of `CrossBatchQuery.vue` under `<!-- prettier-ignore -->` (ui-lint ›
+   Prettier and Vue's whitespace).
+After each of 2–4: `npx vitest run` 60 files / 1089 tests, `npm run build` passes. All four are on
+the local `develop`, over `origin/develop@eb1d3ea`, not pushed.
+
+## Not as first signed
+- `singleAttributePerLine: true` is one key more than the signed step listed: it is what
+  `vue/max-attributes-per-line` enforced, and keeps 1,774 lines of `src/` from moving.
+- The ui's rules come after `eslint-config-prettier`, not before: last, it would switch `curly` off.
+- Steps 1 and 2 are two commits. Ruling 1 reads as one and ruling 4 as a separate one; `git rebase`
+  squashes them if one was meant — nothing is pushed.
 
 ## Done when
-`npm ls eslint @eslint/js` prints 9.39.1 for both; `npm run lint` ends with no problem line;
-`npx vitest run` and `npm run build` pass; a merge request into `develop` is green. Each ruling
-above is in ui-lint › Against the regulation.
+`npm ls eslint @eslint/js prettier` prints 9.39.1, 9.39.1, 3.6.2; `npm run lint` and `npm run
+format:check` end clean; `npx vitest run` and `npm run build` pass; the 檢核結果 tab (both views) and
+a rule dialog look as before in a browser — the one check not made here; a merge request into
+`develop` is green after the owner's push.

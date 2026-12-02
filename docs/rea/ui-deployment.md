@@ -75,8 +75,8 @@ notify (`.gitlab-ci.yml:7-12`).
 - `check-branch-name`, on every merge request: into `develop` the source must match
   `^[0-9]+-(feature|debug)` or `^(feature|debug)-`; into `production`, `hotfix-*` or
   `{n}-feature|debug|hotfix`; `develop` ↔ `production` always passes (`.gitlab-ci.yml:20-66`).
-- `unit-test`, on a merge request into `develop`: `npm ci`, `npm run lint`, `npx vitest run`, a
-  production build (`.gitlab-ci.yml:68-79`).
+- `unit-test`, on a merge request into `develop`: `npm ci`, `npm run lint`, `npm run format:check`
+  (since `REA_UI@3fcb5ad`, ui-lint), `npx vitest run`, a production build (`.gitlab-ci.yml:77-89`).
 - On a push to `develop` only: `build` tags the image `vue-frontend:dev` and `:<short sha>` on the
   runner's own Docker — GitLab2 has no Container Registry, so since `c67be4b` (owner, 2026-11-17)
   there is no login, push or pull (`.gitlab-ci.yml:7-10,19,85-92`); `deploy` (GitLab environment

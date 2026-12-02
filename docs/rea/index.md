@@ -33,7 +33,7 @@ Ruling (owner, 2026-11-19): the ui follows the kernel's `demo` only — one bran
 - [translator](translator.md) — the kernel's translator: which codes (201, 203, 204, 301) and conditions (twelve of thirteen) translate, what the ETL needs filled, what an untranslated row does
 - [add-on](add-on.md) — the 加成 tab: panes, tiers, groups; `AddOnConfig` spec, mock only
 - [payitem-api](payitem-api.md) — the kernel's `GET /api/v1/PayItem` (`demo`, 2026-11-04): a bare array of `PayItem`, 50 by default, `$top` ≤ 200, no `$count`, no rule dates; key by key against the old `Detail/Get` row and the kernel team's spec; served on the intranet demo site only
-- [ui-lint](ui-lint.md) — the ui's lint against the regulation: ESLint met, no Prettier, `.ts` unlinted
+- [ui-lint](ui-lint.md) — the ui's lint and format against the regulation: ESLint, Prettier 3.6.2
 
 ## Repositories
 - [rea-ui](rea-ui/index.md) — `REA_UI`: run, test, entry points; the owner's `debug-ui` branch
@@ -66,4 +66,4 @@ Ruling (owner, 2026-11-19): the ui follows the kernel's `demo` only — one bran
 - [ui-addon-kernel-api](plans/ui-addon-kernel-api.md) — shipped `11ce8e0`: 加成 on `AddOnConfig`
 - [ui-addon-daytiers-case](plans/ui-addon-daytiers-case.md) — blocked: the `dayTiers` exception
 - [ui-main-setting-205-306](plans/ui-main-setting-205-306.md) — shipped `5bad34c`, `83707f6`: 205/206/305/306
-- [ui-lint-conformance](plans/ui-lint-conformance.md) — draft: `eslint` to the whitelist; rulings
+- [ui-lint-conformance](plans/ui-lint-conformance.md) — shipped `e974cf2` (local): eslint pin, Prettier

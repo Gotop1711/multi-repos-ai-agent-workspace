@@ -1,11 +1,11 @@
 # rea / ui-lint
 
-What the NHIA regulation asks of a front-end project's lint, and what `REA_UI` has. `R` =
-`docs/rea/sources/2026-09-21-nhia-his3-dev-standard-v2-full-p1-367.pdf.md@b3e81e38baa5` (`R L<n>` a
-line, `R.p<N>` the picture of PDF page N, looked at); `W` =
+What the NHIA regulation asks of a front-end project's lint and formatting, and what `REA_UI` has.
+`R` = `docs/rea/sources/2026-09-21-nhia-his3-dev-standard-v2-full-p1-367.pdf.md@b3e81e38baa5` (`R
+L<n>` a line, `R.p<N>` the picture of PDF page N, looked at); `W` =
 `docs/rea/sources/2026-09-18-nhia-his3-library-whitelist.md.md@e97c76a4c25f`. The ui is read at
-`REA_UI@eb1d3ea` (`develop`, 2026-12-01); its lint was run there on 2026-12-02 (`npx eslint ./src`,
-nothing written).
+`REA_UI@e974cf2` (local `develop`, four commits over `origin/develop@eb1d3ea`, 2026-12-02), where
+lint, the format check, the tests and the build were run.
 
 ## What is asked
 - **A recommendation, not a mandate.** 肆 四「最佳實踐」 says 「配置 ESLint 規範代碼風格，推薦使用
@@ -40,49 +40,63 @@ nothing written).
   L8167, L8344–8347): the BFF's matter (bff), not the ui's.
 
 ## What REA_UI has
-- **ESLint 9, flat config.** `eslint.config.js:6-8` is `@eslint/js` recommended plus
-  `eslint-plugin-vue`'s `flat/recommended`, then one block of rules (`:21-188`) and a `.vue` block
-  (`:191-208`); the file and `.editorconfig` are as the first commit `f7a2f0f` (2026-06-18) left
-  them. Scripts `lint` = `eslint ./src` and `lint:fix` (`package.json:16-17`). The pipeline runs
-  `npm run lint` in `unit-test`, on a merge request into `develop` (`.gitlab-ci.yml:83-86`;
-  ui-deployment › The pipeline).
-- **The rules are 附件六's, as far as core ESLint holds them**: `no-var`, `prefer-const` (`:24-25`),
-  `semi` always (`:28`), `quotes` single (`:32-39`), `indent` 2 (`:43-60`), `camelcase` (`:86-94`),
-  `func-style` declaration (`:112`), `prefer-arrow-callback` (`:117`), `object-shorthand` (`:121`),
-  `prefer-destructuring` as a warning (`:125-134`), no empty `catch` (`:143`), `no-eval` (`:150-151`),
-  and `vue/component-api-style` for the Composition API (`:201`). The file's section comments follow
-  the appendix's headings (inferred: written from it).
-- **Held by no rule**: `UPPER_SNAKE_CASE` (`camelcase` lets it pass, does not ask for it), the
-  is/has/can prefix, `async`/`await` over chains, JSDoc, kebab-case file names — the `.vue` files
-  are PascalCase (`src/views/Payment.vue`), and `vue/match-component-file-name` (`:194-200`) only
-  compares a declared `name`. Five `vue/*` naming rules are switched off (`:202-206`).
-- **No Prettier**: not in `package.json` or `package-lock.json`, no `.prettierrc*`. Formatting is
-  sixteen core rules instead — `indent`, `semi`, `quotes`, `comma-dangle`, `max-len` (100, a warning,
-  `:63-71`), `brace-style` and ten more — each marked deprecated since ESLint 8.53.0 in favour of
-  `@stylistic/eslint-plugin` (the rule metadata of the installed `eslint@9.39.3`), plus
-  `.editorconfig:1-8` (utf-8, 2 spaces, LF, 100 columns).
-- **Versions.** `eslint` and `@eslint/js` are `^9.39.3`, locked 9.39.3 (`package.json:32,40`,
-  `package-lock.json:1331,3966`): above W's 9.39.1. `eslint-plugin-vue` 10.3.0, `vue-eslint-parser`
-  10.2.0 and `globals` 16.4.0 (`package-lock.json:4026,7077,4526`) are within.
-- **Coverage.** `eslint ./src` lints 76 files: 37 `.vue`, 39 `.js`. The 14 `.ts` files under `src/`
-  — `api/modules/*/{index,types}.ts`, `api/odata.ts`, `utils/rule/ruleUIConfig.ts`, two generated
-  `.d.ts` — are skipped: no config block matches `.ts` (naming one prints 「File ignored because no
-  matching configuration was supplied」) and no TypeScript parser is installed. `tests/` (60 files)
-  and `mock/` (6) are outside the script's path; `vite.config.js` is ignored (`:214`).
+Since plan ui-lint-conformance (`e5ea8ae`, `412a40f`, `3fcb5ad`, `e974cf2`); before it the ui had
+ESLint alone, 9.39.3, sixteen deprecated core formatting rules and 942 warnings.
+- **ESLint 9, flat config.** `eslint.config.js:8-11` is `@eslint/js` recommended, `eslint-plugin-vue`'s
+  `flat/recommended`, then `eslint-config-prettier/flat`, which switches off every rule Prettier
+  owns (39 `vue/*` ones among them); the ui's own rules follow it (`:24-134`), so that `curly`
+  (`:31`), which the Prettier config also zeroes, stays on. Scripts `lint` = `eslint ./src`,
+  `lint:fix` (`package.json:16-17`).
+- **The rules are 附件六's, as far as core ESLint holds them**: `no-var`, `prefer-const` (`:27-28`),
+  `camelcase` (`:35-43`), `func-style` declaration (`:61`), `prefer-arrow-callback` (`:64`),
+  `object-shorthand` (`:68`), `prefer-destructuring` as a warning (`:71-80`), no empty `catch`
+  (`:89`), `no-eval` (`:96-97`), `vue/component-api-style` for the Composition API (`:146`). Indent,
+  semicolons and quotes are Prettier's now. Held by no rule: `UPPER_SNAKE_CASE` (`camelcase` lets it
+  pass, does not ask for it), the is/has/can prefix, `async`/`await` over chains, JSDoc, kebab-case
+  file names — the `.vue` files are PascalCase (`src/views/Payment.vue`), and
+  `vue/match-component-file-name` (`:139-145`) only compares a declared `name`. Five `vue/*` naming
+  rules are switched off (`:147-151`).
+- **Prettier 3.6.2.** `.prettierrc.json:1-8`: `singleQuote`, `semi`, `printWidth` 100,
+  `trailingComma` `none`, `arrowParens` `avoid`, `singleAttributePerLine` — what the deleted ESLint
+  rules asked, so 附件六's 2 spaces, semicolons and single quotes hold (the 2 spaces and LF come from
+  `.editorconfig:1-8`). The last key keeps one attribute per line as `vue/max-attributes-per-line`
+  did; without it the first format would have deleted 1,774 more lines of `src/` (measured on a
+  scratch copy). Scripts `format` / `format:check` = `prettier --write|--check src tests mock`
+  (`package.json:18-19`); `.prettierignore` leaves out the two generated `.d.ts`.
+- **Versions**, all exact pins at the whitelist's ceiling: `eslint` and `@eslint/js` 9.39.1,
+  `eslint-config-prettier` 10.1.8, `prettier` 3.6.2 (`package.json:34,42,43,47`); a `^` would admit
+  a release W does not. `eslint-plugin-vue` 10.3.0, `vue-eslint-parser` 10.2.0, `globals` 16.4.0
+  are within. npm marks `eslint@9.39.1` 「no longer supported」 on install: the ceiling is W's.
+- **Coverage.** ESLint lints 76 files of `src/`: 37 `.vue`, 39 `.js`. Its 14 `.ts` files are
+  skipped — no config block matches `.ts`, and W admits no TypeScript parser; ruling (owner,
+  2026-12-02): not asked for. Prettier covers all 159 files of `src/`, `tests/`, `mock/` but the two
+  generated ones, the `.ts` included. `vite.config.js` is ignored (`eslint.config.js:159`).
 - **Auto-import globals** reach the config from a committed, generated `.eslintrc-auto-import.json`
-  through `.eslint-auto-import.js` (`eslint.config.js:5,18`; written by `vite.config.js:40-44`).
-- **Result.** 0 errors, 942 warnings, 819 of them auto-fixable; 935 sit in
-  `src/views/ValidationResult.vue` (540) and `src/views/validationResult/CrossBatchQuery.vue` (395),
-  both last written by `68bcf48` (2026-12-01). By rule: `vue/html-indent` 643,
-  `vue/max-attributes-per-line` 117, `vue/singleline-html-element-content-newline` 92, `max-len` 77,
-  `vue/multiline-html-element-content-newline` 12, `no-console` 1. A warning does not fail the job:
-  no `--max-warnings` anywhere.
+  through `.eslint-auto-import.js` (`eslint.config.js:6,21`; written by `vite.config.js:40-44`).
+- **The pipeline** runs `npm run lint` and `npm run format:check` in `unit-test`, on a merge
+  request into `develop` (`.gitlab-ci.yml:83-87`).
+- **Result.** `npm run lint`: no problem line. `npm run format:check`: all files pass. `npx vitest
+  run`: 60 files, 1089 tests. `npm run build`: passes.
+
+## Prettier and Vue's whitespace
+Prettier breaks a long line between two inline siblings, reading the new line as the space it
+replaced; Vue's template compiler (`whitespace: 'condense'`, the default) drops a whitespace-only
+node between two elements once it holds a line break. So `</button> <b>1</b> <button>` formatted
+onto three lines renders without its spaces. The format pass did this in one file only: the three
+pagers of `src/views/validationResult/CrossBatchQuery.vue`, seven spaces — each now under `<!--
+prettier-ignore -->` (`:348`, `:413`, `:607`), their mark-up as it was. Checked by parsing every
+template of `src/` at `eb1d3ea` and at `e974cf2` (`@vue/compiler-dom`, condense): elements, static
+attributes, directive names, trimmed text and whitespace-only nodes are the same in all 37 but for
+one dropped `;` in a `style` attribute (`RuleShows.vue`); what differs beyond that is the edge
+spaces of block elements' text and the layout of expressions.
+A new template that separates inline elements by a space on one line is exposed the same way.
 
 ## Against the regulation
-- **Met**: ESLint is configured, with `eslint-plugin-vue`, and holds the part of 附件六 a core rule
-  can; the pipeline runs it.
-- **Not met**: Prettier (asked as best practice, not mandatory); the whitelist's ceiling for
-  `eslint` and `@eslint/js`, two patch releases over.
-- **Not asked, yet a gap**: the `.ts` files are never linted, and W admits no parser that could;
-  942 warnings stand.
-- What to change, and the rulings it waits for: plan ui-lint-conformance.
+- **Met**: ESLint with `eslint-plugin-vue`; Prettier, its options the ESLint rules' own (肆 四 1–2);
+  the lintable part of 附件六; every lint and format package inside W.
+- **The regulation names no Prettier version and no options** — only 「與 ESLint 一致」; the version
+  is W's ceiling and the options are the ui's reading of that sentence (owner, 2026-12-02: implement
+  from the regulation, do not ask the architect).
+- **Not asked, left**: the `.ts` files are formatted but not linted (ruling above).
+- Not seen in a browser: any screen since the four commits; the parse above is the evidence that
+  nothing renders differently.
