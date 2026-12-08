@@ -2,6 +2,7 @@
 
 One line per change, newest first, written on `main` in the closeout that makes the change; never an organization's or a plan's state. Capped at 60 wrapped lines by `check` — cut the oldest, git keeps them.
 
+- 2026-12-08 — module cap 300 → 400 wrapped lines: a module that holds how one screen's mechanism works sat at exactly 300, so a fact established in a session had to be written into a neighbouring module, where a reader would not look for it; the owner's word.
 - 2026-12-08 — `plan patch <product> <feature> <repo> <dir>`: a plan's exact change to a repository is a file, `plans/<feature>.<repo>.patch` — the child's HEAD against a tried copy — cited by blob in the plan, covered by `Signed:` (a later one by `Amended:`), applied with `git apply`; Steps no longer carry whole files. `check` fails an uncited patch; `plan done` / `rm` take patches along.
 - 2026-12-08 — a shipped plan's citation keeps its source: only `Verified:` or `Abandoned:` makes a plan history (it was `Shipped:` or `Abandoned:`), so `prune` and another plan's `plan done` no longer remove the document and gitignored original a plan still awaiting its owner's verification cites.
 - 2026-12-02 — index cap 120 → 180 wrapped lines: a product with nineteen modules, six repositories and twenty-four plans, fourteen of them shipped and awaiting `Verified:`, sat at exactly 120; a new plan's hook was bought by cutting clauses from another entry.
@@ -16,5 +17,3 @@ One line per change, newest first, written on `main` in the closeout that makes 
 - 2026-09-17 — module cap 150 → 300 wrapped lines: a module that enumerates (a field-by-field name map, a code listing) could not fit, and splitting it would have put one subsystem's facts in two files.
 - 2026-09-16 — `plan rm <product> <feature> [--force]`: remove a plan in any state with everything only it used (logs, sources, originals); `plan done` shares the routine and both now report what another document still keeps.
 - 2026-09-16 — `CHANGELOG.md` returns as this one-line-per-change file (capped); `README.md` no longer carries an "Upgrading from v1" section — a migration note belongs to the entry that requires it.
-- 2026-09-16 — `plan done` refuses uncommitted changes to the plan, its index or the logs (commit your `Verified:` line first) and stops instead of reporting a removal that did not happen.
-- 2026-09-16 — `check` counts lines wrapped at 100 columns, so an unwrapped paragraph cannot dodge a cap.
