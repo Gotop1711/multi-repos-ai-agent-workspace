@@ -16,7 +16,7 @@ docs/assets/<product>/[<repo>/]    the originals — gitignored, added by `inges
 .agents/memory/sessions/           one log per session — the journey, never the facts                          ≤ 40
 ```
 
-`doc init` / `doc add` / `doc rm` / `plan new` / `plan done` / `plan rm` create and remove these (a plan goes with its logs and the sources only it used); `check` fails a file over its cap (lines counted wrapped at 100 columns) — split it into a module, or cut: git keeps the rest. Every document is **maintained state**: rewritten in place when stale, never appended with history — `git log -- <file>` is its history. There is no findings tray and no status note in prose; the workspace's own rule changes are one line each in `CHANGELOG.md` (`main` only, ≤ 60 lines).
+`doc init` / `doc add` / `doc rm` / `plan new` / `plan done` / `plan rm` create and remove these (a plan goes with its logs and the sources only it used; a source and its original stay while a module, a repository doc, or a plan without `Verified:` or `Abandoned:` cites it); `check` fails a file over its cap (lines counted wrapped at 100 columns) — split it into a module, or cut: git keeps the rest. Every document is **maintained state**: rewritten in place when stale, never appended with history — `git log -- <file>` is its history. There is no findings tray and no status note in prose; the workspace's own rule changes are one line each in `CHANGELOG.md` (`main` only, ≤ 60 lines).
 
 ## Every session
 

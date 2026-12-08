@@ -46,7 +46,7 @@ BOILERPLATE_RE='^[.]agents/memory/sessions/(TEMPLATE[.]md|[0-9][0-9][0-9][0-9]-[
 party() { awk -v want="$1" -v o="$ORG_RE" -v b="$BOILERPLATE_RE" '{ p = ($0 ~ o && $0 !~ b) ? "org" : "boilerplate" } p == want'; }   # paths on stdin → those of one party
 
 # document layer: a derivative docs/<product>/[<repo>/]sources/<name>.md is needed only while a LIVE document under docs/ outside
-# sources/ names it — logs are journey; a plan carrying Shipped:/Abandoned: is history. Shared by check, prune and plan done.
+# sources/ names it — logs are journey; a plan carrying Verified:/Abandoned: is history, a shipped one still waits for its owner. Shared by check, prune and plan done.
 # No `case` inside these: under bash 3.2 a case pattern's ')' closes an enclosing $( ).
 derivatives() { find docs -type f -path '*/sources/*' -name '*.md' 2>/dev/null | grep -v '^docs/assets/' | sort; }
 images_of() { for i in "${1%.md}".p[0-9]*.jpg; do [ -f "$i" ] && echo "$i"; done; }   # derivative → its picture files (sources/<name>.p<N>.jpg)
@@ -55,7 +55,7 @@ orig_of() { r="${1#docs/}"; r="${r%.md}"; printf '%s/%s\n' "$ASSETS" "$(printf '
 keepers() { # $1 = derivative → one "<document> › <nearest heading above the citation>" per live citing document
   name="$(basename "$1")"
   grep -rlF --include='*.md' "$name" docs 2>/dev/null | grep -v '/sources/' | sort | while read -r d; do
-    if [ "${d%/plans/*}" != "$d" ] && grep -qE '^(Shipped|Abandoned):' "$d"; then continue; fi
+    if [ "${d%/plans/*}" != "$d" ] && grep -qE '^(Verified|Abandoned):' "$d"; then continue; fi
     awk -v pat="$name" -v d="$d" '/^#+ /{h=$0} index($0,pat){print d " › " (h==""?"(before the first heading)":substr(h,1,72))}' "$d" | awk '!seen[$0]++'
   done
 }
