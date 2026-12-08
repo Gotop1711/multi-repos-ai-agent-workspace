@@ -9,7 +9,8 @@
 #   ./workspace.sh doc add <product> <name>         a module docs/<product>/<name>.md — or, when <name> is a manifest repo id lowercased, docs/<product>/<name>/index.md
 #   ./workspace.sh doc rm <product> <name>          remove it and its link in index.md
 #   ./workspace.sh plan new <product> <feature>     docs/<product>/plans/<feature>.md (draft), linked in index.md
-#   ./workspace.sh plan done <product> <feature>    remove a verified or abandoned plan with its session logs and the sources only it used
+#   ./workspace.sh plan patch <product> <feature> <repo> <dir>   the plan's exact change to one repository: the child's HEAD against the tried copy <dir>, as docs/<product>/plans/<feature>.<repo>.patch
+#   ./workspace.sh plan done <product> <feature>    remove a verified or abandoned plan with its patches, its session logs and the sources only it used
 #   ./workspace.sh plan rm <product> <feature> [--force]   the same for a plan in any state (--force for a signed or shipped one)
 #   ./workspace.sh ingest <product> <file>…         REPO=<id>: copy a document to docs/assets/<product>/[<repo>/] (gitignored), extract its text — and a capped picture of each image page — to docs/<product>/[<repo>/]sources/
 #   ./workspace.sh extract <product> docs/assets/<product>/[<repo>/]<file>…   re-extract a stored original (OCR_LANGS=<bcp47,…>, default zh-Hant,en-US; a page with a figure or little text keeps a picture and its OCR; IMAGES=<file>:<pages> adds pages)
@@ -96,9 +97,10 @@ index_link() { # $1 index, $2 section title, $3 line — appended after the sect
   if [ "$n" -eq 0 ]; then printf '\n## %s\n%s\n' "$2" "$3" >> "$1"; else awk -v n="$n" -v line="$3" '{print} NR==n{print line}' "$1" > "$1.tmp" && mv "$1.tmp" "$1"; fi
 }
 index_unlink() { awk -v t="($2)" 'index($0,t)==0' "$1" > "$1.tmp" && mv "$1.tmp" "$1"; }   # $1 index, $2 link target
-plan_remove() { # $1 product, $2 feature, $3 plan file — the plan, its index link, its session logs, then the sources only it used; reports what stays
+plan_remove() { # $1 product, $2 feature, $3 plan file — the plan, its index link, its patches, its session logs, then the sources only it used; reports what stays
   used="$(derivatives | while read -r d; do grep -qF "$(basename "$d")" "$3" && echo "$d"; done)"
   rm_tracked "$3" || exit 1; index_unlink "docs/$1/index.md" "plans/$2.md"
+  for x in "docs/$1/plans/$2".*.patch; do [ -f "$x" ] && { rm_tracked "$x" || exit 1; }; done
   for l in .agents/memory/sessions/*-"$1--$2".md; do [ -f "$l" ] && { rm_tracked "$l" || exit 1; }; done
   prune_run 1
   printf '%s\n' "$used" | while read -r d; do [ -n "$d" ] && [ -f "$d" ] && keepers "$d" | sed "s|^|kept:    $d — still cited by |"; done
@@ -284,9 +286,9 @@ doc)
 
 plan)
   sub="${2:-}"; p="${3:-}"; feat="${4:-}"
-  usage="usage: workspace.sh plan new <product> <feature> | plan done <product> <feature> | plan rm <product> <feature> [--force]"
+  usage="usage: workspace.sh plan new <product> <feature> | plan patch <product> <feature> <repo> <dir> | plan done <product> <feature> | plan rm <product> <feature> [--force]"
   force=0; [ "${5:-}" = "--force" ] && [ "$sub" = rm ] && force=1
-  { [ "$#" -eq 4 ] || { [ "$#" -eq 5 ] && [ "$force" -eq 1 ]; }; } && printf '%s' "$p" | grep -qE "$ID_RE" && printf '%s' "$feat" | grep -qE "$ID_RE" || { echo "$usage" >&2; exit 1; }
+  { [ "$#" -eq 4 ] || { [ "$#" -eq 5 ] && [ "$force" -eq 1 ]; } || { [ "$#" -eq 6 ] && [ "$sub" = patch ]; }; } && printf '%s' "$p" | grep -qE "$ID_RE" && printf '%s' "$feat" | grep -qE "$ID_RE" || { echo "$usage" >&2; exit 1; }
   idx="docs/$p/index.md"; f="docs/$p/plans/$feat.md"
   [ -f "$idx" ] || { echo "FAIL: $idx missing — './workspace.sh doc init $p' first" >&2; exit 1; }
   case "$sub" in
@@ -299,6 +301,37 @@ plan)
       printf '## Steps\n<!-- the commits, in order; tests -->\n\n## Done when\n<!-- what the owner checks before writing "Verified: <name>" -->\n'; } > "$f"
     index_link "$idx" Plans "- [$feat](plans/$feat.md) — "
     echo "created: $f (draft) — linked in $idx; ≤ $CAP_PLAN lines"
+    ;;
+  patch)   # what a plan will write to one repository, exactly: the child's HEAD against a copy where the change was made and tried — the plan cites the file's blob, and after Signed: the child is written by `git apply` of it
+    id="${5:-}"; dir="${6:-}"
+    [ "$#" -eq 6 ] && [ -d "$dir" ] || { echo "$usage   (<repo> = a manifest id; <dir> = the tried copy, the repository's tree as it will be, its .gitignore included)" >&2; exit 1; }
+    [ -f "$f" ] || { echo "FAIL: no plan $f — './workspace.sh plan new $p $feat' first" >&2; exit 1; }
+    path="$(entries | awk -F'|' -v id="$id" '$1==id{print $2}')"
+    [ -n "$path" ] && git -C "$path" rev-parse --git-dir >/dev/null 2>&1 || { echo "FAIL: '$id' is not a cloned repository of $MANIFEST" >&2; exit 1; }
+    [ -z "$(git -C "$path" status --porcelain 2>/dev/null)" ] || echo "warn: [$id] has uncommitted changes — the patch is against its HEAD commit, not its working tree" >&2
+    sha="$(git -C "$path" rev-parse --short HEAD)" || exit 1
+    out="docs/$p/plans/$feat.$(repo_sub "$id").patch"; work="$(mktemp -d)"
+    tg() { git --git-dir="$work/.git" -c user.name=workspace -c user.email=workspace@localhost -c commit.gpgsign=false -c core.hooksPath=/dev/null -c core.autocrlf=false "$@"; }
+    die() { echo "FAIL: $*" >&2; rm -rf "$work"; exit 1; }
+    # a throwaway repository: HEAD's tree as its one commit, then the copy staged over it — the copy's own .gitignore keeps dependencies and build output out; the child is only read
+    git init -q "$work" && git -C "$path" archive HEAD | tar -x -C "$work" || die "could not read $id@$sha"
+    ( cd "$work" && tg add -A -f . && tg commit -q -m base ) || die "could not stage $id@$sha"
+    ( cd "$dir" && tg --work-tree=. add -A . ) || die "could not stage $dir"
+    want="$(tg write-tree)"
+    [ -n "$(tg diff --cached --name-only HEAD)" ] || die "$dir equals $id@$sha — nothing to patch"
+    bin="$(tg diff --cached --numstat HEAD | awk -F'\t' '$1=="-"{print $3}' | tr '\n' ' ')"
+    [ -z "$bin" ] || die "binary file(s) in the change: $bin— a patch is text"
+    { printf '# %s/%s — %s@%s → the tried copy. Made by ./workspace.sh plan patch; never edited by hand.\n' "$p" "$feat" "$id" "$sha"
+      printf '# After Signed:  git -C %s apply --index %s\n' "$path" "$out"
+      tg diff --cached --no-color --no-ext-diff -M HEAD; } > "$out.tmp"
+    # the file must rebuild the copy from HEAD, or it is not the exact change
+    tg read-tree HEAD && tg apply --cached "$out.tmp" 2>/dev/null && [ "$(tg write-tree)" = "$want" ] || { rm -f "$out.tmp"; die "the patch does not rebuild $dir from $id@$sha"; }
+    [ "$(wc -c < "$out.tmp" | tr -d ' ')" -le 1048576 ] || { rm -f "$out.tmp"; die "the patch is over 1 MiB — is $dir's .gitignore there, and its build output left out?"; }
+    mv "$out.tmp" "$out"
+    echo "written: $out — $id@$sha → $dir:$(tg diff --shortstat HEAD "$want")"
+    tg diff --no-color --stat=100 HEAD "$want" | sed '$d; s/^/  /'
+    rm -rf "$work"
+    echo "cite it where the plan's Steps name the change: \`$(basename "$out")@$(git hash-object "$out" | cut -c1-12)\`"
     ;;
   done)
     [ -f "$f" ] || { echo "FAIL: no plan $f" >&2; exit 1; }
@@ -693,6 +726,15 @@ check)
   [ -z "$orphans" ] || { printf '%s\n' "$orphans" | sed 's|^|warn: orphan original (no derivative): |; s|$| — remove it at closeout: ./workspace.sh prune --apply|' >&2; }
   tracked="$(git ls-files "$ASSETS" 2>/dev/null | wc -l | tr -d ' ')"
   [ "$tracked" -eq 0 ] || fail "$tracked file(s) under $ASSETS/ are tracked by git — originals are never committed (git rm --cached them; keep '/docs/assets/' in .gitignore)"
+  # plans/ holds <feature>.md and its <feature>.<repo>.patch ('plan patch'); a patch is the plan's exact change only while the plan cites the blob it has now
+  for pt in docs/*/plans/*; do
+    [ -f "$pt" ] || continue
+    b="$(basename "$pt")"; [ "${b%.md}" = "$b" ] || continue
+    pd="$(dirname "$pt")"; feat="${b%%.*}"; rest="${b#*.}"; sub="${rest%.patch}"
+    { [ "$rest" != "$sub" ] && [ -f "$pd/$feat.md" ] && repo_subs | grep -qxF "$sub"; } || { fail "$pt — under plans/ only <feature>.md and its <feature>.<repo>.patch live ('./workspace.sh plan patch')"; continue; }
+    blob="$(git hash-object "$pt" | cut -c1-12)"
+    grep -qF "$b@$blob" "$pd/$feat.md" || fail "$pt — its plan does not cite it as it is now: write '$b@$blob' where the Steps name the change (after Signed:, under an Amended: line that names it)"
+  done
   # plans: the whole lifecycle in the header (H1 .. first '## '), Status: derived from the lines, one Signed:/Verified: (the human's hand)
   awaiting=""
   for pl in docs/*/plans/*.md; do
@@ -777,11 +819,11 @@ check)
   ;;
 
 help)
-  sed -n '2,18p' "$0"
+  sed -n '2,19p' "$0"
   ;;
 
 *)
-  sed -n '2,18p' "$0" >&2
+  sed -n '2,19p' "$0" >&2
   exit 1
   ;;
 esac

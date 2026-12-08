@@ -2,6 +2,7 @@
 
 One line per change, newest first, written on `main` in the closeout that makes the change; never an organization's or a plan's state. Capped at 60 wrapped lines by `check` — cut the oldest, git keeps them.
 
+- 2026-12-08 — `plan patch <product> <feature> <repo> <dir>`: a plan's exact change to a repository is a file, `plans/<feature>.<repo>.patch` — the child's HEAD against a tried copy — cited by blob in the plan, covered by `Signed:` (a later one by `Amended:`), applied with `git apply`; Steps no longer carry whole files. `check` fails an uncited patch; `plan done` / `rm` take patches along.
 - 2026-12-08 — a shipped plan's citation keeps its source: only `Verified:` or `Abandoned:` makes a plan history (it was `Shipped:` or `Abandoned:`), so `prune` and another plan's `plan done` no longer remove the document and gitignored original a plan still awaiting its owner's verification cites.
 - 2026-12-02 — index cap 120 → 180 wrapped lines: a product with nineteen modules, six repositories and twenty-four plans, fourteen of them shipped and awaiting `Verified:`, sat at exactly 120; a new plan's hook was bought by cutting clauses from another entry.
 - 2026-11-02 — plan cap 80 → 450 wrapped lines: an API contract plan writes each endpoint's schemas and full example out on its own; three endpoints took 432 lines.

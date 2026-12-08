@@ -34,7 +34,7 @@ Agent: `check` → read `docs/<product>/` → work → log → commit. You: revi
 |---|---|
 | `check` | structure, line caps, plan headers, derivatives, the main/organization split — runs at every commit |
 | `doc init` · `doc add` · `doc rm` | create and remove index / module / repository docs, keeping `index.md`'s links |
-| `plan new` · `plan done` · `plan rm` | open a draft plan; remove a verified or abandoned one — or any (`rm`, `--force` for a signed/shipped one) — with its logs and the sources only it used |
+| `plan new` · `plan patch` · `plan done` · `plan rm` | open a draft plan; write its exact change to a repository from a tried copy (`plans/<feature>.<repo>.patch`, applied with `git apply` once you have signed); remove a verified or abandoned one — or any (`rm`, `--force` for a signed/shipped one) — with its patches and its logs and the sources only it used |
 | `ingest` · `extract` · `prune` | documents in (originals gitignored; text, ≤ 200 KiB pictures of pages with figures, and their OCR as a search index tracked); what nothing cites out |
 | `clone` · `import` · `cite` · `restore` | rebuild the fleet (a `remote: none` child with `write` access is created empty); copy a folder in as a `read-only` reference, one import commit; the fleet as one citation line; check a citation out |
 

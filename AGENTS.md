@@ -12,11 +12,12 @@ docs/<product>/<module>.md         one subsystem each — the only place facts l
 docs/<product>/<repo>/index.md     a related repository: run, test, entry points, integration                  ≤ 100
 docs/<product>/[<repo>/]sources/   ingested documents' text, plus `<name>.p<N>.jpg` and its OCR for a page that is or holds a picture — `ingest` / `extract` output only, never hand-edited
 docs/<product>/plans/<feature>.md  task-oriented: goal, writes, steps, done-when; removed by `plan done` / `rm`  ≤ 450
+docs/<product>/plans/<feature>.<repo>.patch  that plan's exact change to one repository, as tried — `plan patch` output only, never hand-edited
 docs/assets/<product>/[<repo>/]    the originals — gitignored, added by `ingest` only, removed by `prune`
 .agents/memory/sessions/           one log per session — the journey, never the facts                          ≤ 40
 ```
 
-`doc init` / `doc add` / `doc rm` / `plan new` / `plan done` / `plan rm` create and remove these (a plan goes with its logs and the sources only it used; a source and its original stay while a module, a repository doc, or a plan without `Verified:` or `Abandoned:` cites it); `check` fails a file over its cap (lines counted wrapped at 100 columns) — split it into a module, or cut: git keeps the rest. Every document is **maintained state**: rewritten in place when stale, never appended with history — `git log -- <file>` is its history. There is no findings tray and no status note in prose; the workspace's own rule changes are one line each in `CHANGELOG.md` (`main` only, ≤ 60 lines).
+`doc init` / `doc add` / `doc rm` / `plan new` / `plan patch` / `plan done` / `plan rm` create and remove these (a plan goes with its patches, its logs and the sources only it used; a source and its original stay while a module, a repository doc, or a plan without `Verified:` or `Abandoned:` cites it); `check` fails a file over its cap (lines counted wrapped at 100 columns) — split it into a module, or cut: git keeps the rest. Every document is **maintained state**: rewritten in place when stale, never appended with history — `git log -- <file>` is its history. There is no findings tray and no status note in prose; the workspace's own rule changes are one line each in `CHANGELOG.md` (`main` only, ≤ 60 lines).
 
 ## Every session
 
@@ -40,6 +41,8 @@ Verified: <name> [— <YYYY-MM-DD>]       human, exactly once — final
 Abandoned: <YYYY-MM-DD> — <why>
 ```
 
+The exact change is a file, not prose: `./workspace.sh plan patch <product> <feature> <REPO> <dir>` writes what separates the child's HEAD from `<dir>` — a copy under `.agents/scratch/` where the change was made and tried — as `plans/<feature>.<repo>.patch`. The plan says what the change does and why, and cites it, `<feature>.<repo>.patch@<blob>`; `Signed:` covers that blob. A later patch — the next stage of the same write set, a correction — is cited anew under an `Amended:` line that names its blob. The child is written by `git apply` of the cited file and by nothing else; `check` fails a patch its plan does not cite as it stands.
+
 ⛔ No write of any kind to a child repository before `Signed:` exists, and none outside `Writes:`. A change that leaves the write set is a new plan. `check` derives `Status:` from the lines and lists shipped plans awaiting `Verified:`. A decision with a "no change" answer ends as `Abandoned: — decided: <ruling>`, the ruling written into the module it concerns.
 
 ## Evidence
@@ -52,7 +55,7 @@ Every claim in a module or repository doc says where it was seen: `<repo>@<sha> 
 
 ## Red lines
 
-- ⛔ Write surface: `docs/<product>/**` (by the commands, and by hand inside index / module / repository / plan text), `.agents/memory/sessions/`, `docs/assets/` through `ingest` only, gitignored `.agents/scratch/` for disposable work. Never write inside `projects/`; never edit a `sources/` file or an original.
+- ⛔ Write surface: `docs/<product>/**` (by the commands, and by hand inside index / module / repository / plan text), `.agents/memory/sessions/`, `docs/assets/` through `ingest` only, gitignored `.agents/scratch/` for disposable work. Never write inside `projects/`; never edit a `sources/` file, a plan's patch or an original.
 - ⛔ No secrets in any file, ever — report a credential's location, not its value; `ingest` refuses a document that contains one.
 - ⛔ Nothing binary and nothing over 1 MiB enters this repository — the pre-commit hook refuses it. The one exception is a picture derivative under `sources/` (≤ 200 KiB, made by `extract`): a mock-up or a prototype form that guides a plan must be visible from every clone.
 - ⛔ No production systems unless a task explicitly authorizes it (then read-only credentials only); no destructive commands; inspect source rather than executing it.
