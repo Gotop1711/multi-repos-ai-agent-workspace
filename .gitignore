@@ -16,6 +16,7 @@ credentials*
 .claude/settings.local.json
 .mcp.json
 
-# tools/ — dependencies and run output are never committed
+# tools/ — dependencies are never committed; a comparison's runs (reports, screenshots) stay beside its config, untracked
 node_modules/
-/tools/*/out/
+/compare/*/*/runs/
+/tools/*/runs/

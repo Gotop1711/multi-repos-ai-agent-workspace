@@ -1,6 +1,10 @@
 // compare-demo — a design's HTML and the page built from it, measured side by side at one viewport.
 //
-//   npm run compare -- <config.ts> [--out <dir>] [--only a,b] [--against <dir>] [--demo <url|path>] [--app <url>]
+//   npm run compare -- <config.ts> [--out <run>] [--only a,b] [--against <run>] [--demo <url|path>] [--app <url>]
+//
+// A run is a folder of what one measurement wrote. A bare name is a folder beside the config,
+// <config's folder>/runs/<name> (`--out base`, then `--out s1 --against base`); a path is taken as it is.
+// Without --out the run is `last`.
 //
 // The config (see example.config.ts) names the two pages and, per view, how each side reaches it and
 // which elements correspond: PAIRS of [name, design selector, built selector]. For every pair the
@@ -57,10 +61,11 @@ interface TextEl { el: string; text: string; fontSize: string; fontWeight: strin
 const argv = process.argv.slice(2);
 const opt = (k: string) => { const i = argv.indexOf('--' + k); return i < 0 ? undefined : argv.splice(i, 2)[1]; };
 const only = opt('only')?.split(',');
-const against = opt('against');
-const outDir = resolve(opt('out') || 'out/run');
+const outArg = opt('out') || 'last', againstArg = opt('against');
 const demoArg = opt('demo'), appArg = opt('app');
-if (!argv[0]) { console.error('usage: npm run compare -- <config.ts> [--out dir] [--only a,b] [--against dir] [--demo url|path] [--app url]'); process.exit(2); }
+if (!argv[0]) { console.error('usage: npm run compare -- <config.ts> [--out run] [--only a,b] [--against run] [--demo url|path] [--app url]'); process.exit(2); }
+const runDir = (v: string) => /[\\/]/.test(v) ? resolve(v) : join(dirname(resolve(argv[0])), 'runs', v);   // a bare name: a run beside the config
+const outDir = runDir(outArg), against = againstArg && runDir(againstArg);
 const cfg: Config = (await import(pathToFileURL(resolve(argv[0])).href)).default;
 const props = cfg.props || PROPS;
 const viewport = cfg.viewport || { width: 1440, height: 900 };
@@ -233,9 +238,10 @@ await browser.close(); server?.close();
 
 const row = (cells: (string | number)[]) => `| ${cells.join(' | ')} |`;
 const table = [row(['view', ...HEAD]), row(['---', ...HEAD.map(() => '---')]), ...summary.map(s => row([s.view, ...COUNTS.map(k => s[k])]))];
-if (against && existsSync(join(resolve(against), 'summary.json'))) {
-  const base: Count[] = JSON.parse(readFileSync(join(resolve(against), 'summary.json'), 'utf8'));
-  table.push('', `對照 ${against}（前→後）：`, '', row(['view', ...HEAD]), row(['---', ...HEAD.map(() => '---')]),
+if (against && !existsSync(join(against, 'summary.json'))) console.error(`--against: no summary.json in ${against}`);
+if (against && existsSync(join(against, 'summary.json'))) {
+  const base: Count[] = JSON.parse(readFileSync(join(against, 'summary.json'), 'utf8'));
+  table.push('', `對照 ${againstArg}（前→後）：`, '', row(['view', ...HEAD]), row(['---', ...HEAD.map(() => '---')]),
     ...summary.map(s => { const b = base.find(b => b.view === s.view); return row([s.view, ...COUNTS.map(k => `${b?.[k] ?? '?'}→${s[k]}`)]); }));
 }
 writeFileSync(join(outDir, 'summary.json'), JSON.stringify(summary, null, 1));

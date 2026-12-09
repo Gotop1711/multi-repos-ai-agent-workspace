@@ -1,6 +1,6 @@
-// A config for compare-demo: copy to docs/<product>/compare/<feature>.ts and edit.
+// A config for compare-demo — `./workspace.sh compare new <product> <feature>` copies it to compare/<product>/<feature>/config.ts.
 import type { Page } from 'playwright';
-import type { Config, Pair } from './compare-demo.ts';   // from docs/<product>/compare/: '../../../tools/compare-demo/compare-demo.ts'
+import type { Config, Pair } from './compare-demo.ts';
 
 // [name, the design's selector, the built page's selector] — Playwright selectors, so text and structure work:
 // 'button:text-is("儲存")', '.pane >> nth=1', '.item >> nth=0 >> xpath=./*[1]', 'xpath=../..' for a parent.
@@ -12,7 +12,7 @@ const PAIRS: Pair[] = [
 ];
 
 export default {
-  demo: '../../assets/<product>/<design>.html',   // a path (served over http by the script) or an http URL
+  demo: '../../docs/assets/<product>/<design>.html',   // a path from this file (served over http by the script) or an http URL
   app: process.env.APP_URL || 'http://127.0.0.1:5173',
   viewport: { width: 1440, height: 900 },
   views: [

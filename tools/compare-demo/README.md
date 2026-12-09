@@ -14,18 +14,22 @@ npm run browser      # Playwright's Chromium (or PW_CHANNEL=chrome to use the in
 
 ## Run
 
-The built page must be served (a dev server of the code to measure); the design is served by the script.
+A comparison is a folder, `compare/<product>/<feature>/` (`./workspace.sh compare new <product> <feature>`): its
+`config.ts`, the two papers of the diagnosis, and `runs/` — untracked, one folder per measurement. The built page
+must be served (a dev server of the code to measure); the design is served by the script.
 
 ```sh
-npm run compare -- ../../docs/<product>/compare/<feature>.ts --out ../../.agents/scratch/compare-demo/<feature>/base
+./workspace.sh compare run <product> <feature> base          # → compare/<product>/<feature>/runs/base/
 # after a change, on the changed copy's server — every count printed before → after
-APP_URL=http://127.0.0.1:5197 npm run compare -- <config> --out …/<feature>/s1 --against …/<feature>/base
+APP_URL=http://127.0.0.1:5197 ./workspace.sh compare run <product> <feature> s1 base
 ```
 
-`--only a,b` runs some views; `--demo`, `--app` override the config's addresses. The exit code is 0 only when
-no named pair differs or is missing — a stage's gate.
+The same, directly: `npm run compare -- ../../compare/<product>/<feature>/config.ts --out s1 --against base` — a
+bare name is a run beside the config, a path is taken as it is. `--only a,b` runs some views; `--demo`, `--app`
+override the config's addresses. The exit code is 0 only when no named pair differs or is missing — a stage's
+gate.
 
-## What it writes (`--out`)
+## What it writes (`runs/<run>/`)
 
 - `report.md` — a table per run, then per view: the named PAIRS in the form `⚠️ name` / `   prop: demo=… | app=…`
   (✅ same, ❌ an element not found); every text-holding element paired by its text, with size, weight, line

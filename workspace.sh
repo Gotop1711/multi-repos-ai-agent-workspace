@@ -12,16 +12,18 @@
 #   ./workspace.sh plan patch <product> <feature> <repo> <dir>   the plan's exact change to one repository: the child's HEAD against the tried copy <dir>, as docs/<product>/plans/<feature>.<repo>.patch
 #   ./workspace.sh plan done <product> <feature>    remove a verified or abandoned plan with its patches, its session logs and the sources only it used
 #   ./workspace.sh plan rm <product> <feature> [--force]   the same for a plan in any state (--force for a signed or shipped one)
+#   ./workspace.sh compare new <product> <feature>  compare/<product>/<feature>/: config.ts, demo-tokens.md, acceptance.md — a built page against its runnable design, apart from docs/
+#   ./workspace.sh compare run <product> <feature> [<run> [<earlier run>]]   measure it with tools/compare-demo (needs node) into its gitignored runs/<run>/; rm removes the comparison
 #   ./workspace.sh ingest <product> <file>…         REPO=<id>: copy a document to docs/assets/<product>/[<repo>/] (gitignored), extract its text — and a capped picture of each image page — to docs/<product>/[<repo>/]sources/
 #   ./workspace.sh extract <product> docs/assets/<product>/[<repo>/]<file>…   re-extract a stored original (OCR_LANGS=<bcp47,…>, default zh-Hant,en-US; a page with a figure or little text keeps a picture and its OCR; IMAGES=<file>:<pages> adds pages)
 #   ./workspace.sh prune [--apply]                  derivatives nothing cites and orphan originals; --apply removes them
-#   ./workspace.sh check                            structure, caps, plans, derivatives, parties (session-init / pre-commit)
-# Plain bash (macOS 3.2 ok), zero dependencies — extract alone uses macOS textutil, swift (PDFKit, Vision) and python3.
+#   ./workspace.sh check                            structure, caps, plans, comparisons, derivatives, parties (session-init / pre-commit)
+# Plain bash (macOS 3.2 ok), zero dependencies — extract alone uses macOS textutil, swift (PDFKit, Vision) and python3; compare run, node.
 set -u
 cd "$(dirname "$0")" || exit 1
 MANIFEST="catalog/repos.yaml"
 ASSETS="docs/assets"        # originals: docs/assets/<product>/[<repo>/]<YYYY-MM-DD-slug.ext>, gitignored, never committed
-CAP_INDEX=180; CAP_MODULE=400; CAP_REPO=100; CAP_PLAN=450; CAP_LOG=40; CAP_CHANGELOG=60   # line caps check enforces, counted wrapped at 100 columns (AGENTS.md › Documents)
+CAP_INDEX=180; CAP_MODULE=400; CAP_REPO=100; CAP_PLAN=450; CAP_LOG=40; CAP_CHANGELOG=60; CAP_COMPARE=400   # line caps check enforces, counted wrapped at 100 columns (AGENTS.md › Documents)
 IMG_BYTES=204800; IMG_PX=1600   # a picture derivative sources/<name>.p<N>.jpg: the one binary git keeps — at most 200 KiB, 1600 px on the long side
 tmp=""; ocr=""; pdfimg=""; ocrmerge=""; render=""; ooxml=""; pats=""; trap 'rm -f "$tmp" "$ocr" "$pdfimg" "$ocrmerge" "$render" "$ooxml" "$pats"' EXIT
 
@@ -42,7 +44,7 @@ repo_subs() { entries | cut -d'|' -f1 | tr 'A-Z_' 'a-z-'; }   # every permitted 
 ID_RE='^[a-z0-9]+(-[a-z0-9]+)*$'
 
 # parties (AGENTS.md › Boilerplate and organizations): an organization's content is this closed list; every other path is boilerplate
-ORG_RE='^(catalog/[^/]*[.]yaml|docs/.*|[.]agents/memory/sessions/[^/]*)$'
+ORG_RE='^(catalog/[^/]*[.]yaml|docs/.*|compare/.*|[.]agents/memory/sessions/[^/]*)$'
 BOILERPLATE_RE='^[.]agents/memory/sessions/(TEMPLATE[.]md|[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-[a-z0-9]*-workspace--.*)$'
 party() { awk -v want="$1" -v o="$ORG_RE" -v b="$BOILERPLATE_RE" '{ p = ($0 ~ o && $0 !~ b) ? "org" : "boilerplate" } p == want'; }   # paths on stdin → those of one party
 
@@ -53,11 +55,12 @@ derivatives() { find docs -type f -path '*/sources/*' -name '*.md' 2>/dev/null |
 images_of() { for i in "${1%.md}".p[0-9]*.jpg; do [ -f "$i" ] && echo "$i"; done; }   # derivative → its picture files (sources/<name>.p<N>.jpg)
 pictures() { find docs -type f -path '*/sources/*' ! -name '*.md' 2>/dev/null | grep -v '^docs/assets/' | sort; }   # everything under sources/ that is not text
 orig_of() { r="${1#docs/}"; r="${r%.md}"; printf '%s/%s\n' "$ASSETS" "$(printf '%s' "$r" | sed 's|/sources/|/|')"; }   # derivative → its original
-keepers() { # $1 = derivative → one "<document> › <nearest heading above the citation>" per live citing document
+keepers() { # $1 = derivative → one "<document> › <nearest heading above the citation>" per live citing document; a comparison (compare/) cites it by its name or by its original's
   name="$(basename "$1")"
-  grep -rlF --include='*.md' "$name" docs 2>/dev/null | grep -v '/sources/' | sort | while read -r d; do
+  { grep -rlF --include='*.md' "$name" docs 2>/dev/null | grep -v '/sources/'; grep -rlF "${name%.md}" compare 2>/dev/null | grep -v '/runs/'; } | sort | while read -r d; do
     if [ "${d%/plans/*}" != "$d" ] && grep -qE '^(Verified|Abandoned):' "$d"; then continue; fi
-    awk -v pat="$name" -v d="$d" '/^#+ /{h=$0} index($0,pat){print d " › " (h==""?"(before the first heading)":substr(h,1,72))}' "$d" | awk '!seen[$0]++'
+    pat="$name"; [ "${d#compare/}" = "$d" ] || pat="${name%.md}"
+    awk -v pat="$pat" -v d="$d" '/^#+ /{h=$0} index($0,pat){print d " › " (h==""?"(before the first heading)":substr(h,1,72))}' "$d" | awk '!seen[$0]++'
   done
 }
 unref_derivatives() { derivatives | while read -r f; do keepers "$f" | grep -q . || echo "$f"; done; }
@@ -350,6 +353,46 @@ plan)
     [ -z "$(git status --porcelain -- "$f" "$idx" .agents/memory/sessions)" ] || { echo "FAIL: uncommitted changes in $f, $idx or the session logs — commit them first, then 'plan rm'" >&2; exit 1; }
     echo "plan rm: $p--$feat ($st$([ "$force" -eq 1 ] && echo ", forced"))"
     plan_remove "$p" "$feat" "$f"
+    ;;
+  *) echo "$usage" >&2; exit 1 ;;
+  esac
+  ;;
+
+compare)
+  # a built page against the runnable design it was built from (AGENTS.md › A design that runs): its working papers live apart from docs/
+  sub="${2:-}"; p="${3:-}"; feat="${4:-}"; d="compare/$p/$feat"
+  usage="usage: workspace.sh compare new <product> <feature> | compare run <product> <feature> [<run> [<earlier run>]] | compare rm <product> <feature>"
+  [ "$#" -ge 4 ] && printf '%s' "$p" | grep -qE "$ID_RE" && printf '%s' "$feat" | grep -qE "$ID_RE" || { echo "$usage" >&2; exit 1; }
+  case "$sub" in
+  new)
+    [ "$#" -eq 4 ] || { echo "$usage" >&2; exit 1; }
+    [ -f "docs/$p/index.md" ] || { echo "FAIL: docs/$p/index.md missing — './workspace.sh doc init $p' first" >&2; exit 1; }
+    [ ! -d "$d" ] || { echo "$d/ exists"; exit 0; }
+    mkdir -p "$d"
+    sed -e "1s|.*|// $p / $feat — the design against the built page: './workspace.sh compare run $p $feat <run>'|" -e "s|'[.]/compare-demo[.]ts'.*|'../../../tools/compare-demo/compare-demo.ts';|" \
+        -e "s|'[.][.]/[.][.]/docs/assets/<product>/|'../../../docs/assets/$p/|" tools/compare-demo/example.config.ts > "$d/config.ts"
+    printf '# %s / %s — demo tokens\n\n<!-- the design'\''s CSS as tokens (families, type scale, weights, line heights, spacing, colours, radii, shadows, control heights), each beside what the child has today and where that comes from, cited; read only, nothing changed; ≤ %s lines -->\n' "$p" "$feat" "$CAP_COMPARE" > "$d/demo-tokens.md"
+    printf '# %s / %s — acceptance\n\n<!-- every interaction and rule of the design'\''s script and the spec, acted out on the design and on the built page: same / differs / missing / not tried, with the steps and the file that decides it; ≤ %s lines -->\n' "$p" "$feat" "$CAP_COMPARE" > "$d/acceptance.md"
+    echo "created: $d/ — config.ts (edit the design's path, the views and the pairs), demo-tokens.md, acceptance.md; runs go to its gitignored runs/. Name the folder in the plan it serves."
+    ;;
+  run)
+    [ "$#" -le 6 ] || { echo "$usage" >&2; exit 1; }
+    [ -f "$d/config.ts" ] || { echo "FAIL: no $d/config.ts — './workspace.sh compare new $p $feat' first" >&2; exit 1; }
+    [ -d tools/compare-demo/node_modules ] || { echo "FAIL: once — (cd tools/compare-demo && npm install && npm run browser)" >&2; exit 1; }
+    cd tools/compare-demo && exec npm run --silent compare -- "../../$d/config.ts" --out "${5:-last}" ${6:+--against "$6"}   # APP_URL=<the copy's dev server> picks the code measured
+    ;;
+  rm)
+    [ "$#" -eq 4 ] || { echo "$usage" >&2; exit 1; }
+    [ -d "$d" ] || { echo "FAIL: no $d/" >&2; exit 1; }
+    kept="nothing of it was ever committed"
+    if git ls-files --error-unmatch -- "$d" >/dev/null 2>&1; then   # a comparison never committed goes as it is; a committed one must be committed as it stands, so git keeps what is removed
+      [ -z "$(git status --porcelain -- "$d")" ] || { echo "FAIL: uncommitted changes in $d/ — commit them first, then 'compare rm'" >&2; exit 1; }
+      kept="git keeps its config and papers (git log -- $d), not its runs; commit with the closeout"
+    fi
+    rm_tracked "$d" || exit 1
+    [ ! -d "$d" ] || { rm -rf -- "$d" && echo "removed: $d/runs/ (never committed)"; }
+    rmdir "compare/$p" compare 2>/dev/null
+    echo "comparison $p/$feat removed; $kept"
     ;;
   *) echo "$usage" >&2; exit 1 ;;
   esac
@@ -690,14 +733,37 @@ check)
       [ -d "$sd" ] || continue; s="$(basename "$sd")"
       if [ "$s" = plans ]; then for pl in "$sd"*.md; do [ -f "$pl" ] && cap "$pl" "$CAP_PLAN" plan; done
       elif [ "$s" = sources ]; then :
-      elif [ "$s" = compare ]; then for x in "$sd"*; do case "$x" in *.ts) [ -f "$x" ] || fail "$x — compare/ holds files only" ;; *) fail "$x — compare/ holds tools/compare-demo configs only, <feature>.ts" ;; esac; done
+      elif [ "$s" = compare ]; then fail "docs/$p/compare/ — a comparison is not a document: compare/$p/<feature>/ at the root ('./workspace.sh compare new $p <feature>')"
       elif repo_subs | grep -qxF "$s"; then
         [ -f "${sd}index.md" ] && cap "${sd}index.md" "$CAP_REPO" "repository doc" || echo "warn: docs/$p/$s/ has no index.md — './workspace.sh doc add $p $s'" >&2
         for x in "$sd"*/; do [ -d "$x" ] && [ "$(basename "$x")" != sources ] && fail "docs/$p/$s/$(basename "$x")/ — only sources/ lives below a repository folder"; done
         for x in "$sd"*.md; do [ -f "$x" ] && [ "$(basename "$x")" != index.md ] && fail "$x — a repository folder holds index.md and sources/ only; a topic is a module docs/$p/<module>.md"; done
-      else fail "docs/$p/$s/ — a folder below a product is plans/, sources/, compare/ or a manifest repository id lowercased ($(repo_subs | tr '\n' ' '))"; fi
+      else fail "docs/$p/$s/ — a folder below a product is plans/, sources/ or a manifest repository id lowercased ($(repo_subs | tr '\n' ' '))"; fi
     done
   done
+  # comparisons: compare/<product>/<feature>/ holds config.ts, demo-tokens.md, acceptance.md and its gitignored runs/ — a built page against its runnable design, kept apart from docs/
+  for cp in compare/*; do
+    [ -e "$cp" ] || continue; p="$(basename "$cp")"
+    [ -d "$cp" ] || { fail "$cp — compare/ holds one folder per product"; continue; }
+    [ -f "docs/$p/index.md" ] || fail "compare/$p/ — no product docs/$p/ ('./workspace.sh doc init $p')"
+    for cf in "$cp"/*; do
+      [ -e "$cf" ] || continue; feat="$(basename "$cf")"
+      { [ -d "$cf" ] && printf '%s' "$feat" | grep -qE "$ID_RE"; } || { fail "$cf — compare/<product>/ holds one folder per feature, lowercase kebab ('./workspace.sh compare new $p <feature>')"; continue; }
+      [ -f "$cf/config.ts" ] || fail "$cf/config.ts missing — the views and element pairs tools/compare-demo measures with"
+      for x in "$cf"/*; do
+        [ -e "$x" ] || continue
+        case "$(basename "$x")" in
+          config.ts) [ -f "$x" ] || fail "$x — config.ts is a file" ;;
+          demo-tokens.md|acceptance.md) cap "$x" "$CAP_COMPARE" "comparison document" ;;
+          runs) [ -d "$x" ] || fail "$x — runs/ is a folder" ;;
+          *) fail "$x — a comparison holds config.ts, demo-tokens.md, acceptance.md and its gitignored runs/ only" ;;
+        esac
+      done
+      live=0; for pl in "docs/$p/plans/"*.md; do [ -f "$pl" ] && grep -qE "compare/$p/$feat([^a-z0-9-]|\$)" "$pl" && ! grep -qE '^(Verified|Abandoned):' "$pl" && live=1; done
+      [ "$live" -eq 1 ] || echo "warn: compare/$p/$feat/ — no open plan names it: './workspace.sh compare rm $p $feat' once what it found is in the modules" >&2
+    done
+  done
+  [ -z "$(git ls-files 'compare/*/*/runs/*' 2>/dev/null)" ] || fail "a run under compare/<product>/<feature>/runs/ is tracked by git — runs are never committed (git rm --cached them; keep '/compare/*/*/runs/' in .gitignore)"
   # derivatives: header, hash, placement; unreferenced ones and orphan originals (removed at closeout — prune --apply)
   subs="$(repo_subs)"
   derivatives | while read -r f; do
@@ -820,11 +886,11 @@ check)
   ;;
 
 help)
-  sed -n '2,19p' "$0"
+  sed -n '2,21p' "$0"
   ;;
 
 *)
-  sed -n '2,19p' "$0" >&2
+  sed -n '2,21p' "$0" >&2
   exit 1
   ;;
 esac
