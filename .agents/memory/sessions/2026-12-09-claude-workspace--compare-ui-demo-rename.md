@@ -14,10 +14,10 @@ and every tool, command and script of it is named `compare-ui-demo`.
 - `/compare-demo` → `/compare-ui-demo`; `workspace.sh compare new | run | rm` →
   `workspace.sh compare-ui-demo new | run | rm`.
 - `check` fails a root `compare/` and names the new folder. CHANGELOG line.
-- README › A screen built from a demo page (the owner asked whether the workspace's own documents
-  say how it works: AGENTS.md, the command and the tool's README did, each a part; README, two lines).
-- README's line caps follow `check` (index 180, module 400, plan 450; it said 80, 150, 80), on the
-  owner's word after the stale line was reported.
+- README › A screen built from a demo page: how it works, for a person — it had two lines there.
+- `compare-ui-demo run … --demo <html|url>` (the owner's word): a path is from the workspace root,
+  made absolute for the tool, which reads one from the config's folder. Tried on a copy of a design.
+- README's line caps follow `check` (180, 400, 450; it said 80, 150, 80) — reported, then asked.
 
 ## Decisions & pitfalls
 - Why two places at all (the owner asked): the tool is boilerplate, one copy for every organization;

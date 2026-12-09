@@ -22,6 +22,8 @@ must be served (a dev server of the code to measure); the design is served by th
 ./workspace.sh compare-ui-demo run <product> <feature> base          # → compare-ui-demo/<product>/<feature>/runs/base/
 # after a change, on the changed copy's server — every count printed before → after
 APP_URL=http://127.0.0.1:5197 ./workspace.sh compare-ui-demo run <product> <feature> s1 base
+# another design than the one config.ts names — a path from the workspace root, or a URL
+./workspace.sh compare-ui-demo run <product> <feature> v2 --demo docs/assets/<product>/<design>.html
 ```
 
 The same, directly: `npm run compare -- ../../compare-ui-demo/<product>/<feature>/config.ts --out s1 --against base` — a

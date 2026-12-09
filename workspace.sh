@@ -13,7 +13,7 @@
 #   ./workspace.sh plan done <product> <feature>    remove a verified or abandoned plan with its patches, its session logs and the sources only it used
 #   ./workspace.sh plan rm <product> <feature> [--force]   the same for a plan in any state (--force for a signed or shipped one)
 #   ./workspace.sh compare-ui-demo new <product> <feature>  compare-ui-demo/<product>/<feature>/: config.ts, demo-tokens.md, acceptance.md — a built page against its runnable design, apart from docs/
-#   ./workspace.sh compare-ui-demo run <product> <feature> [<run> [<earlier run>]]   measure it with tools/compare-ui-demo (needs node) into its gitignored runs/<run>/; rm removes the comparison
+#   ./workspace.sh compare-ui-demo run <product> <feature> [<run> [<earlier run>]] [--demo <html|url>]   measure it with tools/compare-ui-demo (needs node) into its gitignored runs/<run>/ — --demo: another design than config.ts names, a path from here or a URL; rm removes the comparison
 #   ./workspace.sh ingest <product> <file>…         REPO=<id>: copy a document to docs/assets/<product>/[<repo>/] (gitignored), extract its text — and a capped picture of each image page — to docs/<product>/[<repo>/]sources/
 #   ./workspace.sh extract <product> docs/assets/<product>/[<repo>/]<file>…   re-extract a stored original (OCR_LANGS=<bcp47,…>, default zh-Hant,en-US; a page with a figure or little text keeps a picture and its OCR; IMAGES=<file>:<pages> adds pages)
 #   ./workspace.sh prune [--apply]                  derivatives nothing cites and orphan originals; --apply removes them
@@ -361,7 +361,7 @@ plan)
 compare-ui-demo)
   # a built page against the runnable design it was built from (AGENTS.md › A design that runs): its working papers live apart from docs/
   sub="${2:-}"; p="${3:-}"; feat="${4:-}"; d="compare-ui-demo/$p/$feat"
-  usage="usage: workspace.sh compare-ui-demo new <product> <feature> | compare-ui-demo run <product> <feature> [<run> [<earlier run>]] | compare-ui-demo rm <product> <feature>"
+  usage="usage: workspace.sh compare-ui-demo new <product> <feature> | compare-ui-demo run <product> <feature> [<run> [<earlier run>]] [--demo <html|url>] | compare-ui-demo rm <product> <feature>"
   [ "$#" -ge 4 ] && printf '%s' "$p" | grep -qE "$ID_RE" && printf '%s' "$feat" | grep -qE "$ID_RE" || { echo "$usage" >&2; exit 1; }
   case "$sub" in
   new)
@@ -376,10 +376,18 @@ compare-ui-demo)
     echo "created: $d/ — config.ts (edit the design's path, the views and the pairs), demo-tokens.md, acceptance.md; runs go to its gitignored runs/. Name the folder in the plan it serves."
     ;;
   run)
-    [ "$#" -le 6 ] || { echo "$usage" >&2; exit 1; }
+    shift 4; run=""; prev=""; demo=""
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        --demo) [ "$#" -ge 2 ] || { echo "$usage" >&2; exit 1; }; demo="$2"; shift 2 ;;
+        --*) echo "$usage" >&2; exit 1 ;;
+        *) if [ -z "$run" ]; then run="$1"; elif [ -z "$prev" ]; then prev="$1"; else echo "$usage" >&2; exit 1; fi; shift ;;
+      esac
+    done
+    case "$demo" in ''|http://*|https://*|/*) ;; *) demo="$PWD/$demo" ;; esac   # the tool reads a path from the config's folder; here it is from the workspace root
     [ -f "$d/config.ts" ] || { echo "FAIL: no $d/config.ts — './workspace.sh compare-ui-demo new $p $feat' first" >&2; exit 1; }
     [ -d tools/compare-ui-demo/node_modules ] || { echo "FAIL: once — (cd tools/compare-ui-demo && npm install && npm run browser)" >&2; exit 1; }
-    cd tools/compare-ui-demo && exec npm run --silent compare -- "../../$d/config.ts" --out "${5:-last}" ${6:+--against "$6"}   # APP_URL=<the copy's dev server> picks the code measured
+    cd tools/compare-ui-demo && exec npm run --silent compare -- "../../$d/config.ts" --out "${run:-last}" ${prev:+--against "$prev"} ${demo:+--demo "$demo"}   # APP_URL=<the copy's dev server> picks the code measured
     ;;
   rm)
     [ "$#" -eq 4 ] || { echo "$usage" >&2; exit 1; }
