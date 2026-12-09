@@ -40,7 +40,7 @@ Agent: `check` → read `docs/<product>/` → work → log → commit. You: revi
 | `ingest` · `extract` · `prune` | documents in (originals gitignored; text, ≤ 200 KiB pictures of pages with figures, and their OCR as a search index tracked); what nothing cites out |
 | `clone` · `import` · `cite` · `restore` | rebuild the fleet (a `remote: none` child with `write` access is created empty); copy a folder in as a `read-only` reference, one import commit; the fleet as one citation line; check a citation out |
 
-Line caps (`check` fails above them; lines counted wrapped at 100 columns): index 80 · module 150 · repository doc 100 · plan 80 · log 40.
+Line caps (`check` fails above them; lines counted wrapped at 100 columns): index 180 · module 400 · repository doc 100 · plan 450 · a comparison's paper 400 · log 40 · changelog 60.
 
 ## A screen built from a demo page — compare-ui-demo
 

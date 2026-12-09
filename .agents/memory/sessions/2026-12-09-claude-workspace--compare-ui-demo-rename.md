@@ -16,6 +16,8 @@ and every tool, command and script of it is named `compare-ui-demo`.
 - `check` fails a root `compare/` and names the new folder. CHANGELOG line.
 - README › A screen built from a demo page (the owner asked whether the workspace's own documents
   say how it works: AGENTS.md, the command and the tool's README did, each a part; README, two lines).
+- README's line caps follow `check` (index 180, module 400, plan 450; it said 80, 150, 80), on the
+  owner's word after the stale line was reported.
 
 ## Decisions & pitfalls
 - Why two places at all (the owner asked): the tool is boilerplate, one copy for every organization;
@@ -33,5 +35,3 @@ and every tool, command and script of it is named `compare-ui-demo`.
 ## TODO
 - Owner: an organization's branch gets this by `git rebase main`, then `git mv compare
   compare-ui-demo` and the paths in its plan, modules and each `config.ts` import.
-- README › Daily loop's line caps (index 80 · module 150 · plan 80) are older than the caps `check`
-  holds (180 · 400 · 450); not this task's line, reported to the owner.
