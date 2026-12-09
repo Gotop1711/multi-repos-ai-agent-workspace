@@ -1,0 +1,17 @@
+{
+  "name": "compare-demo",
+  "private": true,
+  "type": "module",
+  "description": "A design's HTML and the page built from it, measured side by side with Playwright",
+  "scripts": {
+    "compare": "tsx compare-demo.ts",
+    "browser": "playwright install chromium"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2",
+    "tsx": "^4.23.15"
+  }
+}

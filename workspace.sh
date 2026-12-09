@@ -690,11 +690,12 @@ check)
       [ -d "$sd" ] || continue; s="$(basename "$sd")"
       if [ "$s" = plans ]; then for pl in "$sd"*.md; do [ -f "$pl" ] && cap "$pl" "$CAP_PLAN" plan; done
       elif [ "$s" = sources ]; then :
+      elif [ "$s" = compare ]; then for x in "$sd"*; do case "$x" in *.ts) [ -f "$x" ] || fail "$x — compare/ holds files only" ;; *) fail "$x — compare/ holds tools/compare-demo configs only, <feature>.ts" ;; esac; done
       elif repo_subs | grep -qxF "$s"; then
         [ -f "${sd}index.md" ] && cap "${sd}index.md" "$CAP_REPO" "repository doc" || echo "warn: docs/$p/$s/ has no index.md — './workspace.sh doc add $p $s'" >&2
         for x in "$sd"*/; do [ -d "$x" ] && [ "$(basename "$x")" != sources ] && fail "docs/$p/$s/$(basename "$x")/ — only sources/ lives below a repository folder"; done
         for x in "$sd"*.md; do [ -f "$x" ] && [ "$(basename "$x")" != index.md ] && fail "$x — a repository folder holds index.md and sources/ only; a topic is a module docs/$p/<module>.md"; done
-      else fail "docs/$p/$s/ — a folder below a product is plans/, sources/ or a manifest repository id lowercased ($(repo_subs | tr '\n' ' '))"; fi
+      else fail "docs/$p/$s/ — a folder below a product is plans/, sources/, compare/ or a manifest repository id lowercased ($(repo_subs | tr '\n' ' '))"; fi
     done
   done
   # derivatives: header, hash, placement; unreferenced ones and orphan originals (removed at closeout — prune --apply)

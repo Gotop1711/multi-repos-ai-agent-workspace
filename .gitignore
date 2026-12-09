@@ -15,3 +15,7 @@
 credentials*
 .claude/settings.local.json
 .mcp.json
+
+# tools/ — dependencies and run output are never committed
+node_modules/
+/tools/*/out/

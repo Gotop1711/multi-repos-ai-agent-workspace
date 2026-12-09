@@ -13,6 +13,7 @@ docs/<product>/<repo>/index.md     a related repository: run, test, entry points
 docs/<product>/[<repo>/]sources/   ingested documents' text, plus `<name>.p<N>.jpg` and its OCR for a page that is or holds a picture — `ingest` / `extract` output only, never hand-edited
 docs/<product>/plans/<feature>.md  task-oriented: goal, writes, steps, done-when; removed by `plan done` / `rm`  ≤ 450
 docs/<product>/plans/<feature>.<repo>.patch  that plan's exact change to one repository, as tried — `plan patch` output only, never hand-edited
+docs/<product>/compare/<feature>.ts a runnable design's views and element pairs — the config `tools/compare-demo` measures with
 docs/assets/<product>/[<repo>/]    the originals — gitignored, added by `ingest` only, removed by `prune`
 .agents/memory/sessions/           one log per session — the journey, never the facts                          ≤ 40
 ```
@@ -48,6 +49,15 @@ The exact change is a file, not prose: `./workspace.sh plan patch <product> <fea
 ## Evidence
 
 Every claim in a module or repository doc says where it was seen: `<repo>@<sha> <path>:<line>` — `./workspace.sh cite` prints the fleet as one line (paste it for a claim about how repositories interact; it warns on a dirty child); `restore` returns the fleet to a citation — or, for a document, `docs/<product>/[<repo>/]sources/<name>.md@<blob> L<n>` (`git hash-object`; `git show <blob>` re-reads it even after removal). What only a picture says is cited as the picture, `…/sources/<name>.p<N>.jpg@<blob>`, after looking at it: the `<!-- ocr … -->` block at a source's end is a machine reading for searching, with misreadings, and is never evidence. Same-named things in different repositories are not the same thing without file-level evidence. Say what is inferred.
+
+## A design that runs
+
+A design received as a page that runs (an HTML prototype) is the reference for the look and the interaction of what is built from it; a reading of its pictures is not a comparison. `/compare-demo <product> <feature>` is the sequence, and a plan that builds from such a design follows it:
+
+1. **Diagnose, change nothing.** The design's CSS as tokens (families, type scale, weights, line heights, spacing, colours, radii, shadows, control heights) beside the child's global styles and component-library theme — module `<feature>-demo-tokens`; every interaction and rule of the design's script and the spec, walked on both sides in a browser and marked same / differs / missing with the steps — module `<feature>-acceptance`. A global cause is fixed once, at the token level, before any component.
+2. **Measure, do not look.** `tools/compare-demo` (Playwright; its README) with `docs/<product>/compare/<feature>.ts`: one viewport, `getComputedStyle` and the box of each named pair on both sides, the difference as numbers; screenshots are for composition only. The design is served over http, never `file://`.
+3. **One block a stage** (top bar → list → detail → dialog): the stage's tried copy is measured against the run before it, the numbers before → after go into the plan's Tried section, and the stage is done when its named pairs no longer differ or each remaining difference is the owner's ruling. A differing acceptance item becomes a test with its fix.
+4. **A last look by a session that saw none of the work**: given the design and the built page only, it lists what still differs; the plan's Done-when names that list empty or ruled on.
 
 ## Boilerplate and organizations
 
