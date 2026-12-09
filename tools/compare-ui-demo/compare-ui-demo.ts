@@ -1,4 +1,4 @@
-// compare-demo — a design's HTML and the page built from it, measured side by side at one viewport.
+// compare-ui-demo — a design's HTML and the page built from it, measured side by side at one viewport.
 //
 //   npm run compare -- <config.ts> [--out <run>] [--only a,b] [--against <run>] [--demo <url|path>] [--app <url>]
 //
@@ -245,7 +245,7 @@ if (against && existsSync(join(against, 'summary.json'))) {
     ...summary.map(s => { const b = base.find(b => b.view === s.view); return row([s.view, ...COUNTS.map(k => `${b?.[k] ?? '?'}→${s[k]}`)]); }));
 }
 writeFileSync(join(outDir, 'summary.json'), JSON.stringify(summary, null, 1));
-writeFileSync(join(outDir, 'report.md'), [`# compare-demo — ${new Date().toISOString().slice(0, 16)} — ${viewport.width}×${viewport.height}`, '', `demo ${urls.demo} · app ${urls.app}`, '', ...table, ...md].join('\n'));
+writeFileSync(join(outDir, 'report.md'), [`# compare-ui-demo — ${new Date().toISOString().slice(0, 16)} — ${viewport.width}×${viewport.height}`, '', `demo ${urls.demo} · app ${urls.app}`, '', ...table, ...md].join('\n'));
 console.log('\n' + table.join('\n'));
 if (errors.size) console.log('\nconsole / exception:\n' + [...errors].join('\n'));
 console.log(`\n報告：${join(outDir, 'report.md')}`);

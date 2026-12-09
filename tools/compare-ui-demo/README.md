@@ -1,30 +1,30 @@
-# compare-demo
+# compare-ui-demo
 
 A design's HTML and the page built from it, measured side by side with Playwright: "it does not look like the
 design" becomes "this element, this property, this many pixels". AGENTS.md › A design that runs says when;
-`/compare-demo <product> <feature>` runs the whole sequence.
+`/compare-ui-demo <product> <feature>` runs the whole sequence.
 
 ## Once
 
 ```sh
-cd tools/compare-demo
+cd tools/compare-ui-demo
 npm install          # playwright, tsx — node_modules is gitignored
 npm run browser      # Playwright's Chromium (or PW_CHANNEL=chrome to use the installed Chrome)
 ```
 
 ## Run
 
-A comparison is a folder, `compare/<product>/<feature>/` (`./workspace.sh compare new <product> <feature>`): its
+A comparison is a folder, `compare-ui-demo/<product>/<feature>/` (`./workspace.sh compare-ui-demo new <product> <feature>`): its
 `config.ts`, the two papers of the diagnosis, and `runs/` — untracked, one folder per measurement. The built page
 must be served (a dev server of the code to measure); the design is served by the script.
 
 ```sh
-./workspace.sh compare run <product> <feature> base          # → compare/<product>/<feature>/runs/base/
+./workspace.sh compare-ui-demo run <product> <feature> base          # → compare-ui-demo/<product>/<feature>/runs/base/
 # after a change, on the changed copy's server — every count printed before → after
-APP_URL=http://127.0.0.1:5197 ./workspace.sh compare run <product> <feature> s1 base
+APP_URL=http://127.0.0.1:5197 ./workspace.sh compare-ui-demo run <product> <feature> s1 base
 ```
 
-The same, directly: `npm run compare -- ../../compare/<product>/<feature>/config.ts --out s1 --against base` — a
+The same, directly: `npm run compare -- ../../compare-ui-demo/<product>/<feature>/config.ts --out s1 --against base` — a
 bare name is a run beside the config, a path is taken as it is. `--only a,b` runs some views; `--demo`, `--app`
 override the config's addresses. The exit code is 0 only when no named pair differs or is missing — a stage's
 gate.

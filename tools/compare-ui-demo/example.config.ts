@@ -1,6 +1,6 @@
-// A config for compare-demo — `./workspace.sh compare new <product> <feature>` copies it to compare/<product>/<feature>/config.ts.
+// A config for compare-ui-demo — `./workspace.sh compare-ui-demo new <product> <feature>` copies it to compare-ui-demo/<product>/<feature>/config.ts.
 import type { Page } from 'playwright';
-import type { Config, Pair } from './compare-demo.ts';
+import type { Config, Pair } from './compare-ui-demo.ts';
 
 // [name, the design's selector, the built page's selector] — Playwright selectors, so text and structure work:
 // 'button:text-is("儲存")', '.pane >> nth=1', '.item >> nth=0 >> xpath=./*[1]', 'xpath=../..' for a parent.

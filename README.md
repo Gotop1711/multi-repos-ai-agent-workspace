@@ -8,7 +8,7 @@ docs/<product>/<module>.md         one subsystem each; the facts, each cited <re
 docs/<product>/<repo>/index.md     a related repository: run, test, entry points, integration
 docs/<product>/[<repo>/]sources/   text of documents you hand it (ingest) and a small picture of each image page; originals in gitignored docs/assets/
 docs/<product>/plans/<feature>.md  a piece of child-repo work: you sign it, the agent ships it, you verify it, plan done removes it
-compare/<product>/<feature>/       a built page measured against the runnable design it came from: config, tokens, acceptance list, runs — apart from the documents
+compare-ui-demo/<product>/<feature>/  a built page measured against the runnable design it came from: config, tokens, acceptance list, runs — apart from the documents
 .agents/memory/sessions/           one short log per agent session
 projects/                          the child repositories (gitignored)
 ```
@@ -36,7 +36,7 @@ Agent: `check` → read `docs/<product>/` → work → log → commit. You: revi
 | `check` | structure, line caps, plan headers, derivatives, the main/organization split — runs at every commit |
 | `doc init` · `doc add` · `doc rm` | create and remove index / module / repository docs, keeping `index.md`'s links |
 | `plan new` · `plan patch` · `plan done` · `plan rm` | open a draft plan; write its exact change to a repository from a tried copy (`plans/<feature>.<repo>.patch`, applied with `git apply` once you have signed); remove a verified or abandoned one — or any (`rm`, `--force` for a signed/shipped one) — with its patches and its logs and the sources only it used |
-| `compare new` · `compare run` · `compare rm` | a comparison's folder `compare/<product>/<feature>/`; measure the built page against its design with `tools/compare-demo` (Playwright) into the folder's untracked `runs/`; remove it when no plan needs it |
+| `compare-ui-demo new` · `compare-ui-demo run` · `compare-ui-demo rm` | a comparison's folder `compare-ui-demo/<product>/<feature>/`; measure the built page against its design with `tools/compare-ui-demo` (Playwright) into the folder's untracked `runs/`; remove it when no plan needs it |
 | `ingest` · `extract` · `prune` | documents in (originals gitignored; text, ≤ 200 KiB pictures of pages with figures, and their OCR as a search index tracked); what nothing cites out |
 | `clone` · `import` · `cite` · `restore` | rebuild the fleet (a `remote: none` child with `write` access is created empty); copy a folder in as a `read-only` reference, one import commit; the fleet as one citation line; check a citation out |
 

@@ -18,5 +18,5 @@ credentials*
 
 # tools/ — dependencies are never committed; a comparison's runs (reports, screenshots) stay beside its config, untracked
 node_modules/
-/compare/*/*/runs/
+/compare-ui-demo/*/*/runs/
 /tools/*/runs/
