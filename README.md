@@ -42,6 +42,21 @@ Agent: `check` → read `docs/<product>/` → work → log → commit. You: revi
 
 Line caps (`check` fails above them; lines counted wrapped at 100 columns): index 80 · module 150 · repository doc 100 · plan 80 · log 40.
 
+## A screen built from a demo page — compare-ui-demo
+
+When a front-end screen is built from a design that runs (an HTML prototype, a demo page), the built page is put beside the demo and compared: **its look by measurement, its behaviour by acting it out**. Only the front end is compared — the app runs on mock data from a copy under `.agents/scratch/`, never the child itself; no back end, API or data takes part. `/compare-ui-demo <product> <feature>` walks the agent through it; the rules are [AGENTS.md](AGENTS.md) › A design that runs.
+
+| Phase | What happens | Where it lands |
+|---|---|---|
+| diagnose | nothing is changed: the demo's CSS read as tokens (fonts, sizes, spacing, colours, control heights) beside the app's global styles; a baseline measurement; every interaction and rule of the demo and the spec acted out on both sides — same / differs / missing | `demo-tokens.md`, `runs/base/`, `acceptance.md`; totals and the rulings wanted in the plan |
+| measure | after each block of the signed plan (top bar → list → detail → dialog) the changed copy is measured against the run before it; a global cause is fixed once, before any component | `runs/<stage>/`; before → after in the plan |
+| review | a session that saw none of the work is given the demo and the built page and lists what still differs | the plan |
+
+- **The look is measured by a tool**: `tools/compare-ui-demo` (Playwright — [its README](tools/compare-ui-demo/README.md): install, run, how to read a report) opens the demo and the app at one viewport and gives each paired element's computed style and box as numbers, with side-by-side pictures. `./workspace.sh compare-ui-demo run <product> <feature> <run> [<earlier run>]`.
+- **The behaviour is walked by the agent in a browser**, item by item, on both sides; the tool measures static views and replays nothing.
+- **One folder holds what a comparison makes**, `compare-ui-demo/<product>/<feature>/` — `config.ts` (the views and the element pairs), the two papers, untracked `runs/` — apart from `docs/`: it measures one commit against one demo. The plan that builds the screen names the folder; what turns out to be true of the product goes into its module.
+- **You**: read the diagnosis, rule on the differences it lists, sign the plan; `./workspace.sh compare-ui-demo rm <product> <feature>` once no open plan needs the folder (`check` reminds).
+
 ## One boilerplate, many organizations
 
-`main` is the boilerplate. Each organization works on its own branch (or fork) and syncs with `git rebase main`, then `./workspace.sh check`. Rules and infrastructure change on `main` only, name no organization, and are recorded one line each in [CHANGELOG.md](CHANGELOG.md); an organization's branch changes only `catalog/`, `docs/` and its own logs. Branch `v1` keeps the previous rules; the migration is in `CHANGELOG.md` › v2.
+`main` is the boilerplate. Each organization works on its own branch (or fork) and syncs with `git rebase main`, then `./workspace.sh check`. Rules and infrastructure change on `main` only, name no organization, and are recorded one line each in [CHANGELOG.md](CHANGELOG.md); an organization's branch changes only `catalog/`, `docs/`, `compare-ui-demo/` and its own logs. Branch `v1` keeps the previous rules; the migration is in `CHANGELOG.md` › v2.
