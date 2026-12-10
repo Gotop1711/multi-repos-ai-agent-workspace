@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Wired with pre-commit by `./workspace.sh setup` (git config core.hooksPath .githooks).
+# AGENTS.md › Red lines: no commit says an AI took part. This refuses the line a tool adds by
+# default — a trailer or a "generated with" footer naming an agent, a model or an AI tool;
+# the rest of the message is the writer's to keep to the rule.
+ai='claude|anthropic|copilot|openai|chatgpt|codex|gemini|cursor|windsurf|devin|aider|\[bot\]|(^|[^a-z])(ai|llm)([^a-z]|$)'
+if grep -v '^#' "$1" | grep -inE "^[[:space:]]*(co-authored-by|assisted-by|generated-by|signed-off-by)[[:space:]]*:.*($ai)|^[^[:alnum:]]*generated (with|by) .*($ai)"; then
+  echo "FAIL: the commit message attributes the work to an AI (line(s) above) — remove them; AGENTS.md › Red lines" >&2
+  exit 1
+fi

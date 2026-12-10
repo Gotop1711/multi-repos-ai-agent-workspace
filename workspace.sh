@@ -124,7 +124,7 @@ case "$cmd" in
 
 setup)
   git config core.hooksPath .githooks
-  echo "safety hook wired: every commit now runs './workspace.sh check' first."
+  echo "hooks wired: every commit now runs './workspace.sh check' first, and one whose message attributes the work to an AI is refused."
   bash "$0" check || true
   echo
   echo "next steps:"

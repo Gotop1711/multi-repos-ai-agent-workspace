@@ -16,7 +16,7 @@ projects/                          the child repositories (gitignored)
 ## Get started
 
 ```bash
-./workspace.sh setup                   # wires the safety hook
+./workspace.sh setup                   # wires the hooks: check before every commit, no AI attribution in its message
 # edit catalog/repos.yaml              # child repos: access level, product; remote: none for a folder you import or a project you start here
 ./workspace.sh clone                   # fleet appears under projects/
 ./workspace.sh doc init <product>      # docs/<product>/index.md

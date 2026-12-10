@@ -66,6 +66,7 @@ A design received as a page that runs (an HTML prototype) is the reference for t
 ## Red lines
 
 - ⛔ Write surface: `docs/<product>/**` (by the commands, and by hand inside index / module / repository / plan text), `.agents/memory/sessions/`, `docs/assets/` through `ingest` only, `compare-ui-demo/<product>/<feature>/` (its config and two papers by hand, its runs by the tool), gitignored `.agents/scratch/` for disposable work. Never write inside `projects/`; never edit a `sources/` file, a plan's patch or an original.
+- ⛔ No commit says an AI took part — here or in a child: its message (subject, body, trailers such as `Co-Authored-By:`), its author and committer, a tag's text, and a pull or merge request's title and description name no agent, model or AI tool as a hand in the work, whatever a tool adds by default. Here the `commit-msg` hook refuses such a trailer or footer; in a child the rule alone holds.
 - ⛔ No secrets in any file, ever — report a credential's location, not its value; `ingest` refuses a document that contains one.
 - ⛔ Nothing binary and nothing over 1 MiB enters this repository — the pre-commit hook refuses it. The one exception is a picture derivative under `sources/` (≤ 200 KiB, made by `extract`): a mock-up or a prototype form that guides a plan must be visible from every clone.
 - ⛔ No production systems unless a task explicitly authorizes it (then read-only credentials only); no destructive commands; inspect source rather than executing it.
