@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
 # Enable once per clone:  git config core.hooksPath .githooks
-# Note: check inspects the WORKING TREE, not the index — keep them in sync at
-# closeout; the binary / size gates below inspect the index.
-./workspace.sh check || exit 1
+# check reads what this commit will hold — its index, written out to a temporary folder — not the working tree: a document
+# another session has half written in this directory does not stop the commit, and a path the commit leaves out (the plan
+# that cites a patch) does. The check a session starts with still reads the working tree. The gates below read the index too.
+t="$(mktemp -d)" || exit 1; trap 'rm -rf "$t"' EXIT
+case "${GIT_INDEX_FILE:-}" in ''|/*) ;; *) GIT_INDEX_FILE="$PWD/$GIT_INDEX_FILE"; export GIT_INDEX_FILE ;; esac
+git checkout-index -a --prefix="$t/" || exit 1
+GIT_DIR="$(git rev-parse --absolute-git-dir)" GIT_WORK_TREE="$t" "$t/workspace.sh" check || exit 1
 # Text only, ever — with one exception: history is never rewritten, so one binary would be permanent.
 # Document originals stay in gitignored docs/assets/; their text goes to docs/<product>/[<repo>/]sources/ via `workspace.sh ingest`,
 # and so do the pictures of image pages, sources/<name>.p<N>.jpg, at most 200 KiB each — the only binary this repository keeps.

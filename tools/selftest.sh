@@ -2,8 +2,8 @@
 # selftest — the harness tried on a throwaway copy:  ./tools/selftest.sh
 # Copies this tree (tracked files and what is neither tracked nor ignored) to a temporary directory, makes it a
 # repository with the boilerplate branch and an organization's branch, and runs what a session runs: check, doc,
-# plan, plan patch, ingest, prune, compare-ui-demo new, the two hooks. Nothing here is changed. Run it on the
-# boilerplate branch before a change to workspace.sh or a hook is committed. Plain bash (macOS 3.2 ok).
+# plan, plan patch, plan apply, ingest, prune, scratch, compare-ui-demo new, the two hooks. Nothing here is changed.
+# Run it on the boilerplate branch before a change to workspace.sh or a hook is committed. Plain bash (macOS 3.2 ok).
 set -u
 cd "$(dirname "$0")/.." || exit 1
 if grep -qE '^- id:' catalog/repos.yaml; then echo "selftest: run it on the boilerplate branch — this manifest declares a fleet" >&2; exit 1; fi
@@ -21,7 +21,9 @@ says()   { if grep -qE -- "$2" "$out"; then pass=$((pass+1)); else failed=$((fai
 lacks()  { if grep -qE -- "$2" "$out"; then failed=$((failed+1)); echo "FAIL: $1 — the output has /$2/" >&2; show; else pass=$((pass+1)); fi; }
 is()     { what="$1"; shift; if "$@"; then pass=$((pass+1)); else failed=$((failed+1)); echo "FAIL: $what" >&2; fi; }                                   # a plain test
 ws()     { ./workspace.sh "$@"; }
-commit() { git add -A && git -c commit.gpgsign=false commit -q -m "$1"; }
+gc()     { git -c commit.gpgsign=false commit -q "$@"; }
+commit() { git add -A && gc -m "$1"; }
+lines()  { i=0; while [ "$i" -lt "$1" ]; do echo "line $i"; i=$((i+1)); done; }
 
 git init -q -b main . && git config user.name selftest && git config user.email selftest@localhost || exit 1
 commit "boilerplate" || { echo "selftest: could not commit the copy" >&2; exit 1; }
@@ -42,7 +44,7 @@ xargs grep -noE '(README|AGENTS|CHANGELOG)[.]md[`)]* › .*' < "$t/texts" 2>/dev
 done
 cp "$t/dead" "$out"; is "a reference names a heading that does not exist: $(tr '\n' ';' < "$t/dead")" test ! -s "$t/dead"
 
-# 3 — an organization's branch: a fleet, a product, its documents
+# 3 — an organization's branch: a fleet, a product, its documents, a log
 git checkout -q -b org
 printf -- '- id: SHOP_API\n  path: projects/shop-api\n  remote: none\n  default_branch: main\n  access: write\n  product: shop\n' >> catalog/repos.yaml
 expect "setup wires the hooks" ws setup
@@ -56,36 +58,39 @@ says   "cite names the child" '^SHOP_API@[0-9a-f]{7}'
 expect "doc init" ws doc init shop
 expect "doc add (a module)" ws doc add shop core
 expect "doc add (a repository)" ws doc add shop shop-api
-is "the module and the repository doc are linked in the index" grep -q '(core.md)' docs/shop/index.md
+is "the module is linked in the index" grep -q '(core.md)' docs/shop/index.md
 is "the repository doc exists" test -f docs/shop/shop-api/index.md
+log=.agents/memory/sessions/2026-01-06-agent-shop--feat.md
+printf '# 2026-01-06 | agent | shop | feat\n\n## TODO\n- `[workspace]` a defect in the harness\n' > "$log"
 expect "check passes on the organization's branch" ws check
 says   "check counts the fleet" '^check: PASS \(1 repo'
+says   "check lists what a log proposes for the boilerplate" '^info: \[workspace\] 2026-01-06-agent-shop--feat: a defect in the harness'
 
 # 4 — caps
 cp docs/shop/core.md "$t/core.md"
-i=0; while [ "$i" -lt 500 ]; do echo "line $i"; i=$((i+1)); done >> docs/shop/core.md
+lines 500 >> docs/shop/core.md
 refuse "a module over its cap" ws check
 says   "the cap" 'the module cap is'
 cp "$t/core.md" docs/shop/core.md
 
 # 5 — a plan's header is its lifecycle
-plan=docs/shop/plans/feat.md; body=""
+plan=docs/shop/plans/feat.md; body=""; W="Writes: SHOP_API (main)"; SIG="Signed: Dana — 2026-01-01"
 write_plan() { st="$1"; shift; { printf '# shop — feat\n\n'; for l in "$@"; do printf '%s\n' "$l"; done; printf 'Status: %s\n\n## Goal\nA line.\n\n## Steps\n%s\n' "$st" "$body"; } > "$plan"; }
 expect "plan new" ws plan new shop feat
 is "the plan is linked in the index" grep -q '(plans/feat.md)' docs/shop/index.md
 expect "check with a draft plan" ws check
-write_plan draft "Signed: Dana — 2026-01-01"
+write_plan draft "$SIG"
 refuse "Status: draft beside a Signed: line" ws check
 says   "the status" 'contradicts the lifecycle lines'
-write_plan signed "Signed: Dana — 2026-01-01"
+write_plan signed "$SIG"
 refuse "a signed plan without Writes:" ws check
 says   "the write set" "needs a 'Writes:' line"
-write_plan signed "Writes: NOPE (main)" "Signed: Dana — 2026-01-01"
+write_plan signed "Writes: NOPE (main)" "$SIG"
 refuse "a write set outside the manifest" ws check
-write_plan signed "Writes: SHOP_API (main)" "Signed: Dana — 2026-01-01"
+write_plan signed "$W" "$SIG"
 expect "a signed plan with its write set" ws check
 
-# 6 — the exact change is a patch the plan cites by blob
+# 6 — the exact change is a patch the plan cites by blob, and plan apply is the one way it reaches the child
 mkdir "$t/tried"; git -C "$child" archive HEAD | tar -x -C "$t/tried"
 refuse "plan patch from a copy equal to HEAD" ws plan patch shop feat SHOP_API "$t/tried"
 printf 'two\n' >> "$t/tried/a.txt"; printf 'new\n' > "$t/tried/b.txt"
@@ -94,10 +99,35 @@ patch=docs/shop/plans/feat.shop-api.patch
 is "the patch is written" test -f "$patch"
 refuse "a patch its plan does not cite" ws check
 says   "the citation" 'does not cite it as it is now'
-body="\`feat.shop-api.patch@$(git hash-object "$patch" | cut -c1-12)\`"
-write_plan signed "Writes: SHOP_API (main)" "Signed: Dana — 2026-01-01"
+cite() { at="feat.shop-api.patch@$(git hash-object "$patch" | cut -c1-12)"; body="\`$at\`"; }
+untouched() { test -z "$(git -C "$child" status --porcelain)"; }
+apply() { ws plan apply shop feat SHOP_API; }
+cite; write_plan signed "$W" "$SIG"
 expect "a cited patch" ws check
-expect "the patch applies to the child's HEAD" git -C "$child" apply --check "$PWD/$patch"
+write_plan draft
+refuse "plan apply before Signed:" apply
+says   "the gate" "no 'Signed:' line"
+write_plan signed "Writes: OTHER (main)" "$SIG"
+refuse "plan apply outside the write set" apply
+says   "the write set" "is not in the plan's 'Writes:' line"
+write_plan signed "Writes: SHOP_API (release)" "$SIG"
+refuse "plan apply on another branch than the write set names" apply
+says   "the branch" "is on 'main', the write set names 'release'"
+write_plan signed "$W" "$SIG"
+cp "$patch" "$t/patch.keep"; printf '# touched\n' >> "$patch"
+refuse "plan apply of a patch changed after it was cited" apply
+says   "the blob" 'does not cite'
+cp "$t/patch.keep" "$patch"
+printf 'stray\n' > "$child/stray.txt"
+refuse "plan apply onto uncommitted changes" apply
+rm "$child/stray.txt"
+is "every refusal left the child as it was" untouched
+expect "plan apply" apply
+says   "what was applied" '^applied: feat.shop-api.patch@'
+is "the change is staged in the child" test "$(git -C "$child" diff --cached --name-only | tr '\n' ' ')" = "a.txt b.txt "
+git -C "$child" -c commit.gpgsign=false commit -q -m second
+refuse "plan apply of a patch made from an earlier commit" apply
+says   "the commit the patch was made from" 'the patch was made from SHOP_API@'
 
 # 7 — documents in: text under sources/, kept while a live document or a comparison cites it — never by a run
 printf 'a specification\n' > "$t/2026-01-02-spec.txt"
@@ -116,7 +146,7 @@ expect "compare-ui-demo new" ws compare-ui-demo new shop screen
 mkdir -p compare-ui-demo/shop/screen/runs/base; printf 'measured against 2026-01-02-spec.txt\n' > compare-ui-demo/shop/screen/runs/base/report.md
 expect "prune with the name only in a run" ws prune
 says   "a run keeps nothing" "^remove:  $src"
-printf '// the design: docs/assets/shop/2026-01-02-spec.txt\n' >> compare-ui-demo/shop/screen/config.ts
+printf '// the design: docs/assets/shop/2026-01-02-spec.txt — tried in .agents/scratch/named-copy\n' >> compare-ui-demo/shop/screen/config.ts
 expect "prune with the name in the comparison's config" ws prune
 says   "a comparison keeps its design" "^kept:    $src — by compare-ui-demo/shop/screen/config.ts"
 is "a run is ignored by git" git check-ignore -q compare-ui-demo/shop/screen/runs/base/report.md
@@ -124,28 +154,58 @@ printf '%s = %s\n' password "$(printf 'x%.0s' 1 2 3 4 5 6 7 8 9 10)" > "$t/2026-
 refuse "ingest of credential-shaped text" ws ingest shop "$t/2026-01-05-notes.txt"
 is "a refused original is not kept" test ! -e docs/assets/shop/2026-01-05-notes.txt
 
-# 8 — the hooks: check before a commit; no AI attribution in its message, a subject of at most 72 characters
-expect "a commit of a passing tree" commit "org: a fleet, a product, a signed plan"
-refuse "a commit whose trailer names an AI" git -c commit.gpgsign=false commit -q --allow-empty -m "try" -m "Co-Authored-By: Claude <noreply@example.com>"
-expect "a commit with a person as co-author" git -c commit.gpgsign=false commit -q --allow-empty -m "try" -m "Co-Authored-By: Dana Lee <dana@example.com>"
-s73="$(i=0; while [ "$i" -lt 73 ]; do printf x; i=$((i+1)); done)"
-refuse "a subject of 73 characters" git -c commit.gpgsign=false commit -q --allow-empty -m "$s73"
-says   "the subject cap" 'the subject is 73 characters'
-expect "a subject of 72 characters" git -c commit.gpgsign=false commit -q --allow-empty -m "${s73%x}"
-expect "a subject of 30 characters in 90 bytes" git -c commit.gpgsign=false commit -q --allow-empty -m "$(printf '字%.0s' 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30)"
-expect "a subject git writes itself (a revert) may be longer" git -c commit.gpgsign=false commit -q --allow-empty -m "Revert \"$s73\""
-i=0; while [ "$i" -lt 500 ]; do echo "line $i"; i=$((i+1)); done >> docs/shop/core.md
-refuse "a commit of a tree check fails" commit "org: over the cap"
-git reset -q; cp "$t/core.md" docs/shop/core.md
+# 8 — scratch: named by a live document, touched lately, or neither — only the last is removed
+for e in old-copy new-copy named-copy; do mkdir -p ".agents/scratch/$e"; : > ".agents/scratch/$e/f"; done
+touch -t 202001010000 .agents/scratch/old-copy/f .agents/scratch/old-copy .agents/scratch/named-copy/f .agents/scratch/named-copy
+expect "scratch reports" ws scratch
+says   "an old copy nothing names" '^remove:  old-copy '
+says   "a copy touched lately" '^recent:  new-copy '
+says   "a copy a comparison names" '^kept:    named-copy .* named by compare-ui-demo/shop/screen/config.ts'
+is "a report removes nothing" test -d .agents/scratch/old-copy
+expect "scratch --apply" ws scratch --apply
+is "the old copy is gone" test ! -e .agents/scratch/old-copy
+is "the others stay" test -d .agents/scratch/new-copy -a -d .agents/scratch/named-copy
 
-# 9 — the plan's end: plan done follows Verified:, and takes the patch along
+# 9 — the hooks: check on what the commit holds; no AI attribution in its message, a subject of at most 72 characters
+expect "a commit of a passing tree" commit "org: a fleet, a product, a signed plan"
+refuse "a commit whose trailer names an AI" gc --allow-empty -m "try" -m "Co-Authored-By: Claude <noreply@example.com>"
+expect "a commit with a person as co-author" gc --allow-empty -m "try" -m "Co-Authored-By: Dana Lee <dana@example.com>"
+s73="$(i=0; while [ "$i" -lt 73 ]; do printf x; i=$((i+1)); done)"
+refuse "a subject of 73 characters" gc --allow-empty -m "$s73"
+says   "the subject cap" 'the subject is 73 characters'
+expect "a subject of 72 characters" gc --allow-empty -m "${s73%x}"
+expect "a subject of 30 characters in 90 bytes" gc --allow-empty -m "$(printf '字%.0s' 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30)"
+expect "a subject git writes itself (a revert) may be longer" gc --allow-empty -m "Revert \"$s73\""
+lines 500 >> docs/shop/core.md
+refuse "a commit of a tree check fails" commit "org: over the cap"
+git reset -q
+printf '\nRun: make.\n' >> docs/shop/shop-api/index.md
+refuse "check on a working tree with a half-written document" ws check
+expect "a commit by path beside another session's half-written document" gc -m "org: the repository doc" -- docs/shop/shop-api/index.md
+cp "$t/core.md" docs/shop/core.md
+printf 'three\n' >> "$t/tried/a.txt"
+expect "plan patch, a second stage" ws plan patch shop feat SHOP_API "$t/tried"
+cite; write_plan signed "$W" "$SIG" "Amended: 2026-01-02 — stage 2: feat.shop-api.patch@000000000000"
+refuse "plan apply when the newest Amended: names another blob" apply
+says   "the amendment" "newest 'Amended:' line"
+write_plan signed "$W" "$SIG" "Amended: 2026-01-02 — stage 2: $at"
+expect "check with the amended patch" ws check
+refuse "a commit by path that leaves the citing plan out" gc -m "org: stage 2" -- "$patch"
+says   "what the commit would hold" 'does not cite it as it is now'
+expect "the same commit with the plan" gc -m "org: stage 2" -- "$patch" "$plan"
+expect "plan apply, the second stage" apply
+git -C "$child" -c commit.gpgsign=false commit -q -m third
+
+# 10 — the plan's end: plan done follows Verified:, and takes the patch and the log along
 refuse "plan done on a signed plan" ws plan done shop feat
-write_plan verified "Writes: SHOP_API (main)" "Signed: Dana — 2026-01-01" "Shipped: 2026-01-03 — SHOP_API@0000000" "Verified: Dana — 2026-01-04"
+write_plan verified "$W" "$SIG" "Amended: 2026-01-02 — stage 2: $at" "Shipped: 2026-01-03 — SHOP_API@0000000" "Verified: Dana — 2026-01-04"
 expect "a verified plan" ws check
 expect "the commit that records Verified:" commit "org: verified"
+refuse "plan apply for a closed plan" apply
 expect "plan done" ws plan done shop feat
 is "the plan is gone" test ! -e "$plan"
 is "its patch is gone" test ! -e "$patch"
+is "its log is gone" test ! -e "$log"
 is "its index link is gone" test -z "$(grep -F '(plans/feat.md)' docs/shop/index.md)"
 expect "check after plan done" ws check
 

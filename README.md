@@ -33,11 +33,12 @@ Agent: `check` → read `docs/<product>/` → work → log → commit of the pat
 
 | Command | Does |
 |---|---|
-| `check` | structure, line caps, plan headers, derivatives, the main/organization split — runs at every commit |
+| `check` | structure, line caps, plan headers, derivatives, the main/organization split — at session start on the working tree, at every commit on what the commit holds |
 | `doc init` · `doc add` · `doc rm` | create and remove index / module / repository docs, keeping `index.md`'s links |
-| `plan new` · `plan patch` · `plan done` · `plan rm` | open a draft plan; write its exact change to a repository from a tried copy (`plans/<feature>.<repo>.patch`, applied with `git apply` once you have signed); remove a verified or abandoned one — or any (`rm`, `--force` for a signed/shipped one) — with its patches and its logs and the sources only it used |
+| `plan new` · `plan patch` · `plan apply` · `plan done` · `plan rm` | open a draft plan; write its exact change to a repository from a tried copy (`plans/<feature>.<repo>.patch`); write it to the child once you have signed — `plan apply` refuses without `Signed:`, outside `Writes:` and its branch, or when the patch is not the blob the plan cites; remove a verified or abandoned one — or any (`rm`, `--force` for a signed/shipped one) — with its patches and its logs and the sources only it used |
 | `compare-ui-demo new` · `compare-ui-demo run` · `compare-ui-demo rm` | a comparison's folder `compare-ui-demo/<product>/<feature>/`; measure the built page against its design with `tools/compare-ui-demo` (Playwright) into the folder's untracked `runs/`; remove it when no plan needs it |
 | `ingest` · `extract` · `prune` | documents in (originals gitignored; text, ≤ 200 KiB pictures of pages with figures, and their OCR as a search index tracked); what nothing cites out |
+| `scratch` | what `.agents/scratch/` holds — named by an open plan or a comparison, touched in the last week, or neither; `--apply` removes the last kind |
 | `clone` · `import` · `cite` · `restore` | rebuild the fleet (a `remote: none` child with `write` access is created empty); copy a folder in as a `read-only` reference, one import commit; the fleet as one citation line; check a citation out |
 
 Line caps (`check` fails above them; lines counted wrapped at 100 columns): index 180 · module 400 · repository doc 100 · plan 450 · a comparison's paper 400 · log 40 · changelog 60.

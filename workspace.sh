@@ -10,6 +10,7 @@
 #   ./workspace.sh doc rm <product> <name>          remove it and its link in index.md
 #   ./workspace.sh plan new <product> <feature>     docs/<product>/plans/<feature>.md (draft), linked in index.md
 #   ./workspace.sh plan patch <product> <feature> <repo> <dir>   the plan's exact change to one repository: the child's HEAD against the tried copy <dir>, as docs/<product>/plans/<feature>.<repo>.patch
+#   ./workspace.sh plan apply <product> <feature> <repo>   write that change to the child — the one way a child is written: refused without Signed:, outside Writes: and its branch, or when the patch is not the blob the plan cites
 #   ./workspace.sh plan done <product> <feature>    remove a verified or abandoned plan with its patches, its session logs and the sources only it used
 #   ./workspace.sh plan rm <product> <feature> [--force]   the same for a plan in any state (--force for a signed or shipped one)
 #   ./workspace.sh compare-ui-demo new <product> <feature>  compare-ui-demo/<product>/<feature>/: config.ts, demo-tokens.md, acceptance.md — a built page against its runnable design, apart from docs/
@@ -17,6 +18,7 @@
 #   ./workspace.sh ingest <product> <file>…         REPO=<id>: copy a document to docs/assets/<product>/[<repo>/] (gitignored), extract its text — and a capped picture of each image page — to docs/<product>/[<repo>/]sources/
 #   ./workspace.sh extract <product> docs/assets/<product>/[<repo>/]<file>…   re-extract a stored original (OCR_LANGS=<bcp47,…>, default zh-Hant,en-US; a page with a figure or little text keeps a picture and its OCR; IMAGES=<file>:<pages> adds pages)
 #   ./workspace.sh prune [--apply]                  derivatives nothing cites and orphan originals; --apply removes them
+#   ./workspace.sh scratch [--apply]                what .agents/scratch/ holds: named by an open plan or a comparison, touched lately, or neither; --apply removes the last kind
 #   ./workspace.sh check                            structure, caps, plans, comparisons, derivatives, parties (session-init / pre-commit)
 # Plain bash (macOS 3.2 ok), zero dependencies — extract alone uses macOS textutil, swift (PDFKit, Vision) and python3; compare-ui-demo run, node.
 set -u
@@ -290,9 +292,9 @@ doc)
 
 plan)
   sub="${2:-}"; p="${3:-}"; feat="${4:-}"
-  usage="usage: workspace.sh plan new <product> <feature> | plan patch <product> <feature> <repo> <dir> | plan done <product> <feature> | plan rm <product> <feature> [--force]"
+  usage="usage: workspace.sh plan new <product> <feature> | plan patch <product> <feature> <repo> <dir> | plan apply <product> <feature> <repo> | plan done <product> <feature> | plan rm <product> <feature> [--force]"
   force=0; [ "${5:-}" = "--force" ] && [ "$sub" = rm ] && force=1
-  { [ "$#" -eq 4 ] || { [ "$#" -eq 5 ] && [ "$force" -eq 1 ]; } || { [ "$#" -eq 6 ] && [ "$sub" = patch ]; }; } && printf '%s' "$p" | grep -qE "$ID_RE" && printf '%s' "$feat" | grep -qE "$ID_RE" || { echo "$usage" >&2; exit 1; }
+  { [ "$#" -eq 4 ] || { [ "$#" -eq 5 ] && [ "$force" -eq 1 ]; } || { [ "$#" -eq 6 ] && [ "$sub" = patch ]; } || { [ "$#" -eq 5 ] && [ "$sub" = apply ]; }; } && printf '%s' "$p" | grep -qE "$ID_RE" && printf '%s' "$feat" | grep -qE "$ID_RE" || { echo "$usage" >&2; exit 1; }
   idx="docs/$p/index.md"; f="docs/$p/plans/$feat.md"
   [ -f "$idx" ] || { echo "FAIL: $idx missing — './workspace.sh doc init $p' first" >&2; exit 1; }
   case "$sub" in
@@ -326,7 +328,7 @@ plan)
     bin="$(tg diff --cached --numstat HEAD | awk -F'\t' '$1=="-"{print $3}' | tr '\n' ' ')"
     [ -z "$bin" ] || die "binary file(s) in the change: $bin— a patch is text"
     { printf '# %s/%s — %s@%s → the tried copy. Made by ./workspace.sh plan patch; never edited by hand.\n' "$p" "$feat" "$id" "$sha"
-      printf '# After Signed:  git -C %s apply --index %s\n' "$path" "$out"
+      printf '# After Signed:  ./workspace.sh plan apply %s %s %s\n' "$p" "$feat" "$id"
       tg diff --cached --no-color --no-ext-diff -M HEAD; } > "$out.tmp"
     # the file must rebuild the copy from HEAD, or it is not the exact change
     tg read-tree HEAD && tg apply --cached "$out.tmp" 2>/dev/null && [ "$(tg write-tree)" = "$want" ] || { rm -f "$out.tmp"; die "the patch does not rebuild $dir from $id@$sha"; }
@@ -336,6 +338,38 @@ plan)
     tg diff --no-color --stat=100 HEAD "$want" | sed '$d; s/^/  /'
     rm -rf "$work"
     echo "cite it where the plan's Steps name the change: \`$(basename "$out")@$(git hash-object "$out" | cut -c1-12)\`"
+    ;;
+  apply)   # the one way a child is written (AGENTS.md › Plans and the signature gate): the plan's patch, after the gate is checked rather than remembered
+    id="${5:-}"
+    [ -f "$f" ] || { echo "FAIL: no plan $f" >&2; exit 1; }
+    no() { echo "FAIL: plan apply $p $feat $id — $*; nothing was written" >&2; exit 1; }
+    hdr="$(awk 'NR>1 && /^## /{exit} {print}' "$f")"
+    printf '%s\n' "$hdr" | grep -q '^Signed: [^[:space:]]' || no "the plan has no 'Signed:' line: its owner signs it first"
+    printf '%s\n' "$hdr" | grep -qE '^(Verified|Abandoned): ' && no "the plan is closed (Verified: or Abandoned:): a further change is a new plan"
+    row="$(entries | awk -F'|' -v id="$id" '$1==id')"; path="$(printf '%s' "$row" | cut -d'|' -f2)"
+    [ -n "$path" ] || no "'$id' is not a manifest repo id"
+    [ "$(printf '%s' "$row" | cut -d'|' -f5)" != read-only ] || no "$id is read-only in $MANIFEST"
+    w="$(printf '%s\n' "$hdr" | sed -n 's/^Writes: //p' | head -1 | tr ',' '\n' | awk -v id="$id" '$1==id { b=$2; gsub(/[()]/,"",b); print "in " b; exit }')"
+    [ -n "$w" ] || no "$id is not in the plan's 'Writes:' line: a change outside the write set is a new plan"
+    branch="${w#in }"; [ -n "$branch" ] || no "the plan's 'Writes:' names no branch for $id: 'Writes: $id (<branch>)'"
+    git -C "$path" rev-parse --git-dir >/dev/null 2>&1 || no "$path is not a repository ('./workspace.sh clone')"
+    here="$(git -C "$path" symbolic-ref --quiet --short HEAD 2>/dev/null || echo "a detached HEAD")"
+    [ "$here" = "$branch" ] || no "$path is on '$here', the write set names '$branch': a branch is made or switched on the owner's word"
+    [ -z "$(git -C "$path" status --porcelain)" ] || no "$path has uncommitted changes: the patch is the whole change, onto a clean tree"
+    pt="docs/$p/plans/$feat.$(repo_sub "$id").patch"; b="$(basename "$pt")"
+    [ -f "$pt" ] || no "no $pt ('./workspace.sh plan patch $p $feat $id <tried copy>' makes it)"
+    blob="$(git hash-object "$pt" | cut -c1-12)"
+    grep -qF "$b@$blob" "$f" || no "the plan does not cite $b@$blob: the patch changed after it was cited"
+    last="$(printf '%s\n' "$hdr" | grep '^Amended: ' | grep -F "$b@" | tail -1)"
+    [ -z "$last" ] || printf '%s' "$last" | grep -qF "$b@$blob" || no "the newest 'Amended:' line that names $b is for another blob: a later patch is cited anew under its own 'Amended:' line"
+    from="$(sed -n '1s/^#[^@]*@\([0-9a-f]\{4,\}\) .*/\1/p' "$pt")"
+    [ -n "$from" ] && [ "$(git -C "$path" rev-parse --verify --quiet "$from^{commit}" 2>/dev/null)" = "$(git -C "$path" rev-parse --verify --quiet HEAD 2>/dev/null)" ] \
+      || no "the patch was made from $id@${from:-?} and $path is at $(git -C "$path" rev-parse --short HEAD 2>/dev/null || echo unborn): make it again from the tried copy ('plan patch')"
+    tmp="$(mktemp)"
+    git -C "$path" apply --check --index "$PWD/$pt" 2>"$tmp" || no "git apply refused it ($(head -2 "$tmp" | tr '\n' ' '))"
+    git -C "$path" apply --index "$PWD/$pt" || no "git apply failed"
+    echo "applied: $b@$blob → $path on $branch, staged and not committed:$(git -C "$path" diff --cached --shortstat)"
+    echo "the commit in $path waits for the owner's word; then the plan's 'Shipped: <YYYY-MM-DD> — $id@<sha>' line"
     ;;
   done)
     [ -f "$f" ] || { echo "FAIL: no plan $f" >&2; exit 1; }
@@ -700,6 +734,32 @@ ingest)
   [ "$fail" -eq 0 ] || { echo "ingest: $fail file(s) not ingested." >&2; exit 1; }
   ;;
 
+scratch)   # .agents/scratch/ is disposable by rule and so never looked at: what an open plan or a comparison still names, what was touched lately, what is neither
+  apply=0; [ "${2:-}" = "--apply" ] && apply=1
+  { [ "$#" -le 1 ] || { [ "$#" -eq 2 ] && [ "$apply" -eq 1 ]; }; } || { echo "usage: workspace.sh scratch [--apply]   # what .agents/scratch/ holds; --apply removes what is listed as 'remove:' (SCRATCH_DAYS=<n>, default 7: untouched that long)" >&2; exit 1; }
+  S=".agents/scratch"; days="${SCRATCH_DAYS:-7}"
+  printf '%s' "$days" | grep -qE '^[0-9]+$' || { echo "FAIL: SCRATCH_DAYS is a number of days" >&2; exit 1; }
+  [ -n "$(ls -A "$S" 2>/dev/null)" ] || { echo "scratch: $S/ holds nothing"; exit 0; }
+  git check-ignore -q "$S/probe" 2>/dev/null || { echo "FAIL: $S/ is not gitignored — add '/.agents/scratch/' to .gitignore" >&2; exit 1; }
+  tmp="$(mktemp)"; pats="$(mktemp)"   # tmp: the live documents that may name an entry — open plans, comparisons; pats: the entries
+  for d in docs/*/plans/*.md; do [ -f "$d" ] && ! grep -qE '^(Verified|Abandoned):' "$d" && echo "$d"; done > "$tmp"
+  for d in compare-ui-demo/*/*/config.ts compare-ui-demo/*/*/*.md; do [ -f "$d" ] && echo "$d"; done >> "$tmp"
+  ls -A "$S" > "$pats"
+  human() { awk -v k="$1" 'BEGIN { if (k >= 1048576) printf "%.1fG", k/1048576; else if (k >= 1024) printf "%.0fM", k/1024; else printf "%dK", k }'; }
+  n=0; rn=0; rk=0; tk=0
+  while IFS= read -r e; do
+    [ -n "$e" ] || continue; x="$S/$e"; n=$((n+1))
+    k="$(du -sk "$x" 2>/dev/null | cut -f1)"; k="${k:-0}"; tk=$((tk+k)); by=""
+    [ -s "$tmp" ] && by="$(xargs grep -lF -- "$x" < "$tmp" 2>/dev/null | head -1)"
+    if [ -n "$by" ]; then printf 'kept:    %s  %s — named by %s\n' "$e" "$(human "$k")" "$by"
+    elif [ -n "$(find "$x" -maxdepth 3 -name node_modules -prune -o -mtime "-$days" -print 2>/dev/null | head -1)" ]; then printf 'recent:  %s  %s — touched within %s day(s)\n' "$e" "$(human "$k")" "$days"
+    elif [ "$apply" -eq 1 ]; then rm -rf -- "$x" && printf 'removed: %s  %s\n' "$e" "$(human "$k")"; rn=$((rn+1)); rk=$((rk+k))
+    else printf 'remove:  %s  %s — no open plan or comparison names it, untouched for %s day(s)\n' "$e" "$(human "$k")" "$days"; rn=$((rn+1)); rk=$((rk+k)); fi
+  done < "$pats"
+  if [ "$apply" -eq 1 ]; then echo "scratch: $n entr(ies), $(human "$tk") — $rn removed ($(human "$rk"))"
+  else echo "scratch: $n entr(ies), $(human "$tk") — $rn removable ($(human "$rk")): './workspace.sh scratch --apply' removes what is listed as 'remove:'"; fi
+  ;;
+
 prune)
   # the document layer's removal as one command: a derivative nothing live cites goes with its original, an orphan original goes alone.
   apply=0; [ "${2:-}" = "--apply" ] && apply=1
@@ -851,6 +911,10 @@ check)
     printf '%s' "$b" | grep -qE '^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]+-[a-z0-9-]+--[a-z0-9-]+\.md$' || fail "$l — a log is YYYY-MM-DD-<agent>-<product>--<task>.md"
     cap "$l" "$CAP_LOG" "session log"
   done
+  # what an organization's logs propose for the boilerplate: listed until the line leaves its log, once the boilerplate has taken or declined it
+  grep -HnE '^[[:space:]]*-[[:space:]]*`?\[workspace\]' .agents/memory/sessions/[0-9]*.md 2>/dev/null | while IFS= read -r l; do
+    t="${l#*:}"; echo "info: [workspace] $(basename "${l%%:*}" .md): $(printf '%s' "${t#*:}" | sed -E 's/^[[:space:]]*-[[:space:]]*`?\[workspace\]`?[[:space:]]*//' | cut -c1-110)"
+  done
   # parties (AGENTS.md › Boilerplate and organizations): the boilerplate branch carries no organization's content, and an
   # organization's branch changes no boilerplate path since its merge base with it. Working tree, so the hook sees it before a commit.
   bp="$(git config --get workspace.boilerplate 2>/dev/null || echo main)"   # the boilerplate ref: main; in an organization's fork, upstream/main
@@ -890,6 +954,7 @@ check)
     [ "$here" = "$bp" ] && echo "info: $bp is the boilerplate — its manifest is the template" || echo "warn: manifest has no repos yet — edit catalog/repos.yaml"
   fi
   command -v gitleaks >/dev/null 2>&1 || echo "warn: gitleaks is not installed — the pre-commit hook skips its secret scan (its size and binary gates, and ingest's own patterns, still run)" >&2
+  sn="$(ls -A .agents/scratch 2>/dev/null | wc -l | tr -d ' ')"; [ "$sn" -eq 0 ] || echo "info: .agents/scratch/ holds $sn entr(ies) — './workspace.sh scratch' lists what no open plan or comparison names"
   newest="$(ls .agents/memory/sessions 2>/dev/null | grep -E '^[0-9]{4}-' | sort | tail -1)"
   echo "info: $(derivatives | wc -l | tr -d ' ') document derivative(s), $(pictures | wc -l | tr -d ' ') picture(s); newest session log: ${newest:-none yet}"
   [ "$status" -eq 0 ] && echo "check: PASS ($n repo(s) in manifest)" || echo "check: FAIL" >&2
@@ -897,11 +962,11 @@ check)
   ;;
 
 help)
-  sed -n '2,21p' "$0"
+  sed -n '2,23p' "$0"
   ;;
 
 *)
-  sed -n '2,21p' "$0" >&2
+  sed -n '2,23p' "$0" >&2
   exit 1
   ;;
 esac
