@@ -124,10 +124,16 @@ printf '%s = %s\n' password "$(printf 'x%.0s' 1 2 3 4 5 6 7 8 9 10)" > "$t/2026-
 refuse "ingest of credential-shaped text" ws ingest shop "$t/2026-01-05-notes.txt"
 is "a refused original is not kept" test ! -e docs/assets/shop/2026-01-05-notes.txt
 
-# 8 — the hooks: check before a commit, no AI attribution in its message
+# 8 — the hooks: check before a commit; no AI attribution in its message, a subject of at most 72 characters
 expect "a commit of a passing tree" commit "org: a fleet, a product, a signed plan"
 refuse "a commit whose trailer names an AI" git -c commit.gpgsign=false commit -q --allow-empty -m "try" -m "Co-Authored-By: Claude <noreply@example.com>"
 expect "a commit with a person as co-author" git -c commit.gpgsign=false commit -q --allow-empty -m "try" -m "Co-Authored-By: Dana Lee <dana@example.com>"
+s73="$(i=0; while [ "$i" -lt 73 ]; do printf x; i=$((i+1)); done)"
+refuse "a subject of 73 characters" git -c commit.gpgsign=false commit -q --allow-empty -m "$s73"
+says   "the subject cap" 'the subject is 73 characters'
+expect "a subject of 72 characters" git -c commit.gpgsign=false commit -q --allow-empty -m "${s73%x}"
+expect "a subject of 30 characters in 90 bytes" git -c commit.gpgsign=false commit -q --allow-empty -m "$(printf '字%.0s' 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30)"
+expect "a subject git writes itself (a revert) may be longer" git -c commit.gpgsign=false commit -q --allow-empty -m "Revert \"$s73\""
 i=0; while [ "$i" -lt 500 ]; do echo "line $i"; i=$((i+1)); done >> docs/shop/core.md
 refuse "a commit of a tree check fails" commit "org: over the cap"
 git reset -q; cp "$t/core.md" docs/shop/core.md

@@ -8,3 +8,9 @@ if grep -v '^#' "$1" | grep -inE "^[[:space:]]*(co-authored-by|assisted-by|gener
   echo "FAIL: the commit message attributes the work to an AI (line(s) above) — remove them; AGENTS.md › Red lines" >&2
   exit 1
 fi
+# AGENTS.md › Every session, step 5: the subject says what changed in at most 72 characters; the detail is the body.
+# A subject git writes itself (a merge, a revert, an autosquash marker) is left alone; a rebase does not run this hook on what it replays.
+subject="$(grep -v '^#' "$1" | sed -n '/[^[:space:]]/{p;q;}')"
+case "$subject" in Merge\ *|Revert\ \"*|fixup!\ *|squash!\ *|amend!\ *) exit 0 ;; esac
+n="$(printf '%s' "$subject" | perl -CSD -e 'local $/; $_ = <STDIN>; print length')"   # characters, not bytes, whatever the locale
+[ "${n:-0}" -le 72 ] || { echo "FAIL: the subject is $n characters — at most 72: say what changed, and put the detail in the body (AGENTS.md › Every session)" >&2; exit 1; }
