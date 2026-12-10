@@ -57,7 +57,8 @@ pictures() { find docs -type f -path '*/sources/*' ! -name '*.md' 2>/dev/null | 
 orig_of() { r="${1#docs/}"; r="${r%.md}"; printf '%s/%s\n' "$ASSETS" "$(printf '%s' "$r" | sed 's|/sources/|/|')"; }   # derivative → its original
 keepers() { # $1 = derivative → one "<document> › <nearest heading above the citation>" per live citing document; a comparison (compare-ui-demo/) cites it by its name or by its original's
   name="$(basename "$1")"
-  { grep -rlF --include='*.md' "$name" docs 2>/dev/null | grep -v '/sources/'; grep -rlF "${name%.md}" compare-ui-demo 2>/dev/null | grep -v '/runs/'; } | sort | while read -r d; do
+  # sources/, the originals and a comparison's runs/ cite nothing: skipped, not read and then dropped — check asks this once per derivative
+  { grep -rlF --include='*.md' --exclude-dir=sources --exclude-dir=assets "$name" docs 2>/dev/null | grep -v '/sources/'; grep -rlF --exclude-dir=runs "${name%.md}" compare-ui-demo 2>/dev/null | grep -v '/runs/'; } | sort | while read -r d; do
     if [ "${d%/plans/*}" != "$d" ] && grep -qE '^(Verified|Abandoned):' "$d"; then continue; fi
     pat="$name"; [ "${d#compare-ui-demo/}" = "$d" ] || pat="${name%.md}"
     awk -v pat="$pat" -v d="$d" '/^#+ /{h=$0} index($0,pat){print d " › " (h==""?"(before the first heading)":substr(h,1,72))}' "$d" | awk '!seen[$0]++'
@@ -726,7 +727,7 @@ check)
   [ -z "$bad" ] || fail "manifest line(s) $(echo $bad | tr ' ' ','): values must be single tokens (no spaces or inline comments)"
   [ ! -f CHANGELOG.md ] || cap CHANGELOG.md "$CAP_CHANGELOG" changelog
   # products: docs/<product>/index.md + modules + repo folders + plans; caps
-  for f in docs/*.md; do [ -f "$f" ] && fail "$f — nothing lives directly under docs/: a product is docs/<product>/index.md (README.md › Upgrading from v1)"; done
+  for f in docs/*.md; do [ -f "$f" ] && fail "$f — nothing lives directly under docs/: a product is docs/<product>/index.md ('./workspace.sh doc init <product>')"; done
   for pd in docs/*/; do
     [ -d "$pd" ] || continue; p="$(basename "$pd")"; [ "$p" = assets ] && continue
     printf '%s' "$p" | grep -qE "$ID_RE" || { fail "docs/$p/ — a product id is lowercase kebab"; continue; }
@@ -888,6 +889,7 @@ check)
   if [ "$n" -eq 0 ]; then
     [ "$here" = "$bp" ] && echo "info: $bp is the boilerplate — its manifest is the template" || echo "warn: manifest has no repos yet — edit catalog/repos.yaml"
   fi
+  command -v gitleaks >/dev/null 2>&1 || echo "warn: gitleaks is not installed — the pre-commit hook skips its secret scan (its size and binary gates, and ingest's own patterns, still run)" >&2
   newest="$(ls .agents/memory/sessions 2>/dev/null | grep -E '^[0-9]{4}-' | sort | tail -1)"
   echo "info: $(derivatives | wc -l | tr -d ' ') document derivative(s), $(pictures | wc -l | tr -d ' ') picture(s); newest session log: ${newest:-none yet}"
   [ "$status" -eq 0 ] && echo "check: PASS ($n repo(s) in manifest)" || echo "check: FAIL" >&2
