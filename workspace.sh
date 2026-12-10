@@ -9,6 +9,7 @@
 #   ./workspace.sh doc add <product> <name>         a module docs/<product>/<name>.md — or, when <name> is a manifest repo id lowercased, docs/<product>/<name>/index.md
 #   ./workspace.sh doc rm <product> <name>          remove it and its link in index.md
 #   ./workspace.sh plan new <product> <feature>     docs/<product>/plans/<feature>.md (draft), linked in index.md
+#   ./workspace.sh plan list <product>              every plan's state and date, read from its header — the index says what a plan is for, never where it stands
 #   ./workspace.sh plan patch <product> <feature> <repo> <dir>   the plan's exact change to one repository: the child's HEAD against the tried copy <dir>, as docs/<product>/plans/<feature>.<repo>.patch
 #   ./workspace.sh plan apply <product> <feature> <repo>   write that change to the child — the one way a child is written: refused without Signed:, outside Writes: and its branch, or when the patch is not the blob the plan cites
 #   ./workspace.sh plan done <product> <feature>    remove a verified or abandoned plan with its patches, its session logs and the sources only it used
@@ -292,7 +293,24 @@ doc)
 
 plan)
   sub="${2:-}"; p="${3:-}"; feat="${4:-}"
-  usage="usage: workspace.sh plan new <product> <feature> | plan patch <product> <feature> <repo> <dir> | plan apply <product> <feature> <repo> | plan done <product> <feature> | plan rm <product> <feature> [--force]"
+  usage="usage: workspace.sh plan new <product> <feature> | plan list <product> | plan patch <product> <feature> <repo> <dir> | plan apply <product> <feature> <repo> | plan done <product> <feature> | plan rm <product> <feature> [--force]"
+  if [ "$sub" = list ]; then   # where every plan stands, from its header: the index holds a plan's link and what it is for, written once
+    { [ "$#" -eq 3 ] && printf '%s' "$p" | grep -qE "$ID_RE"; } || { echo "usage: workspace.sh plan list <product>" >&2; exit 1; }
+    [ -f "docs/$p/index.md" ] || { echo "FAIL: docs/$p/index.md missing — './workspace.sh doc init $p' first" >&2; exit 1; }
+    for pl in "docs/$p/plans/"*.md; do
+      [ -f "$pl" ] || continue; feat="$(basename "$pl" .md)"
+      hdr="$(awk 'NR>1 && /^## /{exit} {print}' "$pl")"; st="$(printf '%s\n' "$hdr" | sed -n 's/^Status: //p' | head -1)"
+      o=9; key=Signed
+      [ "$st" = draft ] && o=1; [ "$st" = signed ] && o=2
+      [ "$st" = shipped ] && { o=3; key=Shipped; }; [ "$st" = verified ] && { o=4; key=Verified; }; [ "$st" = abandoned ] && { o=5; key=Abandoned; }
+      since="$(printf '%s\n' "$hdr" | grep "^$key: " | tail -1 | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' | head -1)"
+      what="$(grep -F "(plans/$feat.md)" "docs/$p/index.md" | head -1 | awk '{ i = index($0, ") — "); print (i ? substr($0, i + length(") — ")) : "") }')"
+      printf '%s|%s|%s|%s|%s\n' "$o" "${st:-?}" "${since:--}" "$feat" "$what"
+    done | sort -t'|' -k1,1n -k3,3 -k4,4 | awk -F'|' '
+      { printf "%-9s %-10s  %s%s\n", $2, $3, $4, ($5 == "" ? "" : " — " $5); n[$2]++; if (!($2 in seen)) { seen[$2]; order[++k] = $2 } }
+      END { if (!k) { print "plans: none"; exit } line = "plans:"; for (i = 1; i <= k; i++) line = line (i > 1 ? "," : "") " " n[order[i]] " " order[i]; print line (("shipped" in n) ? " — shipped ones await the owner'"'"'s Verified:" : "") }'
+    exit 0
+  fi
   force=0; [ "${5:-}" = "--force" ] && [ "$sub" = rm ] && force=1
   { [ "$#" -eq 4 ] || { [ "$#" -eq 5 ] && [ "$force" -eq 1 ]; } || { [ "$#" -eq 6 ] && [ "$sub" = patch ]; } || { [ "$#" -eq 5 ] && [ "$sub" = apply ]; }; } && printf '%s' "$p" | grep -qE "$ID_RE" && printf '%s' "$feat" | grep -qE "$ID_RE" || { echo "$usage" >&2; exit 1; }
   idx="docs/$p/index.md"; f="docs/$p/plans/$feat.md"
@@ -793,6 +811,13 @@ check)
     printf '%s' "$p" | grep -qE "$ID_RE" || { fail "docs/$p/ — a product id is lowercase kebab"; continue; }
     [ -f "$pd/index.md" ] || { fail "docs/$p/index.md missing — './workspace.sh doc init $p'"; continue; }
     cap "${pd}index.md" "$CAP_INDEX" index
+    # a plan's line in the index is its link and what it is for, written once: where the plan stands is in its header alone ('plan list')
+    bad="$(grep -E '\]\(plans/[a-z0-9-]+[.]md\)' "${pd}index.md" | while IFS= read -r l; do
+      feat="$(printf '%s' "$l" | sed -E 's/.*\]\(plans\/([a-z0-9-]+)[.]md\).*/\1/')"; n="$(printf '%s\n' "$l" | fold -w 100 | wc -l | tr -d ' ')"
+      [ "$n" -le 2 ] || echo "docs/$p/index.md — the line of plan $feat is $n lines wrapped at 100 columns, at most 2: its link and what it is for; the rest is the plan's"
+      printf '%s' "$l" | grep -qiE '\) — (draft|signed|shipped|verified|abandoned)([^a-z]|$)' && echo "docs/$p/index.md — the line of plan $feat opens with a state: where a plan stands is in its header alone ('./workspace.sh plan list $p' prints it)"
+    done)"
+    [ -z "$bad" ] || { printf '%s\n' "$bad" | sed 's/^/FAIL: /' >&2; status=1; }
     for m in "$pd"*.md; do
       [ "$(basename "$m")" = index.md ] && continue
       cap "$m" "$CAP_MODULE" module
@@ -962,11 +987,11 @@ check)
   ;;
 
 help)
-  sed -n '2,23p' "$0"
+  sed -n '2,24p' "$0"
   ;;
 
 *)
-  sed -n '2,23p' "$0" >&2
+  sed -n '2,24p' "$0" >&2
   exit 1
   ;;
 esac

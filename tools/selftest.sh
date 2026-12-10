@@ -2,7 +2,7 @@
 # selftest — the harness tried on a throwaway copy:  ./tools/selftest.sh
 # Copies this tree (tracked files and what is neither tracked nor ignored) to a temporary directory, makes it a
 # repository with the boilerplate branch and an organization's branch, and runs what a session runs: check, doc,
-# plan, plan patch, plan apply, ingest, prune, scratch, compare-ui-demo new, the two hooks. Nothing here is changed.
+# plan, plan list, plan patch, plan apply, ingest, prune, scratch, compare-ui-demo new, the two hooks. Nothing here is changed.
 # Run it on the boilerplate branch before a change to workspace.sh or a hook is committed. Plain bash (macOS 3.2 ok).
 set -u
 cd "$(dirname "$0")/.." || exit 1
@@ -79,6 +79,18 @@ write_plan() { st="$1"; shift; { printf '# shop — feat\n\n'; for l in "$@"; do
 expect "plan new" ws plan new shop feat
 is "the plan is linked in the index" grep -q '(plans/feat.md)' docs/shop/index.md
 expect "check with a draft plan" ws check
+expect "plan list" ws plan list shop
+says   "a draft in the list" '^draft +- +feat$'
+says   "the list's count" '^plans: 1 draft$'
+hook() { awk -v h="$1" '{ if (index($0, "(plans/feat.md)")) print "- [feat](plans/feat.md) — " h; else print }' docs/shop/index.md > "$t/index" && cp "$t/index" docs/shop/index.md; }
+hook "shipped SHOP_API@0000000: a first feature; awaits the owner's check"
+refuse "a plan's index line that opens with a state" ws check
+says   "the state" 'the line of plan feat opens with a state'
+hook "a first feature, $(lines 30 | tr '\n' ' ')"
+refuse "a plan's index line of three wrapped lines" ws check
+says   "the length" 'the line of plan feat is [0-9]+ lines wrapped at 100 columns, at most 2'
+hook "a first feature"
+expect "a plan's index line: its link and what it is for" ws check
 write_plan draft "$SIG"
 refuse "Status: draft beside a Signed: line" ws check
 says   "the status" 'contradicts the lifecycle lines'
@@ -89,6 +101,8 @@ write_plan signed "Writes: NOPE (main)" "$SIG"
 refuse "a write set outside the manifest" ws check
 write_plan signed "$W" "$SIG"
 expect "a signed plan with its write set" ws check
+expect "plan list of a signed plan" ws plan list shop
+says   "a signed plan in the list, with its date and what it is for" '^signed +2026-01-01 +feat — a first feature$'
 
 # 6 — the exact change is a patch the plan cites by blob, and plan apply is the one way it reaches the child
 mkdir "$t/tried"; git -C "$child" archive HEAD | tar -x -C "$t/tried"
