@@ -193,6 +193,11 @@ PY
   is "each part is a picture" test -f docs/shop/sources/2026-01-07-tall.png.p4.jpg -a ! -e docs/shop/sources/2026-01-07-tall.png.p5.jpg
   expect "check with the cut capture" ws check
 fi
+if command -v textutil >/dev/null 2>&1; then   # a page whose words a script draws: no text to extract, and still a document
+  printf '<!doctype html><html><body><div id="app"></div><script>var spec = {};</script></body></html>\n' > "$t/2026-01-08-page.html"
+  expect "ingest of a page with no text of its own" ws ingest shop "$t/2026-01-08-page.html"
+  says   "its status" 'textutil, no-text'
+fi
 printf '%s = %s\n' password "$(printf 'x%.0s' 1 2 3 4 5 6 7 8 9 10)" > "$t/2026-01-05-notes.txt"
 refuse "ingest of credential-shaped text" ws ingest shop "$t/2026-01-05-notes.txt"
 is "a refused original is not kept" test ! -e docs/assets/shop/2026-01-05-notes.txt

@@ -15,7 +15,9 @@ open — and ruled: take four as proposed, and for the fifth, refuse the file.
 - `.gitignore`: `/.playwright-mcp/` — the name was in 125 lines of past sessions, not in the proposal.
 - `extract`: an image more than 2.5 times as tall as wide is cut into parts about 1.5 times as tall as
   wide, each starting a twentieth of the width above the cut; each is read and kept as a page.
-- `tools/selftest.sh`: 125 checks, the cut capture only where swift and sips exist.
+- `extract`: text that is white space alone is `no-text`, not a refusal — found when the page `check`
+  now refuses was ingested: `file` calls a lone newline binary.
+- `tools/selftest.sh`: 127 checks, the cut capture only where swift and sips exist.
 
 ## Decisions & pitfalls
 - Tried on a copy of the capture the proposal named (1376×12498): seven parts of about 1187×1600,

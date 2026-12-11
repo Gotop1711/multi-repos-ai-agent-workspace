@@ -675,6 +675,7 @@ PY
         pptx|xlsx) extractor=ooxml; python3 "$ooxml" "$orig" > "$body" 2>/dev/null || { extractor="none (ooxml unreadable)"; : > "$body"; } ;;
         *) [ "$(file -b --mime-encoding "$orig")" = binary ] || { extractor=verbatim; cat "$orig" > "$body"; } ;;
       esac
+      grep -q '[^[:space:]]' "$body" 2>/dev/null || : > "$body"   # white space alone is no text: `file` calls a lone newline binary, and a page whose words a script draws was refused as "not text"
       enc="$(file -b --mime-encoding "$body")"
       case "$enc" in
         utf-16*|utf-32*) iconv -f "$(printf %s "$enc" | tr a-z A-Z | sed 's/BE$//;s/LE$//')" -t UTF-8 "$body" > "$body.u8" && mv "$body.u8" "$body" ;;
