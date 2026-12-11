@@ -47,9 +47,14 @@ cp "$t/dead" "$out"; is "a reference names a heading that does not exist: $(tr '
 # 3 — an organization's branch: a fleet, a product, its documents, a log
 git checkout -q -b org
 printf -- '- id: SHOP_API\n  path: projects/shop-api\n  remote: none\n  default_branch: main\n  access: write\n  product: shop\n' >> catalog/repos.yaml
+git init -q --bare "$t/empty.git"
+printf -- '- id: SHOP_WEB\n  path: projects/shop-web\n  remote: %s\n  default_branch: main\n  access: write\n  product: shop\n' "$t/empty.git" >> catalog/repos.yaml
 expect "setup wires the hooks" ws setup
 expect "clone creates a write child without upstream" ws clone
 says   "clone" 'created empty at projects/shop-api'
+says   "clone of an upstream that exists and is empty" '^\[SHOP_WEB\] upstream is empty — created at projects/shop-web on main, origin set'
+is "the empty upstream is the child's origin" test "$(git -C projects/shop-web remote get-url origin 2>/dev/null)" = "$t/empty.git"
+is "a browser tool's folder at the root is ignored" git check-ignore -q .playwright-mcp/page.yml
 child=projects/shop-api
 git -C "$child" config user.name selftest; git -C "$child" config user.email selftest@localhost
 printf 'one\n' > "$child/a.txt"; git -C "$child" add -A; git -C "$child" -c commit.gpgsign=false commit -q -m first
@@ -63,7 +68,7 @@ is "the repository doc exists" test -f docs/shop/shop-api/index.md
 log=.agents/memory/sessions/2026-01-06-agent-shop--feat.md
 printf '# 2026-01-06 | agent | shop | feat\n\n## TODO\n- `[workspace]` a defect in the harness\n' > "$log"
 expect "check passes on the organization's branch" ws check
-says   "check counts the fleet" '^check: PASS \(1 repo'
+says   "check counts the fleet" '^check: PASS \(2 repo'
 says   "check lists what a log proposes for the boilerplate" '^info: \[workspace\] 2026-01-06-agent-shop--feat: a defect in the harness'
 
 # 4 — caps
@@ -72,6 +77,17 @@ lines 500 >> docs/shop/core.md
 refuse "a module over its cap" ws check
 says   "the cap" 'the module cap is'
 cp "$t/core.md" docs/shop/core.md
+lines 365 >> docs/shop/core.md
+expect "a module that has used nine tenths of its cap" ws check
+says   "the room left" '^info: near its cap — docs/shop/core.md: 36[0-9] of 400 lines \(module\)'
+cp "$t/core.md" docs/shop/core.md
+: > docs/shop/shop-api/page.html
+refuse "a file that is not a document in a repository folder" ws check
+says   "the repository folder" 'page.html — a repository folder holds index.md and sources/ only'
+rm docs/shop/shop-api/page.html; : > docs/shop/notes.txt
+refuse "a file that is not a document under a product" ws check
+says   "the product folder" 'notes.txt — docs/shop/ holds index.md, its modules and folders only'
+rm docs/shop/notes.txt
 
 # 5 — a plan's header is its lifecycle
 plan=docs/shop/plans/feat.md; body=""; W="Writes: SHOP_API (main)"; SIG="Signed: Dana — 2026-01-01"
@@ -164,6 +180,19 @@ printf '// the design: docs/assets/shop/2026-01-02-spec.txt — tried in .agents
 expect "prune with the name in the comparison's config" ws prune
 says   "a comparison keeps its design" "^kept:    $src — by compare-ui-demo/shop/screen/config.ts"
 is "a run is ignored by git" git check-ignore -q compare-ui-demo/shop/screen/runs/base/report.md
+if command -v swift >/dev/null 2>&1 && command -v sips >/dev/null 2>&1 && command -v python3 >/dev/null 2>&1; then   # extract's pictures are macOS's
+  python3 - "$t/2026-01-07-tall.png" <<'PY'
+import sys, zlib, struct
+w, h = 300, 1800   # six times as tall as wide: four parts
+rows = b''.join(b'\x00' + b'\xff' * (3 * w) for _ in range(h))
+def chunk(t, d): return struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+open(sys.argv[1], 'wb').write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b''))
+PY
+  expect "ingest of a capture far taller than wide" ws ingest shop "$t/2026-01-07-tall.png"
+  says   "the capture is cut, not shrunk" 'cut top to bottom into 4 parts'
+  is "each part is a picture" test -f docs/shop/sources/2026-01-07-tall.png.p4.jpg -a ! -e docs/shop/sources/2026-01-07-tall.png.p5.jpg
+  expect "check with the cut capture" ws check
+fi
 printf '%s = %s\n' password "$(printf 'x%.0s' 1 2 3 4 5 6 7 8 9 10)" > "$t/2026-01-05-notes.txt"
 refuse "ingest of credential-shaped text" ws ingest shop "$t/2026-01-05-notes.txt"
 is "a refused original is not kept" test ! -e docs/assets/shop/2026-01-05-notes.txt

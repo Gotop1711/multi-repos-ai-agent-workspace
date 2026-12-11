@@ -10,7 +10,7 @@ A child with no upstream is declared `remote: none`, and is one of two things. A
 docs/<product>/index.md            the product: what it is; links to its modules, repositories, open plans   ≤ 180 lines
 docs/<product>/<module>.md         one subsystem each — the only place facts live                              ≤ 400
 docs/<product>/<repo>/index.md     a related repository: run, test, entry points, integration                  ≤ 100
-docs/<product>/[<repo>/]sources/   ingested documents' text, plus `<name>.p<N>.jpg` and its OCR for a page that is or holds a picture — `ingest` / `extract` output only, never hand-edited
+docs/<product>/[<repo>/]sources/   ingested documents' text, plus `<name>.p<N>.jpg` and its OCR for a page that is or holds a picture (a capture far taller than wide is cut top to bottom into several) — `ingest` / `extract` output only, never hand-edited
 docs/<product>/plans/<feature>.md  task-oriented: goal, writes, steps, done-when; removed by `plan done` / `rm`  ≤ 450
 docs/<product>/plans/<feature>.<repo>.patch  that plan's exact change to one repository, as tried — `plan patch` output only, never hand-edited
 docs/assets/<product>/[<repo>/]    the originals — gitignored, added by `ingest` only, removed by `prune`

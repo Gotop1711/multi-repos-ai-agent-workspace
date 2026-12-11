@@ -8,6 +8,9 @@
 /.agents/scratch/
 .DS_Store
 
+# What a browser tool leaves at the root while an agent drives a page — its logs and snapshots
+/.playwright-mcp/
+
 # Secrets and local runtime state — never committed
 .env*
 *.pem

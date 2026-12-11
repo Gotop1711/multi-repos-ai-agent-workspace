@@ -28,7 +28,7 @@ MANIFEST="catalog/repos.yaml"
 ASSETS="docs/assets"        # originals: docs/assets/<product>/[<repo>/]<YYYY-MM-DD-slug.ext>, gitignored, never committed
 CAP_INDEX=180; CAP_MODULE=400; CAP_REPO=100; CAP_PLAN=450; CAP_LOG=40; CAP_CHANGELOG=60; CAP_COMPARE=400   # line caps check enforces, counted wrapped at 100 columns (AGENTS.md › Documents)
 IMG_BYTES=204800; IMG_PX=1600   # a picture derivative sources/<name>.p<N>.jpg: the one binary git keeps — at most 200 KiB, 1600 px on the long side
-tmp=""; ocr=""; pdfimg=""; ocrmerge=""; render=""; ooxml=""; pats=""; trap 'rm -f "$tmp" "$ocr" "$pdfimg" "$ocrmerge" "$render" "$ooxml" "$pats"' EXIT
+tmp=""; ocr=""; pdfimg=""; ocrmerge=""; render=""; ooxml=""; pats=""; slice=""; cutdir=""; trap 'rm -f "$tmp" "$ocr" "$pdfimg" "$ocrmerge" "$render" "$ooxml" "$pats" "$slice"; [ -z "$cutdir" ] || rm -rf "$cutdir"' EXIT
 
 entries() { # one line per repo: id|path|remote|branch|access|product
   awk '
@@ -160,7 +160,12 @@ clone)
       else echo "[$id] MISSING — a local reference cannot be rebuilt: ./workspace.sh import $id <folder>" >&2; fail=$((fail+1)); fi
       continue
     fi
-    if [ -d "$path/.git" ]; then echo "[$id] already cloned"; else
+    if [ -d "$path/.git" ]; then echo "[$id] already cloned"
+    elif refs="$(git ls-remote "$remote" 2>/dev/null </dev/null)" && [ -z "$refs" ]; then   # an upstream that exists and holds nothing has no branch to clone
+      git init --quiet -b "$branch" "$path" && git -C "$path" remote add origin "$remote" \
+        && echo "[$id] upstream is empty — created at $path on $branch, origin set; its first commit is a signed plan's" \
+        || { echo "[$id] INIT FAILED — continuing with the rest" >&2; fail=$((fail+1)); continue; }
+    else
       echo "[$id] cloning $remote → $path"
       git clone --quiet --branch "$branch" "$remote" "$path" \
         || { echo "[$id] CLONE FAILED — continuing with the rest" >&2; fail=$((fail+1)); continue; }
@@ -569,6 +574,25 @@ let img = p.thumbnail(of: CGSize(width: box.width * s, height: box.height * s), 
 guard let t = img.tiffRepresentation, let rep = NSBitmapImageRep(data: t), let jpg = rep.representation(using: .jpeg, properties: [.compressionFactor: 0.9]) else { exit(3) }
 do { try jpg.write(to: URL(fileURLWithPath: a[4])) } catch { exit(4) }
 SWIFT
+  slice="$(mktemp)"; cat > "$slice" <<'SWIFT'
+import Foundation
+import ImageIO
+import AppKit
+// <image> <out dir>: an image more than 2.5 times as tall as it is wide is cut top to bottom into parts about 1.5 times as tall as wide,
+// each beginning a twentieth of the width above the cut so no line of text is lost to it; prints the number of parts, 0 for an image left whole
+let a = CommandLine.arguments
+guard a.count > 2, let src = CGImageSourceCreateWithURL(URL(fileURLWithPath: a[1]) as CFURL, nil), let cg = CGImageSourceCreateImageAtIndex(src, 0, nil) else { exit(2) }
+let w = cg.width, h = cg.height
+if h * 10 <= w * 25 { print(0); exit(0) }
+let k = (h * 2 + w * 3 - 1) / (w * 3), step = (h + k - 1) / k, lap = w / 20
+for i in 0..<k {
+    let top = max(0, i * step - (i > 0 ? lap : 0)), bottom = min(h, (i + 1) * step)
+    guard let part = cg.cropping(to: CGRect(x: 0, y: top, width: w, height: bottom - top)),
+          let png = NSBitmapImageRep(cgImage: part).representation(using: .png, properties: [:]) else { exit(3) }
+    do { try png.write(to: URL(fileURLWithPath: "\(a[2])/\(i + 1).png")) } catch { exit(4) }
+}
+print(k)
+SWIFT
   page_list() { printf '%s\n' "$1" | tr ',' '\n' | while read -r r; do case "$r" in '') ;; *-*) seq "${r%-*}" "${r#*-}" ;; *) echo "$r" ;; esac; done; }   # 14-21,24 → one page per line
   page_chars() { awk '/^<!-- page [0-9]+/{if(p)print p, c; p=$3; c=0; next}{gsub(/[[:space:]]/,""); c+=length($0)}END{if(p)print p, c}' "$1"; }   # text-layer characters per page
   to_jpeg() { # $1 image or rendered page → $2: at most IMG_PX on the long side and IMG_BYTES bytes, shrinking until it fits
@@ -623,7 +647,7 @@ PY
     received="${RECEIVED:-}"; [ -n "$received" ] || { [ -f "$out" ] && received="$(sed -n 's/^received: //p' "$out" | head -1)"; }   # a re-extract keeps the as-received name ingest recorded
     printf '%s' "$name" | grep -qE '^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9-]+\.[a-z0-9]+$' || { echo "[$name] SKIP: name must be YYYY-MM-DD-<slug>.<ext>" >&2; fail=$((fail+1)); continue; }
     sha="$(shasum -a 256 "$orig" | cut -c1-64)"; [ -n "$sha" ] || { echo "[$name] REFUSED: cannot hash $orig" >&2; fail=$((fail+1)); continue; }
-    ext="$(printf '%s' "${name##*.}" | tr 'A-Z' 'a-z')"; body="$(mktemp)"; extractor=none; status=ok
+    ext="$(printf '%s' "${name##*.}" | tr 'A-Z' 'a-z')"; body="$(mktemp)"; extractor=none; status=ok; parts=0
     if [ "${RESTRICTED:-}" = "$name" ]; then status=restricted; : > "$body"; else
       case "$ext" in
         md|txt|csv|tsv|json|yaml|yml|xml|log|eml|emlx|ics) extractor=verbatim; cat "$orig" > "$body" ;;
@@ -642,7 +666,12 @@ PY
                ocrout="$(mktemp)"; swift "$ocr" "$orig" "${OCR_LANGS:-zh-Hant,en-US}" "$(printf '%s' "$pdfwant" | tr -s ' ' ',' | sed 's/,$//')" > "$ocrout" 2>/dev/null \
                  && nocr="$(python3 "$ocrmerge" "$body" "$ocrout" 2>/dev/null)" && [ "${nocr:-0}" -gt 0 ] && extractor="pdfkit, vision-ocr of $nocr pictured page(s) appended"
                rm -f "$ocrout"; fi ;;
-        png|jpg|jpeg|tif|tiff|heic|gif) extractor=vision-ocr; swift "$ocr" "$orig" "${OCR_LANGS:-zh-Hant,en-US}" > "$body" 2>/dev/null || { extractor="none (ocr failed)"; : > "$body"; } ;;
+        png|jpg|jpeg|tif|tiff|heic|gif)
+             [ -z "$cutdir" ] || rm -rf "$cutdir"; cutdir="$(mktemp -d)"; parts="$(swift "$slice" "$orig" "$cutdir" 2>/dev/null)"; parts="${parts:-0}"
+             if [ "$parts" -gt 1 ]; then   # a capture far taller than wide: shrunk whole it is a ribbon nobody can read — each part is read and kept as a page
+               extractor="vision-ocr, cut top to bottom into $parts parts"; : > "$body"; i=1
+               while [ "$i" -le "$parts" ]; do swift "$ocr" "$cutdir/$i.png" "${OCR_LANGS:-zh-Hant,en-US}" 2>/dev/null | sed "1s/page 1 (ocr)/page $i (ocr)/" >> "$body"; i=$((i+1)); done
+             else extractor=vision-ocr; swift "$ocr" "$orig" "${OCR_LANGS:-zh-Hant,en-US}" > "$body" 2>/dev/null || { extractor="none (ocr failed)"; : > "$body"; }; fi ;;
         pptx|xlsx) extractor=ooxml; python3 "$ooxml" "$orig" > "$body" 2>/dev/null || { extractor="none (ooxml unreadable)"; : > "$body"; } ;;
         *) [ "$(file -b --mime-encoding "$orig")" = binary ] || { extractor=verbatim; cat "$orig" > "$body"; } ;;
       esac
@@ -669,12 +698,13 @@ PY
     images=""; want=""
     if [ "$status" = ok ] || [ "$status" = no-text ]; then
       case "$ext" in
-        png|jpg|jpeg|tif|tiff|heic|gif) want=1 ;;
+        png|jpg|jpeg|tif|tiff|heic|gif) want=1; [ "$parts" -gt 1 ] && want="$(seq 1 "$parts" | tr '\n' ' ')" ;;
         pdf) want="${pdfwant:-}" ;;
       esac
       for n in $(printf '%s\n' $want | sort -nu); do
         img="${out%.md}.p$n.jpg"; raw="$(mktemp).jpg"
-        if [ "$ext" = pdf ]; then swift "$render" "$orig" "$n" "$((IMG_PX * 2))" "$raw" 2>/dev/null || { rm -f "$raw"; continue; }; else cp "$orig" "$raw"; fi
+        if [ "$ext" = pdf ]; then swift "$render" "$orig" "$n" "$((IMG_PX * 2))" "$raw" 2>/dev/null || { rm -f "$raw"; continue; }
+        elif [ "$parts" -gt 1 ]; then cp "$cutdir/$n.png" "$raw"; else cp "$orig" "$raw"; fi
         if to_jpeg "$raw" "$img"; then images="$images${images:+ }$(basename "$img")"
           perl -pi -e "s{^<!-- page $n( \\(ocr\\))? -->\$}{<!-- page $n\$1 · picture: $(basename "$img") -->}" "$body"
         else echo "[$name] warn: page $n could not be shrunk under $IMG_BYTES bytes — no picture kept" >&2; fi
@@ -790,7 +820,11 @@ prune)
 check)
   status=0; n=0; tmp="$(mktemp)"; entries > "$tmp"
   fail() { echo "FAIL: $*" >&2; status=1; }
-  cap() { l="$(fold -w 100 "$1" | wc -l | tr -d ' ')"; [ "$l" -le "$2" ] || fail "$1 — $l lines wrapped at 100 columns, the $3 cap is $2 (cut it, or split it into another document: git keeps the rest)"; }   # wrapped, so an unwrapped paragraph cannot dodge the cap
+  cap() { # $1 file, $2 cap, $3 kind, $4 = room: also say so when nine tenths of the cap are used — the room is known before the fact that will not fit
+    l="$(fold -w 100 "$1" | wc -l | tr -d ' ')"
+    if [ "$l" -gt "$2" ]; then fail "$1 — $l lines wrapped at 100 columns, the $3 cap is $2 (cut it, or split it into another document: git keeps the rest)"
+    elif [ "${4:-}" = room ] && [ $((l * 10)) -ge $(($2 * 9)) ]; then echo "info: near its cap — $1: $l of $2 lines ($3)"; fi
+  }   # wrapped, so an unwrapped paragraph cannot dodge the cap
   # manifest
   while IFS='|' read -r id path remote branch access product; do
     n=$((n+1))
@@ -810,7 +844,7 @@ check)
     [ -d "$pd" ] || continue; p="$(basename "$pd")"; [ "$p" = assets ] && continue
     printf '%s' "$p" | grep -qE "$ID_RE" || { fail "docs/$p/ — a product id is lowercase kebab"; continue; }
     [ -f "$pd/index.md" ] || { fail "docs/$p/index.md missing — './workspace.sh doc init $p'"; continue; }
-    cap "${pd}index.md" "$CAP_INDEX" index
+    cap "${pd}index.md" "$CAP_INDEX" index room
     # a plan's line in the index is its link and what it is for, written once: where the plan stands is in its header alone ('plan list')
     bad="$(grep -E '\]\(plans/[a-z0-9-]+[.]md\)' "${pd}index.md" | while IFS= read -r l; do
       feat="$(printf '%s' "$l" | sed -E 's/.*\]\(plans\/([a-z0-9-]+)[.]md\).*/\1/')"; n="$(printf '%s\n' "$l" | fold -w 100 | wc -l | tr -d ' ')"
@@ -820,18 +854,19 @@ check)
     [ -z "$bad" ] || { printf '%s\n' "$bad" | sed 's/^/FAIL: /' >&2; status=1; }
     for m in "$pd"*.md; do
       [ "$(basename "$m")" = index.md ] && continue
-      cap "$m" "$CAP_MODULE" module
+      cap "$m" "$CAP_MODULE" module room
       grep -qF "($(basename "$m"))" "${pd}index.md" || echo "warn: $m is not linked from docs/$p/index.md — './workspace.sh doc add' does that; add the link line by hand" >&2
     done
+    for x in "$pd"*; do [ -f "$x" ] && [ "${x%.md}" = "$x" ] && fail "$x — docs/$p/ holds index.md, its modules and folders only: a document comes in through './workspace.sh ingest $p <file>'"; done
     for sd in "$pd"*/; do
       [ -d "$sd" ] || continue; s="$(basename "$sd")"
-      if [ "$s" = plans ]; then for pl in "$sd"*.md; do [ -f "$pl" ] && cap "$pl" "$CAP_PLAN" plan; done
+      if [ "$s" = plans ]; then for pl in "$sd"*.md; do [ -f "$pl" ] && cap "$pl" "$CAP_PLAN" plan room; done
       elif [ "$s" = sources ]; then :
       elif [ "$s" = compare ]; then fail "docs/$p/compare/ — a comparison is not a document: compare-ui-demo/$p/<feature>/ at the root ('./workspace.sh compare-ui-demo new $p <feature>')"
       elif repo_subs | grep -qxF "$s"; then
-        [ -f "${sd}index.md" ] && cap "${sd}index.md" "$CAP_REPO" "repository doc" || echo "warn: docs/$p/$s/ has no index.md — './workspace.sh doc add $p $s'" >&2
+        [ -f "${sd}index.md" ] && cap "${sd}index.md" "$CAP_REPO" "repository doc" room || echo "warn: docs/$p/$s/ has no index.md — './workspace.sh doc add $p $s'" >&2
         for x in "$sd"*/; do [ -d "$x" ] && [ "$(basename "$x")" != sources ] && fail "docs/$p/$s/$(basename "$x")/ — only sources/ lives below a repository folder"; done
-        for x in "$sd"*.md; do [ -f "$x" ] && [ "$(basename "$x")" != index.md ] && fail "$x — a repository folder holds index.md and sources/ only; a topic is a module docs/$p/<module>.md"; done
+        for x in "$sd"*; do [ -f "$x" ] && [ "$(basename "$x")" != index.md ] && fail "$x — a repository folder holds index.md and sources/ only: a topic is a module docs/$p/<module>.md, a document comes in through 'REPO=<id> ./workspace.sh ingest $p <file>'"; done
       else fail "docs/$p/$s/ — a folder below a product is plans/, sources/ or a manifest repository id lowercased ($(repo_subs | tr '\n' ' '))"; fi
     done
   done
@@ -849,7 +884,7 @@ check)
         [ -e "$x" ] || continue
         case "$(basename "$x")" in
           config.ts) [ -f "$x" ] || fail "$x — config.ts is a file" ;;
-          demo-tokens.md|acceptance.md) cap "$x" "$CAP_COMPARE" "comparison document" ;;
+          demo-tokens.md|acceptance.md) cap "$x" "$CAP_COMPARE" "comparison document" room ;;
           runs) [ -d "$x" ] || fail "$x — runs/ is a folder" ;;
           *) fail "$x — a comparison holds config.ts, demo-tokens.md, acceptance.md and its gitignored runs/ only" ;;
         esac
