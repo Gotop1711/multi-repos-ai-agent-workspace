@@ -77,9 +77,9 @@ lines 500 >> docs/shop/core.md
 refuse "a module over its cap" ws check
 says   "the cap" 'the module cap is'
 cp "$t/core.md" docs/shop/core.md
-lines 365 >> docs/shop/core.md
+lines 430 >> docs/shop/core.md
 expect "a module that has used nine tenths of its cap" ws check
-says   "the room left" '^info: near its cap — docs/shop/core.md: 36[0-9] of 400 lines \(module\)'
+says   "the room left" '^info: near its cap — docs/shop/core.md: 43[0-9] of 470 lines \(module\)'
 cp "$t/core.md" docs/shop/core.md
 : > docs/shop/shop-api/page.html
 refuse "a file that is not a document in a repository folder" ws check
